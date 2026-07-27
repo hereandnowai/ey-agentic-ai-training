@@ -38,6 +38,7 @@ import spacy                                         # the library that gives us
 import numpy as np                                   # a library for working with lists of numbers
 
 nlp = spacy.load("en_core_web_md")                   # the MEDIUM model — it contains real word vectors
+from observability import observe            # our one-line tracing helper (introduced in topic 2)
 # NOTE: the small model (en_core_web_sm) has NO real vectors. You need "md" or "lg" here.
 
 
@@ -172,7 +173,9 @@ print("   our help articles:")                       # heading for the list
 for a in knowledge_base:                             # list every article
     print("      -", a)                              # print it
 
-query_doc = nlp(query)                               # embed the customer's question
+with observe("meaning based search", query=query, articles=len(knowledge_base)) as step:   # record this step
+    query_doc = nlp(query)                           # embed the customer's question
+    step.result(article_count=len(knowledge_base))   # record how many we searched
 scored = []                                          # a place to keep each article and its score
 for article in knowledge_base:                       # go through the articles one at a time
     score = query_doc.similarity(nlp(article))       # measure how close the article is in meaning

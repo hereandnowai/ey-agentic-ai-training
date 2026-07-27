@@ -43,6 +43,7 @@
 # ==============================================================================
 
 import numpy as np                                     # for working with grids of numbers
+from observability import observe            # our one-line tracing helper (from Day 1)
 
 np.random.seed(42)                                     # fixed randomness so your results match these notes
 
@@ -94,8 +95,9 @@ print("   A transformer does all positions in a single matrix operation.\n")    
 
 print(f"   {'SENTENCE LENGTH':<20}{'RNN SEQUENTIAL STEPS':<24}{'TRANSFORMER STEPS'}")   # column titles
 print("   " + "-" * 62)                                # a divider line
-for length in [10, 100, 1000, 10000]:                  # increasingly long text
-    print(f"   {str(length) + ' words':<20}{length:<24,}{1:<}")   # RNN needs one step each; transformer needs one
+with observe("compare rnn vs transformer steps") as _step:   # record the comparison
+    for length in [10, 100, 1000, 10000]:                  # increasingly long text
+        print(f"   {str(length) + ' words':<20}{length:<24,}{1:<}")   # RNN needs one step each; transformer needs one
 
 print("\n   >> The right-hand column never grows. That is the whole ball game.")   # the key insight
 print("   >> A GPU can do millions of multiplications simultaneously, but it")     # what hardware offers

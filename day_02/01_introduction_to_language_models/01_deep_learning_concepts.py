@@ -44,6 +44,7 @@ absl.logging.set_verbosity(absl.logging.ERROR)         # only show real errors
 
 import numpy as np                                     # for working with lists of numbers
 import tensorflow as tf                                # the deep learning library
+from observability import observe            # our one-line tracing helper (from Day 1)
 tf.get_logger().setLevel("ERROR")                      # silence the last chatty logger
 
 np.random.seed(42)                                     # fixed randomness so your results match these notes
@@ -125,16 +126,17 @@ print("   starting from w=0.0, b=0.0 (the neuron knows nothing)")   # the starti
 print(f"\n   {'ROUND':<8}{'WEIGHT':<10}{'BIAS':<10}{'LOSS (how wrong)'}")   # column titles
 print("   " + "-" * 46)                                # a divider line
 
-for round_number in range(0, 301):                     # correct the neuron 300 times
-    predictions = sigmoid(X.flatten() * w + b)         # the neuron's current guesses for all six
-    loss = np.mean((predictions - y) ** 2)             # average squared error: one number for "how wrong"
+with observe("train one neuron by hand", rounds=301) as _step:   # record the learning loop
+    for round_number in range(0, 301):                     # correct the neuron 300 times
+        predictions = sigmoid(X.flatten() * w + b)         # the neuron's current guesses for all six
+        loss = np.mean((predictions - y) ** 2)             # average squared error: one number for "how wrong"
 
-    error = predictions - y                            # how far off each guess was
-    w -= learning_rate * np.mean(error * X.flatten())  # nudge the weight in the direction that reduces error
-    b -= learning_rate * np.mean(error)                # nudge the bias the same way
+        error = predictions - y                            # how far off each guess was
+        w -= learning_rate * np.mean(error * X.flatten())  # nudge the weight in the direction that reduces error
+        b -= learning_rate * np.mean(error)                # nudge the bias the same way
 
-    if round_number % 60 == 0:                         # print every 60th round so the table stays short
-        print(f"   {round_number:<8}{w:<10.3f}{b:<10.3f}{loss:.4f}")   # show the progress
+        if round_number % 60 == 0:                         # print every 60th round so the table stays short
+            print(f"   {round_number:<8}{w:<10.3f}{b:<10.3f}{loss:.4f}")   # show the progress
 
 print("\n   the trained neuron's answers:")            # heading
 for income, truth in zip(X.flatten(), y):              # check it on the data it learned from

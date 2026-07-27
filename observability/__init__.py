@@ -181,7 +181,7 @@ def status():
 
 
 @atexit.register                                       # run this automatically when the script ends
-def _flush():                                          # make sure nothing is left unsent
+def _flush_at_exit():                                  # make sure nothing is left unsent
     if _client is not None:                            # only if we ever created a client
         try:                                           # sending might fail
             _client.flush()                            # push any queued traces to Langfuse

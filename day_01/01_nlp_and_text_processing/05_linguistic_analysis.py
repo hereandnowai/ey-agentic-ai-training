@@ -36,9 +36,12 @@ import spacy                                         # the library that reads se
 from spacy import explain                            # a helper that turns short grammar codes into plain English
 
 nlp = spacy.load("en_core_web_sm")                   # load spaCy's small English model
+from observability import observe            # our one-line tracing helper (introduced in topic 2)
 
 sentence = "The senior manager approved a large housing loan for the new customer in Mumbai."   # one banking sentence
-doc = nlp(sentence)                                  # run it through spaCy; every word now carries its analysis
+with observe("parse sentence structure", sentence=sentence) as step:   # record this step
+    doc = nlp(sentence)                              # run it through spaCy; every word now carries its analysis
+    step.result(noun_chunks=[c.text for c in doc.noun_chunks])   # record the "things" it found
 
 
 # ------------------------------------------------------------------------------

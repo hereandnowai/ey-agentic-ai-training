@@ -38,6 +38,7 @@
 
 from sklearn.feature_extraction.text import CountVectorizer   # the ready-made tool that counts words into a table
 import numpy as np                                   # a library for working with grids of numbers
+from observability import observe            # our one-line tracing helper (introduced in topic 2)
 
 
 # ------------------------------------------------------------------------------
@@ -76,7 +77,9 @@ for i, c in enumerate(complaints):                   # show the complaints with 
     print(f"   complaint {i}: {c}")                  # print each one
 
 vectorizer = CountVectorizer()                       # create the counting tool
-matrix = vectorizer.fit_transform(complaints)        # learn the vocabulary AND count the words in one go
+with observe("bag of words", documents=len(complaints)) as step:   # record this step
+    matrix = vectorizer.fit_transform(complaints)    # learn the vocabulary AND count the words in one go
+    step.result(vocabulary_size=len(vectorizer.get_feature_names_out()))   # record how many columns
 vocab = vectorizer.get_feature_names_out()           # ask which words became the columns
 
 print("\n   the vocabulary it learned (the columns):")   # heading

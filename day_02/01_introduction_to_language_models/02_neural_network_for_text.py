@@ -46,6 +46,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer   # turns text into 
 from sklearn.model_selection import train_test_split   # splits data into training and testing halves
 from sklearn.linear_model import LogisticRegression    # Day 1's classifier, for comparison
 from sklearn.preprocessing import LabelEncoder         # turns category names into numbers
+from observability import observe            # our one-line tracing helper (from Day 1)
 
 np.random.seed(42)                                     # fixed randomness so your results match these notes
 tf.random.set_seed(42)                                 # same for TensorFlow
@@ -172,11 +173,12 @@ print("\n4) TRAINING")                                 # heading
 
 EPOCHS = 300                                           # how many times to read the whole training set
 
-history = model.fit(                                   # do the actual learning
-    X_train, y_train,                                  # the messages and their right answers
-    epochs=EPOCHS,                                     # 300 passes; tiny datasets need many repetitions
-    batch_size=8,                                      # correct the weights after every 8 messages
-    verbose=0,                                         # do not print a progress bar
+with observe("train text classifier", examples=len(X_train), epochs=EPOCHS) as _step:   # record it
+    history = model.fit(                                   # do the actual learning
+        X_train, y_train,                                  # the messages and their right answers
+        epochs=EPOCHS,                                     # 300 passes; tiny datasets need many repetitions
+        batch_size=8,                                      # correct the weights after every 8 messages
+        verbose=0,                                         # do not print a progress bar
 )
 
 print(f"   {'EPOCH':<9}{'TRAINING LOSS':<17}{'TRAINING ACCURACY'}")   # column titles

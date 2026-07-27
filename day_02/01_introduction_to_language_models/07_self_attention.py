@@ -40,6 +40,7 @@
 # ==============================================================================
 
 import numpy as np                                     # for working with grids of numbers
+from observability import observe            # our one-line tracing helper (from Day 1)
 
 np.random.seed(42)                                     # fixed randomness so your results match these notes
 np.set_printoptions(precision=2, suppress=True)        # print numbers readably, no scientific notation
@@ -185,7 +186,9 @@ print("      and 'approved' would point at who approved and what was approved.")
 # ------------------------------------------------------------------------------
 print("\n6) THE OUTPUT (step 5 of 5)")                 # heading
 
-output = weights @ V                                   # each word becomes a weighted blend of the values
+with observe("self attention forward pass", words=words) as step:   # record the mechanism
+    output = weights @ V                               # each word becomes a weighted blend of the values
+    step.result(shape=list(output.shape))              # record the resulting shape
 
 print("   Each word's new representation is a blend of the VALUES of the words")   # what happened
 print("   it paid attention to, mixed in exactly those percentages.\n")            # how it was mixed

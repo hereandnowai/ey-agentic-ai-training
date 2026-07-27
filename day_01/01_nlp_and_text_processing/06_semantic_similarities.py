@@ -38,6 +38,7 @@ nltk.download("punkt_tab", quiet=True)               # newer name for the same r
 nltk.download("stopwords", quiet=True)               # the glue-word lists
 
 stops = set(stopwords.words("english"))              # keep the glue words handy so we can ignore them
+from observability import observe            # our one-line tracing helper (introduced in topic 2)
 
 pair_a = "I want to apply for a home loan"           # what the customer typed
 pair_b = "I need to request a housing mortgage"      # what our help article says — same meaning, different words
@@ -143,7 +144,12 @@ print("\n4) COMPARING WHOLE SENTENCES WITH WORDNET")   # heading
 print(f"   A: {pair_a}")                             # remind ourselves of the three sentences
 print(f"   B: {pair_b}")                             # the same-meaning one
 print(f"   C: {pair_c}")                             # the different-meaning one
-print(f"\n   A vs B (same meaning)      = {sentence_similarity(pair_a, pair_b):.2f}")   # should now score HIGH
+with observe("wordnet sentence similarity", a=pair_a, b=pair_b, c=pair_c) as step:   # record this step
+    score_same = sentence_similarity(pair_a, pair_b)   # the same-meaning pair
+    score_diff = sentence_similarity(pair_a, pair_c)   # the different-meaning pair
+    step.result(same_meaning=round(score_same, 3), different_meaning=round(score_diff, 3))
+
+print(f"\n   A vs B (same meaning)      = {score_same:.2f}")   # should now score HIGH
 print(f"   A vs C (different meaning) = {sentence_similarity(pair_a, pair_c):.2f}")     # should score lower
 print("   >> Finally the same-meaning pair scores higher. Meaning beat spelling.")      # the win
 

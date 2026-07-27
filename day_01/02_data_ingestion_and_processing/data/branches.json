@@ -1,0 +1,27 @@
+[
+  {
+    "branch": "Mumbai",
+    "region": "West",
+    "manager": "Priya Sharma"
+  },
+  {
+    "branch": "Chennai",
+    "region": "South",
+    "manager": "Rajesh Kumar"
+  },
+  {
+    "branch": "Pune",
+    "region": "West",
+    "manager": "Anita Desai"
+  },
+  {
+    "branch": "Delhi",
+    "region": "North",
+    "manager": "Vikram Singh"
+  },
+  {
+    "branch": "Bengaluru",
+    "region": "South",
+    "manager": "Meera Nair"
+  }
+]

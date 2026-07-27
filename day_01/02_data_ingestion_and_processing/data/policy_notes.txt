@@ -1,0 +1,3 @@
+Complaints open longer than 14 days must be escalated to the branch manager.
+Fraud cases are escalated immediately regardless of age.
+Satisfaction scores below 3 trigger a follow-up call within 48 hours.

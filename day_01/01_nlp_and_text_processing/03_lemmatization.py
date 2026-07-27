@@ -41,6 +41,7 @@ nltk.download("omw-1.4", quiet=True)                 # extra word data that Word
 lemmatizer = WordNetLemmatizer()                     # our dictionary look-up tool
 stemmer = PorterStemmer()                            # the chopper from the previous file, for comparison
 nlp = spacy.load("en_core_web_sm")                   # spaCy's small English model
+from observability import observe            # our one-line tracing helper (introduced in topic 2)
 
 
 # ------------------------------------------------------------------------------
@@ -68,7 +69,9 @@ print(f"      saw as a verb -> {lemmatizer.lemmatize('saw', pos='v')}")   # past
 sentence = "The bank was reviewing several applications and had already approved two housing loans."   # a normal banking sentence
 
 print("\n2) spaCy LEMMATIZER — no need to tell it anything")   # heading
-doc = nlp(sentence)                                  # run the sentence through spaCy
+with observe("lemmatize a sentence", sentence=sentence) as step:   # record this step
+    doc = nlp(sentence)                              # run the sentence through spaCy
+    step.result(lemmas=[t.lemma_ for t in doc if not t.is_punct])   # record the dictionary forms
 print(f"   {'TOKEN':<14} {'ITS JOB':<10} {'DICTIONARY FORM (LEMMA)'}")   # column titles
 print("   " + "-" * 48)                              # a divider line
 for token in doc:                                    # go through every token in the sentence

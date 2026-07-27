@@ -1,0 +1,123 @@
+ticket_id,opened_on,channel,branch,category,days_open,satisfaction,message
+T-2000,2026-01-18,phone,Chennai,fraud,9,,suspicious call asking for OTP
+T-2001,2026-02-28,branch,Mumbai,loan,2,1,repayment schedule not received
+T-2002,2026-09-10,phone,Bengaluru,loan,27,2,need top up on housing loan
+T-2003,2026-05-10,phone,Delhi,card,22,3,card swallowed by ATM machine
+T-2004,2026-06-13,email,Delhi,loan,7,3,need top up on housing loan
+T-2005,2026-05-11,branch,Bengaluru,card,8,4,card swallowed by ATM machine
+T-2006,2026-05-21,phone,Mumbai,loan,3,,repayment schedule not received
+T-2007,2026-02-17,email,Delhi,loan,18,4,loan officer has not contacted me
+T-2008,2026-03-21,app,Chennai,fraud,43,3,scammer tricked me into sharing password
+T-2009,2026-03-27,phone,  mumbai  ,fraud,30,4,suspicious call asking for OTP
+T-2010,2026-04-20,email,Chennai,card,3,,unable to use card online
+T-2011,2026-05-12,phone,Bengaluru,card,21,2,annual fee on card is too high
+T-2012,2026-07-24,phone,Pune,fraud,9,2,phishing email pretending to be bank
+T-2013,2026-09-18,branch,Bengaluru,fraud,26,3,fraudulent transfer from account
+T-2014,2026-09-25,email,Mumbai,loan,8,2,interest rate on personal loan too high
+T-2015,2026-07-12,branch,Delhi,fraud,39,4,unknown charges on statement
+T-2016,2026-09-10,email,Bengaluru,fraud,18,,I think my account was hacked
+T-2017,2026-02-19,branch,Chennai,fraud,30,1,scammer tricked me into sharing password
+T-2018,2026-09-15,email,Pune,fraud,41,5,I think my account was hacked
+T-2019,2026-03-21,phone,Bengaluru,fraud,34,1,account accessed from different city
+T-2020,2026-08-10,email,Pune,fraud,20,2,scammer tricked me into sharing password
+T-2021,2026-02-12,branch,Mumbai,loan,35,,need top up on housing loan
+T-2022,2026-08-27,phone,Pune,loan,,,interest rate on personal loan too high
+T-2023,2026-04-27,phone,Pune,fraud,26,,money withdrawn without permission
+T-2024,2026-08-26,branch,Mumbai,fraud,16,2,scammer tricked me into sharing password
+T-2025,2026-01-28,phone,Bengaluru,loan,15,1,documents needed for business loan
+T-2026,2026-04-12,email,Pune,loan,5,5,loan application pending approval
+T-2027,2026-08-16,phone,Bengaluru,loan,37,4,loan officer has not contacted me
+T-2028,2026-07-16,email,Mumbai,loan,43,4,loan was rejected without reason
+T-2029,2026-07-24,email,Mumbai,card,4,4,annual fee on card is too high
+T-2030,2026-02-17,phone,Chennai,fraud,35,4,scammer tricked me into sharing password
+T-2031,2026-03-18,branch,Chennai,Loan,5,4,want to foreclose my car loan
+T-2032,2026-01-27,email,Mumbai,fraud,16,2,suspicious call asking for OTP
+T-2033,2026-08-16,branch,Mumbai,card,11,4,card expired needs renewal
+T-2034,2026-05-24,app,Delhi,loan,45,,want to foreclose my car loan
+T-2035,2026-03-16,app,Chennai,fraud,4,5,phishing email pretending to be bank
+T-2036,2026-01-20,email,Mumbai,fraud,38,4,fraudulent transfer from account
+T-2037,2026-03-11,email,Chennai,fraud,5,5,fraudulent transfer from account
+T-2038,2026-07-13,phone,Bengaluru,loan,39,1,need top up on housing loan
+T-2039,2026-07-28,app,Pune,fraud,14,,suspicious call asking for OTP
+T-2040,2026-04-18,branch,Chennai,fraud,43,,scammer tricked me into sharing password
+T-2041,2026-06-12,email,Delhi,card,40,5,card expired needs renewal
+T-2042,2026-09-16,app,Chennai,loan,23,1,EMI debited twice this month
+T-2043,2026-05-15,branch,Bengaluru,loan,20,5,documents needed for business loan
+T-2044,2026-01-27,app,Mumbai,fraud,9,3,fraudulent transfer from account
+T-2045,2026-09-14,app,Pune,loan,39,2,EMI debited twice this month
+T-2046,2026-04-18,branch,Pune,fraud,4,1,scammer tricked me into sharing password
+T-2047,2026-05-11,email,Pune,fraud,9,,money withdrawn without permission
+T-2048,2026-08-27,branch,Bengaluru,card,1,1,please block my card immediately
+T-2049,2026-09-11,app,Bengaluru,loan,36,2,interest rate on personal loan too high
+T-2050,2026-01-19,app,Mumbai,card,23,2,please block my card immediately
+T-2051,2026-02-21,branch,Bengaluru,fraud,10,2,account accessed from different city
+T-2052,2026-07-10,phone,Pune,loan,27,,interest rate on personal loan too high
+T-2053,2026-05-15,email,Delhi,fraud,3,,account accessed from different city
+T-2054,2026-04-24,app,Pune,card,15,2,new card not delivered yet
+T-2055,2026-07-20,app,Mumbai,loan,18,3,need top up on housing loan
+T-2056,2026-07-27,app,Mumbai,fraud,8,3,fraudulent transfer from account
+T-2057,2026-05-11,email,Bengaluru,loan,28,3,EMI payment failed insufficient balance
+T-2058,2026-07-26,email,Delhi,fraud,37,2,scammer tricked me into sharing password
+T-2059,2026-07-10,phone,Pune,card,28,1,debit card not working at ATM
+T-2060,2026-06-13,app,Bengaluru,fraud,20,,scammer tricked me into sharing password
+T-2061,2026-07-19,phone,Chennai,card,27,,how to reset my card PIN
+T-2062,2026-05-22,email,Pune,card,19,2,please block my card immediately
+T-2063,2026-06-24,branch,Delhi,card,44,2,card swallowed by ATM machine
+T-2064,2026-03-12,app,Bengaluru,fraud,43,,phishing email pretending to be bank
+T-2065,2026-02-17,app,Chennai,fraud,13,2,scammer tricked me into sharing password
+T-2066,2026-04-25,email,Delhi,loan,27,,loan application pending approval
+T-2067,2026-07-25,branch,Chennai,fraud,10,,account accessed from different city
+T-2068,2026-02-23,phone,Chennai,fraud,45,5,unauthorised transaction on my account
+T-2069,2026-09-17,email,Delhi,card,9,,debit card not working at ATM
+T-2070,2026-09-20,branch,Bengaluru,card,33,4,unable to use card online
+T-2071,2026-03-25,branch,Pune,fraud,16,,phishing email pretending to be bank
+T-2072,2026-09-25,phone,Pune,fraud,29,1,I think my account was hacked
+T-2073,2026-04-18,app,Pune,fraud,35,1,I think my account was hacked
+T-2074,2026-04-22,phone,Chennai,loan,5,4,interest rate on personal loan too high
+T-2075,2026-09-24,branch,Mumbai,card,14,,how to reset my card PIN
+T-2076,2026-01-28,branch,Delhi,card,1,3,annual fee on card is too high
+T-2077,2026-07-27,phone,Delhi,card,15,3,annual fee on card is too high
+T-2078,2026-01-22,app,Delhi,card,11,,card expired needs renewal
+T-2079,2026-09-10,branch,Bengaluru,card,37,,please block my card immediately
+T-2080,2026-07-14,branch,Chennai,loan,4,3,EMI debited twice this month
+T-2081,2026-04-24,app,Pune,card,25,3,how to reset my card PIN
+T-2082,2026-02-25,email,Bengaluru,card,4,3,card payment declined at store
+T-2083,2026-01-10,phone,Chennai,loan,2,5,EMI debited twice this month
+T-2084,2026-03-25,email,Bengaluru,loan,14,4,need top up on housing loan
+T-2085,2026-06-15,email,Chennai,fraud,20,1,I think my account was hacked
+T-2086,2026-05-28,branch,Delhi,fraud,13,1,unauthorised transaction on my account
+T-2087,2026-02-19,email,Bengaluru,fraud,3,3,account accessed from different city
+T-2088,2026-06-12,app,Mumbai,fraud,27,,money withdrawn without permission
+T-2089,2026-07-21,branch,Chennai,card,28,2,increase my credit card limit
+T-2090,2026-05-27,branch,Delhi,fraud,28,,fraudulent transfer from account
+T-2091,2026-05-20,phone,Mumbai,fraud,18,4,stolen card being misused
+T-2092,2026-07-20,email,Delhi,loan,21,2,loan was rejected without reason
+T-2093,2026-06-18,app,Pune,card,39,,new card not delivered yet
+T-2094,2026-01-26,phone,Mumbai,card,16,,unable to use card online
+T-2095,2026-09-17,branch,Delhi,card,29,,card expired needs renewal
+T-2096,2026-05-17,branch,Chennai,loan,20,,EMI debited twice this month
+T-2097,2026-08-27,app,Delhi,fraud,36,3,scammer tricked me into sharing password
+T-2098,2026-05-19,app,Chennai,card,8,,card expired needs renewal
+T-2099,2026-02-27,phone,Chennai,loan,14,,documents needed for business loan
+T-2100,2026-09-19,email,Chennai,card,19,2,card payment declined at store
+T-2101,2026-05-10,phone,Pune,card,3,1,please block my card immediately
+T-2102,2026-03-25,email,Mumbai,fraud,37,3,I think my account was hacked
+T-2103,2026-08-20,phone,Mumbai,card,17,,card expired needs renewal
+T-2104,2026-02-22,branch,Mumbai,card,37,,increase my credit card limit
+T-2105,2026-03-14,app,Mumbai,fraud,16,1,unauthorised transaction on my account
+T-2106,2026-04-26,branch,Delhi,fraud,29,3,money withdrawn without permission
+T-2107,2026-05-28,email,Bengaluru,fraud,7,,money withdrawn without permission
+T-2108,2026-05-12,phone,Chennai,loan,12,5,need top up on housing loan
+T-2109,2026-01-23,branch,Bengaluru,loan,31,3,interest rate on personal loan too high
+T-2110,2026-05-19,branch,Mumbai,loan,44,2,need top up on housing loan
+T-2111,2026-04-23,email,Bengaluru,card,15,,card swallowed by ATM machine
+T-2112,2026-03-12,email,Chennai,loan,20,5,loan officer has not contacted me
+T-2113,2026-05-24,email,Delhi,fraud,45,3,stolen card being misused
+T-2114,2026-05-26,branch,Delhi,fraud,6,5,money withdrawn without permission
+T-2115,2026-06-18,email,Mumbai,loan,15,,want to foreclose my car loan
+T-2116,2026-01-18,email,Chennai,fraud,31,5,stolen card being misused
+T-2117,2026-05-15,branch,Delhi,fraud,6,4,phishing email pretending to be bank
+T-2118,2026-06-20,email,Chennai,card,22,4,annual fee on card is too high
+T-2119,2026-05-22,email,Delhi,fraud,6,3,phishing email pretending to be bank
+T-2003,2026-05-10,phone,Delhi,card,22,3,card swallowed by ATM machine
+T-2017,2026-02-19,branch,Chennai,fraud,30,1,scammer tricked me into sharing password

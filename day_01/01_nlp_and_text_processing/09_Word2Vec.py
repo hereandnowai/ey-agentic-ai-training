@@ -50,6 +50,7 @@ nltk.download("reuters", quiet=True)                 # download the Reuters fina
 nltk.download("stopwords", quiet=True)               # download the glue-word lists
 
 stops = set(stopwords.words("english"))              # keep the glue words handy so we can drop them
+from observability import observe            # our one-line tracing helper (introduced in topic 2)
 
 
 # ------------------------------------------------------------------------------
@@ -89,16 +90,19 @@ print("   training on", len(sentences), "sentences... please wait a few seconds"
 
 start = time.time()                                  # note the time before we start
 
-model = Word2Vec(                                    # build and train the model in one step
-    sentences=sentences,                             # our cleaned, tokenized sentences
-    vector_size=100,                                 # how many numbers describe each word (its map coordinates)
-    window=5,                                        # how many words either side count as "the company it keeps"
-    min_count=5,                                     # ignore words appearing fewer than 5 times (too rare to learn)
-    sg=1,                                            # 1 = use skip-gram; 0 would use CBOW
-    epochs=5,                                        # how many times to read the whole corpus
-    seed=42,                                         # a fixed starting point so your results match these notes
-    workers=4,                                       # use 4 CPU cores to speed the training up
-)
+with observe("train word2vec on reuters", sentences=len(sentences)) as step:   # record this step
+    model = Word2Vec(                                # build and train the model in one step
+        sentences=sentences,                         # our cleaned, tokenized sentences
+        vector_size=100,                             # how many numbers describe each word (its map coordinates)
+        window=5,                                    # how many words either side count as "the company it keeps"
+        min_count=5,                                 # ignore words appearing fewer than 5 times (too rare to learn)
+        sg=1,                                        # 1 = use skip-gram; 0 would use CBOW
+        epochs=5,                                    # how many times to read the whole corpus
+        seed=42,                                     # a fixed starting point so your results match these notes
+        workers=4,                                   # use 4 CPU cores to speed the training up
+    )
+    step.result(vocabulary=len(model.wv.index_to_key),   # record what the model learned
+                seconds=round(time.time() - start, 1))   # and how long it took
 
 print(f"   done in {time.time() - start:.1f} seconds")   # how long the training took
 print("   words the model learned:", len(model.wv.index_to_key))   # the size of its vocabulary

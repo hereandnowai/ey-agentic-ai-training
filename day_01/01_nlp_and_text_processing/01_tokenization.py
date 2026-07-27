@@ -35,6 +35,7 @@ nltk.download("punkt", quiet=True)                   # download the small rules 
 nltk.download("punkt_tab", quiet=True)               # newer name for the same rules file (keeps NLTK versions happy)
 
 nlp = spacy.load("en_core_web_sm")                   # load spaCy's small English model (it knows English word rules)
+from observability import observe            # our one-line tracing helper (introduced in topic 2)
 
 sentence = "Priya didn't pay the EMI of Rs. 45,000 on 3rd May; the bank charged 3.5% interest."   # one realistic banking sentence
 
@@ -55,7 +56,9 @@ print("count:", len(naive))                          # how many chunks we got
 #  WAY 2 — THE NLTK WAY: a tokenizer that understands punctuation
 # ------------------------------------------------------------------------------
 print("\n2) NLTK word_tokenize")                     # heading
-nltk_tokens = word_tokenize(sentence)                # let NLTK do the cutting properly
+with observe("nltk tokenization", sentence=sentence) as step:   # record this step (see day_01/02)
+    nltk_tokens = word_tokenize(sentence)            # let NLTK do the cutting properly
+    step.result(token_count=len(nltk_tokens), tokens=nltk_tokens)   # record what came out
 print(nltk_tokens)                                   # show the tokens
 print("count:", len(nltk_tokens))                    # how many tokens NLTK found
 # Now "did" and "n't" are separate, and punctuation is its own token.
