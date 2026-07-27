@@ -26,7 +26,6 @@ dependencies = [
     "gensim==4.3.3",             # Word2Vec. Pinned — see the numpy note below
     "pandas>=3.0.5",             # Day 1 part 2: data ingestion and pre-processing
     "matplotlib>=3.11.1",        # plotting the semantic clusters
-
     # ---- spaCy English models (declared so `uv sync` installs them too) ---
     #  These are normally fetched with `python -m spacy download`, but anything
     #  installed that way is wiped by the next `uv sync`. Declaring them here as
@@ -36,7 +35,6 @@ dependencies = [
     #                     day_01/08_embeddings.py and 09_Word2Vec.py depend on.
     "en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl",
     "en_core_web_md @ https://github.com/explosion/spacy-models/releases/download/en_core_web_md-3.8.0/en_core_web_md-3.8.0-py3-none-any.whl",
-
     # ---- numeric stack (pinned as a PAIR — do not upgrade one alone) ------
     #  gensim 4.3.3 requires numpy < 2, and scipy 1.13.1 is the last release
     #  supporting numpy 1.x. These three move together or not at all.
@@ -44,13 +42,11 @@ dependencies = [
     #   in: our_dot_float" line to stderr during training, so we stay on 4.3.3.)
     "numpy<2",
     "scipy==1.13.1",
-
     # ---- Day 2 · language models and transformers ------------------------
     "tensorflow>=2.21.0",        # building the neural network for classification
     "torch>=2.13.0",             # the backend transformers and sentence-transformers run on
     "transformers>=5.14.1",      # Hugging Face: loading and running pre-trained models
     "datasets>=4.5.0",           # Hugging Face datasets for the model exploration lab
-
     # ---- Days 3-4 · generative AI, APIs and LangChain ---------------------
     "openai>=2.48.0",            # the SDK we point at OpenRouter (it is API-compatible)
     "python-dotenv>=1.2.1",      # loads the API key out of .env, never hard-coded
@@ -59,7 +55,6 @@ dependencies = [
     "langchain>=1.3.14",         # chains, prompt templates, memory
     "langchain-openai>=1.1.6",   # the OpenAI-compatible connector (used with OpenRouter)
     "langchain-community>=0.4.2",   # document loaders and community integrations
-
     # ---- Days 5-7 · vector databases and RAG -----------------------------
     #  NOTE: we deliberately do NOT install the separate "langchain-chroma"
     #  package. It requires chromadb >= 1.3.5, while crewai (Day 8) requires
@@ -75,22 +70,33 @@ dependencies = [
     "pypdf>=6.5.0",              # reading PDF documents into the ingestion pipeline
     "networkx>=3.6",             # the knowledge graph behind Graph RAG on Day 7
     "ragas>=0.4.3",              # RAG evaluation: faithfulness, recall, answer relevancy
-
     # ---- Days 8-9 · agents, orchestration and MCP ------------------------
     "langgraph>=1.2.9",          # agent graphs and state machines
     "crewai>=1.15.7",            # role-based multi-agent orchestration
     "mcp>=1.28.1",               # Model Context Protocol server and client
-
     # ---- Day 10 · deployment, UI and observability -----------------------
     "fastapi>=0.140.1",          # serving the capstone behind an API
     "uvicorn>=0.42.0",           # the server that runs FastAPI
     "streamlit>=1.60.0",         # the capstone user interface
     "langsmith>=0.4.53",         # tracing and observability for agent debugging
+    "langfuse>=4.14.1",
+    "opentelemetry-sdk>=1.42.1",
+    "opentelemetry-exporter-otlp-proto-http>=1.42.1",
 ]
 
 [project.urls]
 Homepage = "https://hereandnowai.com"
 
-[tool.uv]
-# This repository is a set of teaching scripts, not an installable library.
-package = false
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.metadata]
+# The two spaCy models are declared as direct wheel URLs above, which the build
+# backend refuses by default. This permits them.
+allow-direct-references = true
+
+[tool.hatch.build.targets.wheel]
+# Only the shared observability helper is packaged. The day_NN folders are
+# teaching scripts, run directly, and are deliberately not part of the package.
+packages = ["observability"]
