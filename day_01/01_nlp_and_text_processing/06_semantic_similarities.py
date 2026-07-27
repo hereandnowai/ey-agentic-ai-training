@@ -39,6 +39,19 @@ nltk.download("stopwords", quiet=True)               # the glue-word lists
 
 stops = set(stopwords.words("english"))              # keep the glue words handy so we can ignore them
 
+
+def meanings(word):                                  # every meaning-group WordNet knows for a word
+    """
+    Look a word up in WordNet and return only the meaning-groups that resolved.
+
+    Why filter? WordNet is a data file plus an index into it. If an index entry
+    points at an offset the data file does not confirm, NLTK returns None for
+    that entry and warns, rather than failing. That is rare, but it means the
+    list can legitimately contain None — so we drop those instead of letting a
+    later `.definition()` call blow up on one bad entry.
+    """
+    return [syn for syn in wordnet.synsets(word) if syn is not None]
+
 pair_a = "I want to apply for a home loan"           # what the customer typed
 pair_b = "I need to request a housing mortgage"      # what our help article says — same meaning, different words
 pair_c = "I want to close my savings account"        # a completely different request, for contrast
@@ -87,7 +100,7 @@ print("      while the unrelated one scores higher just by saying 'want'.")   # 
 print("\nLEVEL 3) WORDNET — a dictionary that understands relationships")   # heading
 
 print("\n   3a) what does WordNet know about the word 'loan'?")   # sub-heading
-for syn in wordnet.synsets("loan")[:3]:              # look at the first 3 meaning-groups for "loan"
+for syn in meanings("loan")[:3]:                     # look at the first 3 meaning-groups for "loan"
     print(f"      meaning : {syn.definition()}")     # print the plain-English definition
     print(f"      words in this group: {syn.lemma_names()}")   # print the other words that share this meaning
 
@@ -100,8 +113,8 @@ word_pairs = [                                       # pairs we want to score, f
 ]
 
 for w1, w2 in word_pairs:                            # go through each pair
-    syn1 = wordnet.synsets(w1)                       # find all meaning-groups for the first word
-    syn2 = wordnet.synsets(w2)                       # find all meaning-groups for the second word
+    syn1 = meanings(w1)                              # find all meaning-groups for the first word
+    syn2 = meanings(w2)                              # find all meaning-groups for the second word
     if syn1 and syn2:                                # only continue if WordNet knows both words
         best = max(                                  # try every combination and keep the closest match
             (s1.wup_similarity(s2) or 0)             # wup_similarity scores closeness from 0.0 to 1.0
@@ -124,12 +137,12 @@ def sentence_similarity(text1, text2):               # score two full sentences,
     total = 0                                        # running total of the best scores
     count = 0                                        # how many words we managed to score
     for w1 in words1:                                # take each meaningful word from the first sentence
-        syn1 = wordnet.synsets(w1)                   # look it up in WordNet
+        syn1 = meanings(w1)                          # look it up in WordNet
         if not syn1:                                 # if WordNet has never heard of it
             continue                                 # skip it
         best_for_this_word = 0                       # track the closest match found in the other sentence
         for w2 in words2:                            # compare it against every word in the second sentence
-            syn2 = wordnet.synsets(w2)               # look that one up too
+            syn2 = meanings(w2)                      # look that one up too
             if not syn2:                             # skip unknown words again
                 continue                             # move on
             score = max((s1.wup_similarity(s2) or 0) for s1 in syn1 for s2 in syn2)   # closest meaning match

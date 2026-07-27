@@ -28,7 +28,7 @@ uv run python scripts/count_lines.py
 | `03_lemmatization.py` | 34 | 59 | 93 |
 | `04_stop_word_removal.py` | 49 | 64 | 113 |
 | `05_linguistic_analysis.py` | 44 | 68 | 112 |
-| `06_semantic_similarities.py` | 80 | 64 | 144 |
+| `06_semantic_similarities.py` | 82 | 64 | 154 |
 | `07_vectorization.py` | 70 | 63 | 133 |
 | `08_embeddings.py` | 98 | 69 | 167 |
 | `09_Word2Vec.py` | 121 | 93 | 214 |
@@ -41,7 +41,7 @@ uv run python scripts/count_lines.py
 | `16_huggingface_tokenizers.py` | 84 | 71 | 155 |
 | `17_tiktoken.py` | 106 | 78 | 184 |
 | `18_sentencepiece.py` | 137 | 88 | 225 |
-| **18 files** | **1,537** | **1,325** | **2,862** |
+| **18 files** | **1,539** | **1,325** | **2,872** |
 
 ### Data Ingestion and Processing
 
@@ -75,9 +75,9 @@ uv run python scripts/count_lines.py
 
 | Day | Files | Lines of code |
 |---|---:|---:|
-| Day 1 | 22 | 1,971 |
+| Day 1 | 22 | 1,973 |
 | Day 2 | 10 | 1,197 |
-| **Total** | **32** | **3,168** |
+| **Total** | **32** | **3,170** |
 
 ## Supporting code (not lessons)
 
