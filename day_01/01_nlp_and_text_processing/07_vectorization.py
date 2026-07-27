@@ -84,7 +84,7 @@ print("  ", list(vocab))                             # show every column name
 print("   total columns:", len(vocab))               # how many different words there are in total
 
 print("\n   the table of numbers (each row is one complaint):")   # heading
-counts = matrix.toarray()                            # convert to a normal grid of numbers so we can print it
+counts = np.asarray(matrix.todense())                # convert to a normal grid of numbers so we can print it
 
 header = "   row  " + " ".join(f"{w[:6]:>7}" for w in vocab)   # build a header line from the column names
 print(header)                                        # print the header
@@ -131,7 +131,7 @@ opposites = [                                        # two sentences with identi
 ]
 
 order_vec = CountVectorizer()                        # a fresh counting tool
-order_counts = order_vec.fit_transform(opposites).toarray()   # count the words in both sentences
+order_counts = np.asarray(order_vec.fit_transform(opposites).todense())   # count the words in both sentences
 
 print("   sentence A:", opposites[0])                # show the first sentence
 print("   sentence B:", opposites[1])                # show the second sentence

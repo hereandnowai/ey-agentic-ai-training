@@ -109,7 +109,7 @@ print("   categories:", sorted(set(labels)))           # the three boxes we sort
 print("\n2) TURNING TEXT INTO SOMETHING A NETWORK CAN EAT")   # heading
 
 vectorizer = TfidfVectorizer(stop_words="english")     # the TF-IDF tool from Day 1
-X = vectorizer.fit_transform(messages).toarray()       # every message becomes a fixed-length row of numbers
+X = np.asarray(vectorizer.fit_transform(messages).todense())   # every message becomes a fixed-length row of numbers
 
 encoder = LabelEncoder()                               # turns "loan"/"card"/"fraud" into 0/1/2
 y = encoder.fit_transform(labels)                      # the network needs numbers, not words

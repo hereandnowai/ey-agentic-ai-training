@@ -64,7 +64,7 @@ print("\n1) PLAIN COUNTING (from file 07)")          # heading
 counter = CountVectorizer()                          # the simple word-counting tool
 count_matrix = counter.fit_transform(documents)      # learn the vocabulary and count the words
 count_vocab = counter.get_feature_names_out()        # the words that became columns
-count_totals = count_matrix.toarray().sum(axis=0)    # add up each word's count across all five documents
+count_totals = np.asarray(count_matrix.todense()).sum(axis=0)   # add up each word's count across all five documents
 
 ranked = sorted(zip(count_vocab, count_totals), key=lambda x: -x[1])   # sort words by total count, biggest first
 print("   the most frequent words across all documents:")   # heading
@@ -110,8 +110,8 @@ print("\n3) THE SAME DOCUMENT, SCORED BOTH WAYS")    # heading
 doc_index = 3                                        # let us examine document 3, the fraud complaint
 print(f"   document {doc_index}: {documents[doc_index]}")   # remind ourselves what it says
 
-count_row = count_matrix.toarray()[doc_index]        # this document's plain word counts
-tfidf_row = tfidf_matrix.toarray()[doc_index]        # this document's TF-IDF scores
+count_row = np.asarray(count_matrix.todense())[doc_index]        # this document's plain word counts
+tfidf_row = np.asarray(tfidf_matrix.todense())[doc_index]        # this document's TF-IDF scores
 
 count_top = sorted(zip(count_vocab, count_row), key=lambda x: -x[1])[:5]   # its top 5 words by plain count
 tfidf_top = sorted(zip(vocab, tfidf_row), key=lambda x: -x[1])[:5]         # its top 5 words by TF-IDF
@@ -146,8 +146,8 @@ print("   vocabulary size after  removing glue words:", len(clean_vocab))  # how
 
 print(f"\n   {'DOC':<6}{'KEYWORDS WITH GLUE WORDS':<34}{'KEYWORDS WITHOUT THEM'}")   # column titles
 print("   " + "-" * 72)                              # a divider line
-messy = tfidf_matrix.toarray()                       # the original scores, glue words included
-clean = clean_matrix.toarray()                       # the new scores, glue words excluded
+messy = np.asarray(tfidf_matrix.todense())           # the original scores, glue words included
+clean = np.asarray(clean_matrix.todense())           # the new scores, glue words excluded
 for i in range(len(documents)):                      # go through each document
     top_messy = sorted(zip(vocab, messy[i]), key=lambda x: -x[1])[:3]          # its top 3 words before
     top_clean = sorted(zip(clean_vocab, clean[i]), key=lambda x: -x[1])[:3]    # its top 3 words after
