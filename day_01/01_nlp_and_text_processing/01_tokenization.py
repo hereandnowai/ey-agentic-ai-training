@@ -36,7 +36,7 @@ nltk.download("punkt_tab", quiet=True)               # newer name for the same r
 
 nlp = spacy.load("en_core_web_sm")                   # load spaCy's small English model (it knows English word rules)
 
-sentence = "Priya didn't pay the EMI of Rs.45,000 on 3rd May; the bank charged 3.5% interest."   # one realistic banking sentence
+sentence = "Priya didn't pay the EMI of Rs. 45,000 on 3rd May; the bank charged 3.5% interest."   # one realistic banking sentence
 
 
 # ------------------------------------------------------------------------------
