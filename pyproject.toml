@@ -66,7 +66,7 @@ dependencies = [
     "faiss-cpu>=1.14.3",         # the alternative vector index, for comparison
     "sentence-transformers>=5.6.1",  # local embeddings and the cross-encoder re-ranker
     "rank-bm25>=0.2.2",          # the keyword half of Day 6 hybrid search
-    "tiktoken>=0.13.0",          # counting tokens, which is how you predict cost
+    "tiktoken>=0.13.0",          # OpenAI's tokenizer — taught in day_01 file 17. NOT valid for costing Claude
     "pypdf>=6.5.0",              # reading PDF documents into the ingestion pipeline
     "networkx>=3.6",             # the knowledge graph behind Graph RAG on Day 7
     "ragas>=0.4.3",              # RAG evaluation: faithfulness, recall, answer relevancy
@@ -82,6 +82,7 @@ dependencies = [
     "langfuse>=4.14.1",
     "opentelemetry-sdk>=1.42.1",
     "opentelemetry-exporter-otlp-proto-http>=1.42.1",
+    "sentencepiece>=0.2.2",
 ]
 
 [project.urls]
