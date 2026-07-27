@@ -21,6 +21,7 @@
 
 import os                                              # lets us read settings from the environment
 import sys                                             # lets us exit with a success or failure code
+from typing import NoReturn                            # says "this function never returns"
 from dotenv import load_dotenv                         # reads the hidden .env file
 
 load_dotenv()                                          # load the settings from .env into the environment
@@ -28,7 +29,7 @@ load_dotenv()                                          # load the settings from 
 PLACEHOLDER = "sk-or-v1-your-openrouter-key-goes-here"  # the dummy value .env.example ships with
 
 
-def fail(message, fix):                                # print a clear failure and stop
+def fail(message, fix) -> NoReturn:                    # print a clear failure and stop
     print(f"\n  RESULT: NOT WORKING")                  # the headline answer
     print(f"  reason: {message}")                      # what went wrong
     print(f"  fix   : {fix}")                          # what to do about it
@@ -129,7 +130,12 @@ except Exception as e:                                 # any refusal from the mo
          "Common causes: no credit on the account, or this MODEL id is wrong. "
          "Check https://openrouter.ai/models for valid ids.")
 
-answer = reply.choices[0].message.content              # what the model actually said
+#  content can legitimately be None — a model may return tool calls or nothing
+#  at all — so fall back to an empty string rather than crashing the check.
+answer = reply.choices[0].message.content or ""        # what the model actually said
+if not answer.strip():                                 # it replied, but with no text
+    fail("The model returned an empty response.",
+         "The key works, but this MODEL produced no text. Try a different model id.")
 print(f"   the model replied: \"{answer.strip()}\"")   # show its answer
 
 used = getattr(reply, "usage", None)                   # how many tokens the call consumed

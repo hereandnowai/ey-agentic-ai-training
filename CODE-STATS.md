@@ -29,10 +29,10 @@ uv run python scripts/count_lines.py
 | `04_stop_word_removal.py` | 49 | 64 | 113 |
 | `05_linguistic_analysis.py` | 44 | 68 | 112 |
 | `06_semantic_similarities.py` | 82 | 64 | 154 |
-| `07_vectorization.py` | 70 | 63 | 133 |
+| `07_vectorization.py` | 71 | 63 | 134 |
 | `08_embeddings.py` | 98 | 69 | 167 |
 | `09_Word2Vec.py` | 121 | 93 | 214 |
-| `10_tf_idf.py` | 90 | 77 | 167 |
+| `10_tf_idf.py` | 91 | 77 | 168 |
 | `11_nlp_tasks_classification.py` | 133 | 82 | 215 |
 | `12_sentiment_analysis.py` | 110 | 75 | 185 |
 | `13_ner.py` | 95 | 82 | 177 |
@@ -41,7 +41,7 @@ uv run python scripts/count_lines.py
 | `16_huggingface_tokenizers.py` | 84 | 71 | 155 |
 | `17_tiktoken.py` | 106 | 78 | 184 |
 | `18_sentencepiece.py` | 137 | 88 | 225 |
-| **18 files** | **1,539** | **1,325** | **2,872** |
+| **18 files** | **1,541** | **1,325** | **2,874** |
 
 ### Data Ingestion and Processing
 
@@ -60,7 +60,7 @@ uv run python scripts/count_lines.py
 | File | Lines of code | Comment / markdown lines | Total non-blank |
 |---|---:|---:|---:|
 | `01_deep_learning_concepts.py` | 103 | 79 | 182 |
-| `02_neural_network_for_text.py` | 150 | 72 | 222 |
+| `02_neural_network_for_text.py` | 152 | 72 | 224 |
 | `03_rnn_sequence_models.py` | 117 | 75 | 192 |
 | `04_lstm.py` | 122 | 85 | 207 |
 | `05_gan.py` | 111 | 84 | 195 |
@@ -69,22 +69,22 @@ uv run python scripts/count_lines.py
 | `08_multi_head_attention.py` | 105 | 76 | 181 |
 | `09_encoder_decoder_architectures.py` | 105 | 73 | 178 |
 | `10_tokenization_strategies.py` | 122 | 83 | 205 |
-| **10 files** | **1,197** | **804** | **2,001** |
+| **10 files** | **1,199** | **804** | **2,003** |
 
 ## Summary by day
 
 | Day | Files | Lines of code |
 |---|---:|---:|
-| Day 1 | 22 | 1,973 |
-| Day 2 | 10 | 1,197 |
-| **Total** | **32** | **3,170** |
+| Day 1 | 22 | 1,975 |
+| Day 2 | 10 | 1,199 |
+| **Total** | **32** | **3,174** |
 
 ## Supporting code (not lessons)
 
 | File | Lines of code | Comment lines | Total lines |
 |---|---:|---:|---:|
 | `observability/__init__.py` | 90 | 63 | 168 |
-| `check_openrouter.py` | 82 | 35 | 117 |
+| `check_openrouter.py` | 86 | 37 | 123 |
 | `scripts/py_to_notebook.py` | 125 | 30 | 168 |
 | `scripts/count_lines.py` | 146 | 4 | 180 |
-| **4 files** | **443** | **132** | **633** |
+| **4 files** | **447** | **134** | **639** |

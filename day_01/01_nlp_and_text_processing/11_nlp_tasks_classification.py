@@ -166,7 +166,7 @@ print("   suspicious of any score that looks too good.")                        
 #  PART 5 — A detailed report card
 # ------------------------------------------------------------------------------
 print("\n5) THE DETAILED SCORECARD")                 # heading
-print(classification_report(test_labels, predictions, zero_division=0))   # a per-category breakdown
+print(classification_report(test_labels, predictions))   # a per-category breakdown
 print("   HOW TO READ THIS TABLE:")                  # explain the jargon words
 print("     precision = when it said 'fraud', how often was it actually fraud?")   # avoiding false alarms
 print("     recall    = of all the real fraud messages, how many did it catch?")   # avoiding misses

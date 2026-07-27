@@ -46,6 +46,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer   # turns text into 
 from sklearn.model_selection import train_test_split   # splits data into training and testing halves
 from sklearn.linear_model import LogisticRegression    # Day 1's classifier, for comparison
 from sklearn.preprocessing import LabelEncoder         # turns category names into numbers
+from scipy.sparse import csr_matrix                 # the concrete sparse type our matrices really are
 
 np.random.seed(42)                                     # fixed randomness so your results match these notes
 tf.random.set_seed(42)                                 # same for TensorFlow
@@ -109,14 +110,15 @@ print("   categories:", sorted(set(labels)))           # the three boxes we sort
 print("\n2) TURNING TEXT INTO SOMETHING A NETWORK CAN EAT")   # heading
 
 vectorizer = TfidfVectorizer(stop_words="english")     # the TF-IDF tool from Day 1
-X = np.asarray(vectorizer.fit_transform(messages).todense())   # every message becomes a fixed-length row of numbers
+X = csr_matrix(vectorizer.fit_transform(messages)).toarray()   # every message becomes a fixed-length row of numbers
 
 encoder = LabelEncoder()                               # turns "loan"/"card"/"fraud" into 0/1/2
 y = encoder.fit_transform(labels)                      # the network needs numbers, not words
+categories = np.asarray(encoder.classes_)              # the category names, in the order their numbers map to
 
 print(f"   each message becomes {X.shape[1]} numbers (one per vocabulary word)")   # the input width
 print(f"   the full data is a grid of {X.shape[0]} rows x {X.shape[1]} columns")   # the whole dataset shape
-print(f"   the labels became numbers: {dict(zip(encoder.classes_, range(3)))}")    # the label mapping
+print(f"   the labels became numbers: {dict(zip(categories, range(3)))}")          # the label mapping
 print("\n   NOTE: every row is the same length, which is what the network needs.")   # why we did this
 print("   NOTE: word ORDER is already lost here — this is still a bag of words.")    # the flaw to remember
 print("   >> Fixing that lost word order is what files 03 to 09 are about.")         # where we are heading
@@ -211,8 +213,8 @@ predictions = model.predict(X_test, verbose=0)         # the network's answers f
 for i, (probs, truth) in enumerate(zip(predictions, y_test)):   # walk through each test message
     guess = int(np.argmax(probs))                      # the category with the highest probability
     mark = "correct" if guess == truth else "WRONG  "  # was it right?
-    print(f"      {mark}  predicted '{encoder.classes_[guess]}'"   # what it said
-          f", actually '{encoder.classes_[truth]}'"                # what was true
+    print(f"      {mark}  predicted '{categories[guess]}'"         # what it said
+          f", actually '{categories[truth]}'"                      # what was true
           f"  (confidence {probs[guess]:.0%})")                    # how sure it was
 
 

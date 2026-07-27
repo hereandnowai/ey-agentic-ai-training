@@ -52,7 +52,7 @@ vector = token.vector                                # pull out its embedding: i
 print("   the word:", token.text)                    # show which word we are looking at
 print("   how many numbers describe it?", len(vector))   # the number of coordinates (300)
 print("   the first 10 of those numbers:")           # we will not print all 300
-print("  ", np.round(vector[:10], 3))                # show 10, rounded to 3 decimal places so they fit
+print("  ", np.round(np.asarray(vector)[:10], 3))    # show 10, rounded to 3 decimal places so they fit
 print("\n   These numbers mean nothing on their own.")   # important expectation-setting
 print("   They only matter as a POSITION, compared against other words.")   # position is everything
 
@@ -131,7 +131,7 @@ def content_embedding(text):                         # build a sentence embeddin
     doc = nlp(text)                                  # run the sentence through spaCy
     keep = [t for t in doc if not t.is_stop and not t.is_punct and t.has_vector]   # drop glue words and punctuation
     print(f"      meaningful words of '{text}': {[t.text for t in keep]}")   # show what survived
-    return np.mean([t.vector for t in keep], axis=0)  # average the embeddings of just those words
+    return np.mean(np.asarray([t.vector for t in keep]), axis=0)   # average those words' embeddings
 
 
 def cosine(v1, v2):                                  # measure closeness between two lists of numbers
