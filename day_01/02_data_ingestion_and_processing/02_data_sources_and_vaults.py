@@ -174,7 +174,7 @@ print("\n6) SECRETS AND VAULTS")                       # heading
 print("   THE RULE: a credential never appears in code and never gets committed.\n")   # the whole rule
 
 print("   WRONG — and this is not a hypothetical, it happens constantly:")   # the anti-pattern
-print("      api_key = \"sk-or-v1-a7f3c9...\"          # <- now in git forever")   # what people do
+print("      api_key = \"sk-or-v1-PUT-A-REAL-KEY-HERE\"   # <- now in git forever")   # what people do
 print("      Even deleting it later does not help: git keeps every old version.")   # why it is permanent
 
 print("\n   RIGHT — read it from the environment at run time:")   # the correct pattern
