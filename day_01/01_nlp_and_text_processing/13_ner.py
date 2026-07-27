@@ -40,7 +40,7 @@
 # ==============================================================================
 
 import spacy                                         # the library that finds named entities
-from spacy import explain                            # turns short entity codes into plain English
+from spacy.glossary import explain                   # turns short entity codes into plain English
 
 nlp = spacy.load("en_core_web_sm")                   # load spaCy's small English model
 

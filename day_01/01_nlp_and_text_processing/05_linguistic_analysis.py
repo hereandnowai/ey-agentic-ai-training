@@ -33,7 +33,7 @@
 # ==============================================================================
 
 import spacy                                         # the library that reads sentence structure
-from spacy import explain                            # a helper that turns short grammar codes into plain English
+from spacy.glossary import explain                   # a helper that turns short grammar codes into plain English
 
 nlp = spacy.load("en_core_web_sm")                   # load spaCy's small English model
 

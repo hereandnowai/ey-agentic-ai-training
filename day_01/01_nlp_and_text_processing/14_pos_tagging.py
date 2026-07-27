@@ -41,7 +41,7 @@ import nltk                                          # the classic Python toolki
 from nltk import pos_tag                             # NLTK's part-of-speech tagger
 from nltk.tokenize import word_tokenize              # the word cutter from file 01
 import spacy                                         # a modern library that also tags words
-from spacy import explain                            # turns short grammar codes into plain English
+from spacy.glossary import explain                   # turns short grammar codes into plain English
 
 nltk.download("punkt", quiet=True)                   # rules for finding word edges
 nltk.download("punkt_tab", quiet=True)               # newer name for the same rules file
