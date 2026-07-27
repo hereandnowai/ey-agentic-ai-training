@@ -49,7 +49,6 @@ nltk.download("averaged_perceptron_tagger", quiet=True)       # the trained tagg
 nltk.download("averaged_perceptron_tagger_eng", quiet=True)   # newer name for the same model
 
 nlp = spacy.load("en_core_web_sm")                   # load spaCy's small English model
-from observability import observe            # our one-line tracing helper (introduced in topic 2)
 
 sentence = "The senior manager quickly approved three large housing loans yesterday."   # a banking sentence
 
@@ -133,9 +132,7 @@ report = ("The bank reported strong growth in mortgage lending during the quarte
 
 print("   the text:", report[:70], "...")            # show a trimmed version of the text
 
-with observe("extract topics from report", characters=len(report)) as step:   # record this step
-    doc4 = nlp(report)                               # tag the whole report
-    step.result(nouns=[t.lemma_ for t in doc4 if t.pos_ in ("NOUN", "PROPN")])   # record the topics
+doc4 = nlp(report)                                   # tag the whole report
 nouns = [t.lemma_ for t in doc4 if t.pos_ in ("NOUN", "PROPN")]   # keep the naming words, in dictionary form
 
 print("\n   the nouns (its topics):", nouns)         # show what the document is about

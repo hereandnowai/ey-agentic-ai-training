@@ -9,12 +9,19 @@
 #     A print() tells you something happened. Observability RECORDS it somewhere
 #     you can search, compare and share.
 #
-#  WHY FROM DAY 1, AND NOT AT THE END?
-#     Because by Day 8 you will be running agents that call other agents that
-#     call tools. When one gives a strange answer, "read the code" stops working.
-#     The only way to debug it is to look at a recorded trace of what happened.
-#     Teams that add observability at the end never really add it. So we build
-#     the habit on Day 1, when the programs are small enough to understand.
+#  WHERE THIS IS USED: DAY 3 ONWARDS, WHEREVER AN LLM IS CALLED
+#     Days 1 and 2 run entirely on your own machine — pandas, spaCy, Word2Vec,
+#     attention worked out in numpy. Those steps are fully determined by code you
+#     can read in ten seconds, so tracing them adds noise and teaches nothing.
+#     Observability earns its place the moment a call leaves your machine and a
+#     MODEL decides the answer: from Day 3, where you suddenly care about the
+#     prompt, the response, the tokens and the cost.
+#     By Day 8, when agents call other agents, a trace is the only practical way
+#     to work out what happened.
+#
+#  THE RULE OF THUMB
+#     Wrap LLM calls, retrieval steps and agent decisions. Do not wrap ordinary
+#     local computation — a print() is a better tool for that.
 #
 #  THE TWO PIECES
 #     OPENTELEMETRY  the industry standard for COLLECTING traces. Vendor-neutral,

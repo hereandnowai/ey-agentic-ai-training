@@ -44,7 +44,6 @@ import tensorflow as tf                                # the deep learning libra
 tf.get_logger().setLevel("ERROR")                      # silence the last chatty logger
 
 from sklearn.linear_model import LogisticRegression    # a bag-of-words style model, for comparison
-from observability import observe            # our one-line tracing helper (from Day 1)
 
 np.random.seed(42)                                     # fixed randomness so your results match these notes
 tf.random.set_seed(42)                                 # same for TensorFlow
@@ -146,9 +145,7 @@ rnn.compile(optimizer="adam", loss="binary_crossentropy", metrics=["accuracy"]) 
 print("   the model reads ONE transaction at a time, keeping a running memory")   # what makes it different
 print(f"   numbers being learned: {rnn.count_params():,}")   # the parameter count
 
-with observe("train rnn on overdraft task", samples=N_SAMPLES) as step:   # record this step
-    history = rnn.fit(X_rnn, y, epochs=25, batch_size=32, verbose=0)   # train it
-    step.result(final_accuracy=round(float(history.history["accuracy"][-1]), 3))
+history = rnn.fit(X_rnn, y, epochs=25, batch_size=32, verbose=0)   # train it
 
 print(f"\n   {'EPOCH':<9}{'LOSS':<12}{'ACCURACY'}")    # column titles
 print("   " + "-" * 32)                                # a divider line

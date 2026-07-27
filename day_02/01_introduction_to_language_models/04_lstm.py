@@ -50,7 +50,6 @@ absl.logging.set_verbosity(absl.logging.ERROR)         # only show real errors
 
 import numpy as np                                     # for working with lists of numbers
 import tensorflow as tf                                # the deep learning library
-from observability import observe            # our one-line tracing helper (from Day 1)
 tf.get_logger().setLevel("ERROR")                      # silence the last chatty logger
 
 
@@ -166,12 +165,11 @@ print(f"   {'MEMORY DISTANCE':<20}{'SimpleRNN':<14}{'LSTM'}")   # column titles
 print("   " + "-" * 46)                                # a divider line
 
 results = {}                                           # keep the scores so we can discuss them
-with observe("memory distance experiment", distances=[10, 40, 80, 150]) as _step:   # record it
-    for gap in [10, 40, 80, 150]:                          # four distances, from easy to hard
-        rnn_score = train_and_score("rnn", gap)            # the plain RNN
-        lstm_score = train_and_score("lstm", gap)          # the gated LSTM
-        results[gap] = (rnn_score, lstm_score)             # remember them
-        print(f"   {str(gap) + ' steps':<20}{rnn_score:<14.0%}{lstm_score:.0%}")   # print the row
+for gap in [10, 40, 80, 150]:                          # four distances, from easy to hard
+    rnn_score = train_and_score("rnn", gap)            # the plain RNN
+    lstm_score = train_and_score("lstm", gap)          # the gated LSTM
+    results[gap] = (rnn_score, lstm_score)             # remember them
+    print(f"   {str(gap) + ' steps':<20}{rnn_score:<14.0%}{lstm_score:.0%}")   # print the row
 
 
 # ------------------------------------------------------------------------------

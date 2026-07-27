@@ -47,15 +47,11 @@ from sklearn.cluster import KMeans                     # the clustering algorith
 from sklearn.decomposition import PCA                  # squashes 300 numbers down to 2 for plotting
 from sklearn.metrics import adjusted_rand_score        # scores how well clusters match real categories
 
-from observability import observe, status, trace_url   # our one-line tracing helper
 
 DATA = pathlib.Path(__file__).parent / "data"          # where the data lives
 HERE = pathlib.Path(__file__).parent                   # where to save the picture
 
 pd.set_option("display.width", 100)                    # let tables use the full width
-
-print("\n0) OBSERVABILITY")                            # heading
-print("   ", status())                                 # is tracing on?
 
 
 # ------------------------------------------------------------------------------
@@ -63,13 +59,11 @@ print("   ", status())                                 # is tracing on?
 # ------------------------------------------------------------------------------
 print("\n1) LOAD AND CLEAN")                           # heading
 
-with observe("load and clean complaints") as step:     # record the whole preparation
-    df = pd.read_csv(DATA / "complaints.csv")          # load  (file 02)
-    before = len(df)                                   # remember the starting size
-    df = df.drop_duplicates()                          # remove repeats  (file 03)
-    df["branch"] = df["branch"].str.strip().str.title()   # standardise text  (file 03)
-    df["category"] = df["category"].str.strip().str.lower()   # standardise text  (file 03)
-    step.result(loaded=before, cleaned=len(df))        # record the outcome
+df = pd.read_csv(DATA / "complaints.csv")          # load  (file 02)
+before = len(df)                                   # remember the starting size
+df = df.drop_duplicates()                          # remove repeats  (file 03)
+df["branch"] = df["branch"].str.strip().str.title()   # standardise text  (file 03)
+df["category"] = df["category"].str.strip().str.lower()   # standardise text  (file 03)
 
 print(f"   loaded {before} rows, {len(df)} after cleaning")   # the size
 print(f"   {df['category'].nunique()} categories exist in the file, but we are")   # what we know
@@ -100,9 +94,7 @@ def message_vector(text):                              # turn one message into a
     return np.mean([t.vector for t in useful], axis=0)   # average the word vectors
 
 
-with observe("embed messages", count=len(messages)) as step:   # record the embedding step
-    X = np.vstack([message_vector(m) for m in messages])   # one row of numbers per message
-    step.result(shape=list(X.shape))                   # record the resulting shape
+X = np.vstack([message_vector(m) for m in messages])   # one row of numbers per message
 
 print(f"   {len(messages)} messages -> a grid of {X.shape[0]} rows x {X.shape[1]} numbers")   # the result
 print("   each row is one complaint, positioned on the map of meaning from file 08")   # what it means
@@ -117,12 +109,10 @@ print("\n3) CLUSTERING")                               # heading
 
 N_CLUSTERS = 3                                         # how many groups to look for
 
-with observe("kmeans clustering", clusters=N_CLUSTERS) as step:   # record the clustering
-    kmeans = KMeans(n_clusters=N_CLUSTERS, random_state=42, n_init=10)   # the algorithm
-    cluster_ids = kmeans.fit_predict(X)                # assign every message to a group
-    df["cluster"] = cluster_ids                        # keep the answer alongside the data
-    sizes = pd.Series(cluster_ids).value_counts().sort_index().to_dict()   # how big each group is
-    step.result(sizes={int(k): int(v) for k, v in sizes.items()})   # record the group sizes
+kmeans = KMeans(n_clusters=N_CLUSTERS, random_state=42, n_init=10)   # the algorithm
+cluster_ids = kmeans.fit_predict(X)                # assign every message to a group
+df["cluster"] = cluster_ids                        # keep the answer alongside the data
+sizes = pd.Series(cluster_ids).value_counts().sort_index().to_dict()   # how big each group is
 
 print(f"   asked KMeans to find {N_CLUSTERS} groups")   # what we asked for
 print("   group sizes:", {int(k): int(v) for k, v in sizes.items()})   # what it found
@@ -164,9 +154,7 @@ print("      That naming is the actual deliverable of an exercise like this.")  
 # ------------------------------------------------------------------------------
 print("\n5) HOW WELL DID IT DO?")                      # heading
 
-with observe("score clusters against true categories") as step:   # record the scoring
-    score = adjusted_rand_score(true_labels, cluster_ids)   # 1.0 = perfect, 0.0 = random
-    step.result(adjusted_rand_index=round(float(score), 3))   # record the score
+score = adjusted_rand_score(true_labels, cluster_ids)   # 1.0 = perfect, 0.0 = random
 
 crosstab = pd.crosstab(                                # cross-tabulate clusters against reality
     pd.Series(true_labels, name="true category"),      # the labels we hid
@@ -204,21 +192,19 @@ print("      genuinely different things.")                                      
 # ------------------------------------------------------------------------------
 print("\n6) PRE-TRAINED vs TRAINING OUR OWN")          # heading
 
-with observe("train word2vec on this corpus") as step:   # record the experiment
-    sentences = [[w.lower() for w in m.split()] for m in messages]   # tokenize the messages
-    own_model = Word2Vec(sentences, vector_size=100, window=5,       # train on OUR data only
-                         min_count=1, sg=1, epochs=50, seed=42, workers=1)
+sentences = [[w.lower() for w in m.split()] for m in messages]   # tokenize the messages
+own_model = Word2Vec(sentences, vector_size=100, window=5,       # train on OUR data only
+                     min_count=1, sg=1, epochs=50, seed=42, workers=1)
 
-    def own_vector(text):                              # embed a message with our own model
-        words = [w.lower() for w in text.split() if w.lower() in own_model.wv]   # known words only
-        if not words:                                  # nothing recognised
-            return np.zeros(100)                       # an empty vector
-        return np.mean([own_model.wv[w] for w in words], axis=0)   # average them
+def own_vector(text):                              # embed a message with our own model
+    words = [w.lower() for w in text.split() if w.lower() in own_model.wv]   # known words only
+    if not words:                                  # nothing recognised
+        return np.zeros(100)                       # an empty vector
+    return np.mean([own_model.wv[w] for w in words], axis=0)   # average them
 
-    X_own = np.vstack([own_vector(m) for m in messages])   # embed everything our way
-    own_clusters = KMeans(n_clusters=N_CLUSTERS, random_state=42, n_init=10).fit_predict(X_own)
-    own_score = adjusted_rand_score(true_labels, own_clusters)   # score it the same way
-    step.result(adjusted_rand_index=round(float(own_score), 3), corpus_words=len(own_model.wv))
+X_own = np.vstack([own_vector(m) for m in messages])   # embed everything our way
+own_clusters = KMeans(n_clusters=N_CLUSTERS, random_state=42, n_init=10).fit_predict(X_own)
+own_score = adjusted_rand_score(true_labels, own_clusters)   # score it the same way
 
 print(f"   {'EMBEDDINGS USED':<38}{'TRAINED ON':<26}{'SCORE'}")   # column titles
 print("   " + "-" * 74)                                # a divider line
@@ -238,33 +224,31 @@ print("      vocabulary a general model has never seen. Otherwise, start pre-tra
 # ------------------------------------------------------------------------------
 print("\n7) DRAWING THE CLUSTERS")                     # heading
 
-with observe("reduce to 2d and plot") as step:         # record the plotting step
-    flat = PCA(n_components=2, random_state=42).fit_transform(X)   # squash 300 numbers into 2
+flat = PCA(n_components=2, random_state=42).fit_transform(X)   # squash 300 numbers into 2
 
-    fig, (left, right) = plt.subplots(1, 2, figsize=(13, 5.5))   # two pictures side by side
+fig, (left, right) = plt.subplots(1, 2, figsize=(13, 5.5))   # two pictures side by side
 
-    for cluster in range(N_CLUSTERS):                  # plot each discovered cluster
-        mask = cluster_ids == cluster                  # the points in this cluster
-        left.scatter(flat[mask, 0], flat[mask, 1], s=45, alpha=0.75,   # draw them
-                     label=f"cluster {cluster}")
-    left.set_title("What the computer found\n(no labels were used)")   # honest title
-    left.legend(fontsize=9)                            # a key
-    left.set_xlabel("meaning dimension 1")             # axis labels
-    left.set_ylabel("meaning dimension 2")             # axis labels
+for cluster in range(N_CLUSTERS):                  # plot each discovered cluster
+    mask = cluster_ids == cluster                  # the points in this cluster
+    left.scatter(flat[mask, 0], flat[mask, 1], s=45, alpha=0.75,   # draw them
+                 label=f"cluster {cluster}")
+left.set_title("What the computer found\n(no labels were used)")   # honest title
+left.legend(fontsize=9)                            # a key
+left.set_xlabel("meaning dimension 1")             # axis labels
+left.set_ylabel("meaning dimension 2")             # axis labels
 
-    for category in sorted(set(true_labels)):          # plot the real categories
-        mask = np.array(true_labels) == category       # the points in this category
-        right.scatter(flat[mask, 0], flat[mask, 1], s=45, alpha=0.75, label=category)
-    right.set_title("The real categories\n(the answer key)")   # honest title
-    right.legend(fontsize=9)                           # a key
-    right.set_xlabel("meaning dimension 1")            # axis labels
+for category in sorted(set(true_labels)):          # plot the real categories
+    mask = np.array(true_labels) == category       # the points in this category
+    right.scatter(flat[mask, 0], flat[mask, 1], s=45, alpha=0.75, label=category)
+right.set_title("The real categories\n(the answer key)")   # honest title
+right.legend(fontsize=9)                           # a key
+right.set_xlabel("meaning dimension 1")            # axis labels
 
-    fig.suptitle("Day 1 mini-project: complaint themes discovered by clustering", fontsize=12)
-    fig.tight_layout()                                 # tidy the spacing
-    output = HERE / "clusters.png"                     # where to save it
-    fig.savefig(output, dpi=120)                       # write the picture to disk
-    plt.close(fig)                                     # release the figure
-    step.result(saved_to=output.name)                  # record where it went
+fig.suptitle("Day 1 mini-project: complaint themes discovered by clustering", fontsize=12)
+fig.tight_layout()                                 # tidy the spacing
+output = HERE / "clusters.png"                     # where to save it
+fig.savefig(output, dpi=120)                       # write the picture to disk
+plt.close(fig)                                     # release the figure
 
 print(f"   saved the picture to: {output.name}")       # tell the reader
 print("   open it and compare the two panels side by side.")   # what to do with it
@@ -275,10 +259,6 @@ print("     2 directions that preserve the most spread and throws the rest away.
 print("     So points that look close on the page may be further apart in the")      # the caveat
 print("     real 300-dimensional space. The picture is a useful shadow of the")      # the honest framing
 print("     truth, not the truth itself.")                                            # stated plainly
-
-link = trace_url()                                     # the trace for this run
-if link:                                               # tracing was on
-    print(f"\n   the whole pipeline was recorded: {link}")   # show the link
 
 
 # ==============================================================================

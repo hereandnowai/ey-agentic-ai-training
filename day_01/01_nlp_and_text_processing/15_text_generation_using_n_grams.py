@@ -52,7 +52,6 @@ nltk.download("reuters", quiet=True)                 # download the financial ne
 nltk.download("punkt", quiet=True)                   # rules for finding word edges
 
 random.seed(42)                                      # a fixed starting point so your results match these notes
-from observability import observe            # our one-line tracing helper (introduced in topic 2)
 
 
 # ------------------------------------------------------------------------------
@@ -85,14 +84,12 @@ sentences = reuters.sents()[:8000]                   # take 8,000 sentences; eno
 followers = defaultdict(Counter)                     # for each word pair, count what words come next
 word_count = 0                                       # keep track of how much text we read
 
-with observe("build n-gram table", sentences=len(sentences)) as step:   # record the table building
-    for sent in sentences:                           # go through each sentence
-        clean = [w.lower() for w in sent if w.isalpha() and len(w) > 1]   # keep real words, drop stray letters like the "s" from "bank's"
-        words = ["<START>"] + clean + ["<END>"]      # mark where the sentence begins and ends
-        word_count += len(words)                     # add to our running total
-        for a, b, c in ngrams(words, 3):             # slide a 3-word window along the sentence
-            followers[(a, b)][c] += 1                # record that after the pair (a, b) we saw the word c
-    step.result(words_read=word_count, word_pairs_learned=len(followers))   # record what we built
+for sent in sentences:                               # go through each sentence
+    clean = [w.lower() for w in sent if w.isalpha() and len(w) > 1]   # keep real words, drop stray letters like the "s" from "bank's"
+    words = ["<START>"] + clean + ["<END>"]          # mark where the sentence begins and ends
+    word_count += len(words)                         # add to our running total
+    for a, b, c in ngrams(words, 3):                 # slide a 3-word window along the sentence
+        followers[(a, b)][c] += 1                    # record that after the pair (a, b) we saw the word c
 
 print("   sentences read     :", len(sentences))     # how many sentences we used
 print("   words read         :", word_count)         # how many words that was

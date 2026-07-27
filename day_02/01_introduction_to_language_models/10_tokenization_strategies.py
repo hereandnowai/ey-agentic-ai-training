@@ -53,7 +53,6 @@ warnings.filterwarnings("ignore")                      # keep the output tidy
 
 from collections import Counter                        # counts how often things appear
 from transformers import AutoTokenizer                 # loads a real tokenizer by name
-from observability import observe            # our one-line tracing helper (from Day 1)
 
 
 # ------------------------------------------------------------------------------
@@ -183,9 +182,7 @@ document = (                                           # a short policy paragrap
     "repay the loan in equated monthly instalments as per the schedule attached."
 )
 
-with observe("cost a document in tokens", characters=len(document)) as step:   # record this step
-    token_count = len(bpe.tokenize(document))          # how many tokens this paragraph costs
-    step.result(tokens=token_count, words=len(document.split()))   # record both counts
+token_count = len(bpe.tokenize(document))              # how many tokens this paragraph costs
 word_count = len(document.split())                     # how many words a human would count
 
 print(f"   the paragraph has {word_count} words and {token_count} tokens")   # both counts

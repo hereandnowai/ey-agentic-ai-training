@@ -50,7 +50,6 @@ import pathlib                                         # a tidy way to build fil
 
 import pandas as pd                                    # the spreadsheet-in-code library
 from dotenv import load_dotenv                         # reads the hidden .env file
-from observability import observe, status, trace_url   # our one-line tracing helper
 
 load_dotenv()                                          # load the secrets into the environment
 
@@ -59,18 +58,13 @@ DATA = pathlib.Path(__file__).parent / "data"          # the folder next to this
 pd.set_option("display.width", 100)                    # let tables use the full terminal width
 pd.set_option("display.max_columns", 20)               # do not hide columns
 
-print("\n0) OBSERVABILITY")                            # heading
-print("   ", status())                                 # is tracing on?
-
 
 # ------------------------------------------------------------------------------
 #  PART 1 — Reading a CSV
 # ------------------------------------------------------------------------------
 print("\n1) READING A CSV FILE")                       # heading
 
-with observe("load complaints csv", path="data/complaints.csv") as step:   # record this step
-    complaints = pd.read_csv(DATA / "complaints.csv")  # one line reads the whole file
-    step.result(rows=len(complaints), columns=list(complaints.columns))   # record what arrived
+complaints = pd.read_csv(DATA / "complaints.csv")  # one line reads the whole file
 
 print(f"   loaded {len(complaints)} rows and {len(complaints.columns)} columns")   # the size
 print(f"   columns: {list(complaints.columns)}")       # what we got
@@ -87,9 +81,7 @@ print("      the fiddly parts of parsing text files.")                          
 # ------------------------------------------------------------------------------
 print("\n2) READING A JSON FILE")                      # heading
 
-with observe("load branches json", path="data/branches.json") as step:   # record this step
-    branches = pd.read_json(DATA / "branches.json")    # pandas reads JSON directly too
-    step.result(rows=len(branches))                    # record what arrived
+branches = pd.read_json(DATA / "branches.json")    # pandas reads JSON directly too
 
 print(branches)                                        # show the whole small table
 
@@ -108,9 +100,7 @@ print("      LLM response you receive will arrive as JSON.")                    
 # ------------------------------------------------------------------------------
 print("\n3) READING A TEXT FILE")                      # heading
 
-with observe("load policy notes", path="data/policy_notes.txt") as step:   # record this step
-    policy = (DATA / "policy_notes.txt").read_text()   # read the whole file as one string
-    step.result(characters=len(policy), lines=len(policy.strip().split("\n")))   # record its size
+policy = (DATA / "policy_notes.txt").read_text()   # read the whole file as one string
 
 print(f"   {len(policy)} characters, {len(policy.strip().split(chr(10)))} lines:")   # the size
 for line in policy.strip().split("\n"):                # show each rule
@@ -129,10 +119,8 @@ print("      we will chunk it, embed it, and make it searchable by meaning.")   
 # ------------------------------------------------------------------------------
 print("\n4) JOINING TWO SOURCES")                      # heading
 
-with observe("join complaints with branches", join_key="branch") as step:   # record the join
-    combined = complaints.merge(branches, on="branch", how="left")   # match rows by branch name
-    unmatched = int(combined["region"].isna().sum())   # any complaints whose branch was not found?
-    step.result(rows=len(combined), unmatched=unmatched)   # record the outcome
+combined = complaints.merge(branches, on="branch", how="left")   # match rows by branch name
+unmatched = int(combined["region"].isna().sum())   # any complaints whose branch was not found?
 
 print(f"   complaints: {len(complaints)} rows, branches: {len(branches)} rows")   # the inputs
 print(f"   after joining: {len(combined)} rows, {len(combined.columns)} columns")   # the result
@@ -185,8 +173,7 @@ print("      api_key = os.environ['OPENROUTER_API_KEY']")   # read the value
 print("\n   what this project actually has:")          # show our real setup
 secrets_to_check = [                                   # the keys this course uses
     ("OPENROUTER_API_KEY", "the LLM provider, from Day 3"),
-    ("LANGFUSE_PUBLIC_KEY", "observability, from today"),
-    ("LANGFUSE_SECRET_KEY", "observability, from today"),
+    ("HUGGINGFACE_TOKEN", "the model hub, from Day 2"),
 ]
 
 for name, purpose in secrets_to_check:                 # check each without ever revealing it
@@ -199,7 +186,6 @@ for name, purpose in secrets_to_check:                 # check each without ever
 
 print("\n   >> Notice we printed only the first 8 and last 4 characters. Never")   # a real habit
 print("      print a whole key, not even in a debug line — logs get shared.")      # why it matters
-print("      Our observability helper follows the same rule.")                     # consistency
 
 print("\n   HOW THE .env FILE IS PROTECTED HERE")      # show the machinery
 gitignore = pathlib.Path(__file__).resolve().parents[2] / ".gitignore"   # the project's ignore file
@@ -221,19 +207,6 @@ print("      >> Those three are exactly what an auditor asks about.")           
 
 
 # ------------------------------------------------------------------------------
-#  PART 7 — The trace
-# ------------------------------------------------------------------------------
-print("\n7) WHAT THIS LESSON RECORDED")                # heading
-link = trace_url()                                     # the link to this run
-if link:                                               # tracing was on
-    print(f"   {link}")                                # show it
-    print("   Each load step recorded which file it read and how many rows came")   # what is in there
-    print("   back — which is exactly what you want when a pipeline silently")       # why it is useful
-    print("   loads 0 rows at 3am.")                                                 # a real scenario
-else:                                                  # tracing was off
-    print("   tracing is off, so nothing was recorded.")   # say so
-
-
 # ==============================================================================
 #  KEY TAKEAWAY
 #     Pandas reads CSV, JSON, Excel, SQL, Parquet and APIs with one line each,

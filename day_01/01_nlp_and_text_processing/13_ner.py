@@ -43,7 +43,6 @@ import spacy                                         # the library that finds na
 from spacy import explain                            # turns short entity codes into plain English
 
 nlp = spacy.load("en_core_web_sm")                   # load spaCy's small English model
-from observability import observe            # our one-line tracing helper (introduced in topic 2)
 
 
 # ------------------------------------------------------------------------------
@@ -106,9 +105,7 @@ document = (                                         # a paragraph in the style 
 print("   the document:")                            # heading
 print("     ", document)                             # show the text we are processing
 
-with observe("extract entities from agreement", characters=len(document)) as step:   # record this step
-    doc2 = nlp(document)                             # run it through spaCy
-    step.result(entities=[(e.text, e.label_) for e in doc2.ents])   # record every fact found
+doc2 = nlp(document)                                 # run it through spaCy
 
 record = {}                                          # an empty record we will fill with the facts we find
 for ent in doc2.ents:                                # go through every entity found

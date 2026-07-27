@@ -53,7 +53,6 @@ absl.logging.set_verbosity(absl.logging.ERROR)         # only show real errors
 
 import numpy as np                                     # for working with lists of numbers
 import tensorflow as tf                                # the deep learning library
-from observability import observe            # our one-line tracing helper (from Day 1)
 tf.get_logger().setLevel("ERROR")                      # silence the last chatty logger
 
 np.random.seed(42)                                     # fixed randomness so your results match these notes
@@ -153,17 +152,16 @@ def train_round():                                     # play one full round of 
 print(f"   {'ROUND':<9}{'FAKE AVERAGE':<16}{'FAKE SPREAD':<15}{'HOW IT IS DOING'}")   # column titles
 print("   " + "-" * 62)                                # a divider line
 
-with observe("gan training duel", rounds=ROUNDS) as _step:   # record the whole duel
-    for round_number in range(ROUNDS + 1):                 # fight for the requested number of rounds
-        train_round()                                      # one round of the duel
+for round_number in range(ROUNDS + 1):                 # fight for the requested number of rounds
+    train_round()                                      # one round of the duel
 
-        if round_number % 600 == 0:                        # report every 600 rounds
-            sample = generator(tf.random.normal((1000, NOISE_SIZE)), training=False).numpy()   # 1000 forgeries
-            gap = abs(sample.mean() - REAL_MEAN)           # how far the forger's average is from the truth
-            verdict = ("still random" if gap > 2.0         # a plain-language reading of progress
-                       else "getting closer" if gap > 0.5
-                       else "convincing")
-            print(f"   {round_number:<9}{sample.mean():<16.2f}{sample.std():<15.2f}{verdict}")   # print the row
+    if round_number % 600 == 0:                        # report every 600 rounds
+        sample = generator(tf.random.normal((1000, NOISE_SIZE)), training=False).numpy()   # 1000 forgeries
+        gap = abs(sample.mean() - REAL_MEAN)           # how far the forger's average is from the truth
+        verdict = ("still random" if gap > 2.0         # a plain-language reading of progress
+                   else "getting closer" if gap > 0.5
+                   else "convincing")
+        print(f"   {round_number:<9}{sample.mean():<16.2f}{sample.std():<15.2f}{verdict}")   # print the row
 
 
 # ------------------------------------------------------------------------------

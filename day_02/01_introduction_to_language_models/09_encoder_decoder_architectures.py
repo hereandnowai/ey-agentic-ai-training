@@ -51,7 +51,6 @@ warnings.filterwarnings("ignore")                      # keep the output tidy
 
 import numpy as np                                     # for working with grids of numbers
 from transformers import pipeline                      # the easiest way to run a pre-trained model
-from observability import observe            # our one-line tracing helper (from Day 1)
 
 np.set_printoptions(precision=2, suppress=True)        # print numbers readably
 
@@ -118,9 +117,7 @@ print("   >> The upper triangle is exactly 0%. The future is unreachable.")     
 print("\n3) A REAL ENCODER (BERT-family)")             # heading
 print("   loading the model... first run downloads about 250MB\n")   # set expectations
 
-with observe("load encoder model", model="distilbert-base-uncased") as step:   # record the load
-    fill_mask = pipeline("fill-mask", model="distilbert-base-uncased")   # an encoder that fills gaps
-    step.result(loaded=True)                         # record that it arrived
+fill_mask = pipeline("fill-mask", model="distilbert-base-uncased")   # an encoder that fills gaps
 
 sentences = [                                          # gaps in the MIDDLE of each sentence
     "The bank approved the [MASK] for the customer.",

@@ -43,7 +43,6 @@ from nltk.sentiment import SentimentIntensityAnalyzer   # VADER, the rule-based 
 nltk.download("vader_lexicon", quiet=True)           # download VADER's dictionary of scored words
 
 analyser = SentimentIntensityAnalyzer()              # create the scorer we will use throughout
-from observability import observe            # our one-line tracing helper (introduced in topic 2)
 
 
 # ------------------------------------------------------------------------------
@@ -172,10 +171,7 @@ inbox = [                                            # this morning's feedback, 
 
 ESCALATE_BELOW = -0.5                                # anything at or below this score gets urgent attention
 
-with observe("triage feedback inbox", messages=len(inbox)) as step:   # record this step
-    scored = [(analyser.polarity_scores(t)["compound"], t) for t in inbox]   # score every message
-    step.result(most_negative=min(s for s, _ in scored),   # record the range we found
-                most_positive=max(s for s, _ in scored))
+scored = [(analyser.polarity_scores(t)["compound"], t) for t in inbox]   # score every message
 scored.sort()                                        # sort by score, so the most negative comes first
 
 print("   the queue, angriest customer first:")      # heading

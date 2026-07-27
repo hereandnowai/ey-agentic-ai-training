@@ -32,6 +32,26 @@ These are not preferences. Breaking any of them breaks the project.
 | **Never hard-code a key** | Always `os.environ` / `python-dotenv`. |
 | **Verify by running** | Never claim a script works without executing it and reading the output. See §7. |
 
+### Observability — trace LLM calls, nothing else
+
+The `observability/` package gives one-line tracing to Langfuse over OpenTelemetry:
+
+```python
+from observability import observe
+
+with observe("summarise policy", prompt=prompt) as step:
+    reply = client.chat.completions.create(...)
+    step.result(tokens=reply.usage.total_tokens)
+```
+
+**Use it from Day 3 onwards, and only around LLM calls, retrieval steps and agent
+decisions.** Days 1 and 2 are deliberately untraced — they are pure local
+computation (pandas, spaCy, numpy) where reading the code is faster than reading
+a trace, and wrapping them adds noise to both the lesson and the Langfuse project.
+
+The helper is built so it can never break a lesson: switched off, missing keys or
+an unreachable host all fall back to running untraced with empty stderr.
+
 ### Dependency landmines (do not "fix" these)
 
 - `numpy<2` + `scipy==1.13.1` + `gensim==4.3.3` are pinned **as a set**. Upgrading

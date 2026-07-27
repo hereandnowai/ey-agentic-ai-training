@@ -40,7 +40,6 @@ nltk.download("punkt_tab", quiet=True)               # newer name for the same r
 
 porter = PorterStemmer()                             # the original, most famous stemmer (from 1980)
 snowball = SnowballStemmer("english")                # a newer, slightly gentler and smarter version
-from observability import observe            # our one-line tracing helper (introduced in topic 2)
 
 
 # ------------------------------------------------------------------------------
@@ -69,9 +68,7 @@ sentence = "The bank approved several loans after reviewing the applicants earni
 
 print("\n2) STEMMING A FULL SENTENCE")               # heading
 tokens = word_tokenize(sentence)                     # first cut the sentence into words (always tokenize first!)
-with observe("stem a sentence", sentence=sentence) as step:   # record this step
-    stemmed = [porter.stem(t) for t in tokens]       # chop the ending off every single token
-    step.result(before=tokens, after=stemmed)        # record the before and after
+stemmed = [porter.stem(t) for t in tokens]           # chop the ending off every single token
 print("   before:", " ".join(tokens))                # glue the original tokens back together and show them
 print("   after :", " ".join(stemmed))               # glue the stemmed tokens back together and show them
 # Notice the result is not proper English any more. It does not need to be.

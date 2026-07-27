@@ -40,7 +40,6 @@ from sklearn.model_selection import train_test_split  # splits data into a train
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix   # tools that score our model
 from sklearn.pipeline import make_pipeline            # chains the steps into one tidy object
 import numpy as np                                    # a library for working with grids of numbers
-from observability import observe            # our one-line tracing helper (introduced in topic 2)
 
 
 # ------------------------------------------------------------------------------
@@ -135,9 +134,7 @@ model = make_pipeline(                               # chain the two steps into 
     LogisticRegression(max_iter=1000),               # STEP 2: learn which numbers predict which label
 )
 
-with observe("train complaint classifier", examples=len(train_texts)) as step:   # record this step
-    model.fit(train_texts, train_labels)             # do the actual learning from the training half
-    step.result(categories=sorted(set(train_labels)))   # record what it learned to sort into
+model.fit(train_texts, train_labels)                 # do the actual learning from the training half
 print("   training finished")                        # confirm it is done
 print("   the model has now seen", len(train_texts), "labelled examples")   # what it learned from
 

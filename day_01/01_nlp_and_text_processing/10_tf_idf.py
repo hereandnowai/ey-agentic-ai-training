@@ -42,7 +42,6 @@
 from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer   # the counting tool and the TF-IDF tool
 from sklearn.metrics.pairwise import cosine_similarity   # measures how similar two rows of numbers are
 import numpy as np                                   # a library for working with grids of numbers
-from observability import observe            # our one-line tracing helper (introduced in topic 2)
 
 documents = [                                        # five short customer complaints
     "the loan payment failed and the loan was not processed",
@@ -79,10 +78,8 @@ print("   >> The winner is 'the'. Useless. It tells us nothing about any documen
 # ------------------------------------------------------------------------------
 print("\n2) THE IDF SCORE — rarity is what makes a word valuable")   # heading
 
-with observe("tf-idf scoring", documents=len(documents)) as step:   # record this step
-    tfidf = TfidfVectorizer()                        # the TF-IDF tool
-    tfidf_matrix = tfidf.fit_transform(documents)    # work out TF and IDF, and combine them
-    step.result(vocabulary_size=len(tfidf.get_feature_names_out()))   # record the vocabulary size
+tfidf = TfidfVectorizer()                            # the TF-IDF tool
+tfidf_matrix = tfidf.fit_transform(documents)        # work out TF and IDF, and combine them
 vocab = tfidf.get_feature_names_out()                # the words that became columns
 idf_scores = tfidf.idf_                              # the rarity score worked out for each word
 

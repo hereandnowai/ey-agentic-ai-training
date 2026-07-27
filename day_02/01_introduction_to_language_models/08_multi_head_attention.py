@@ -40,7 +40,6 @@
 # ==============================================================================
 
 import numpy as np                                     # for working with grids of numbers
-from observability import observe            # our one-line tracing helper (from Day 1)
 
 np.random.seed(7)                                      # fixed randomness so your results match these notes
 np.set_printoptions(precision=2, suppress=True)        # print numbers readably
@@ -144,9 +143,7 @@ print("      one attending to the previous token, one spotting sentence boundari
 # ------------------------------------------------------------------------------
 print("\n4) COMBINING THE HEADS")                      # heading
 
-with observe("multi head attention", heads=n_heads, d_model=d_model) as step:   # record it
-    concatenated = np.concatenate(head_outputs, axis=-1)   # glue the four outputs side by side
-    step.result(combined_shape=list(concatenated.shape))   # record the joined shape
+concatenated = np.concatenate(head_outputs, axis=-1)   # glue the four outputs side by side
 
 print(f"   each head produced : {n_words} words x {d_head} numbers")   # one head's output shape
 print(f"   glued together     : {n_words} words x {concatenated.shape[1]} numbers")   # after concatenation

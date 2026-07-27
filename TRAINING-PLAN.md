@@ -373,7 +373,17 @@ Each day folder uses the same six-part shape so participants always know where t
   must be upgraded together or not at all)
 - `python -m spacy download en_core_web_sm` **and** `en_core_web_md`
   (the `md` model carries the word vectors Day 1 needs; `sm` has none)
-- **API keys:** OpenAI *or* Azure OpenAI (required), Hugging Face token (Day 2), LangSmith key (Day 10)
+- **API keys:** OpenRouter (required, from Day 3 — one key reaches Anthropic,
+  OpenAI, Google and Meta models through an OpenAI-compatible endpoint),
+  Langfuse public + secret keys (observability, from Day 3), Hugging Face token
+  (optional, Day 2 — public models need none)
+
+**Observability runs as a thread from Day 3, not just as a Day 10 topic.**
+Every LLM call is traced to Langfuse via OpenTelemetry, so participants see
+prompts, responses, token counts and cost from their very first API call. Days 1
+and 2 are deliberately untraced: they run entirely on the local machine, where
+reading the code is faster than reading a trace. Day 10 then covers observability
+as a subject in its own right — what to measure, and how to debug from a trace.
 - Azure AI Studio access for the multi-modal and Copilot demos (Day 3)
 - Docker (optional, for Flowise on Day 9)
 - No GPU needed — everything runs on CPU or against hosted APIs

@@ -44,7 +44,6 @@ nltk.download("punkt_tab", quiet=True)               # newer name for the same r
 nlp = spacy.load("en_core_web_sm")                   # spaCy's small English model
 
 english_stops = set(stopwords.words("english"))      # grab the English list; a set makes look-ups instant
-from observability import observe            # our one-line tracing helper (introduced in topic 2)
 
 
 # ------------------------------------------------------------------------------
@@ -65,9 +64,7 @@ sentence = "The customer has applied for a home loan at our branch and is waitin
 
 print("\n2) REMOVING STOP WORDS WITH NLTK")          # heading
 tokens = word_tokenize(sentence)                     # cut the sentence into words first
-with observe("remove stop words", sentence=sentence) as step:   # record this step
-    kept = [t for t in tokens if t.lower() not in english_stops and t.isalpha()]   # keep only meaningful words
-    step.result(before=len(tokens), after=len(kept), kept=kept)   # record how much shrank
+kept = [t for t in tokens if t.lower() not in english_stops and t.isalpha()]   # keep a word only if it is NOT glue and is made of letters
 removed = [t for t in tokens if t.lower() in english_stops]                    # collect the words we threw away, just to look at them
 
 print("   original :", " ".join(tokens))             # the sentence as it came in
