@@ -33,7 +33,7 @@ dependencies = [
     #  direct wheel URLs makes the whole environment reproducible in one command.
     #    en_core_web_sm — small: tagging, parsing, NER. NO word vectors.
     #    en_core_web_md — medium: adds the 300-number word vectors that
-    #                     day-1/08_embeddings.py and 09_Word2Vec.py depend on.
+    #                     day_01/08_embeddings.py and 09_Word2Vec.py depend on.
     "en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl",
     "en_core_web_md @ https://github.com/explosion/spacy-models/releases/download/en_core_web_md-3.8.0/en_core_web_md-3.8.0-py3-none-any.whl",
 

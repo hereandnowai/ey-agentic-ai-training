@@ -86,7 +86,7 @@ cp .env.example .env
 Verify it worked:
 
 ```bash
-uv run python day-1/01_nlp_and_text_processing/01_tokenization.py
+uv run python day_01/01_nlp_and_text_processing/01_tokenization.py
 ```
 
 NLTK corpora download themselves on first run, so there is no separate data step.
@@ -96,14 +96,14 @@ NLTK corpora download themselves on first run, so there is no separate data step
 ## Running the lessons
 
 ```bash
-uv run python day-1/01_nlp_and_text_processing/01_tokenization.py
-uv run python day-1/01_nlp_and_text_processing/09_Word2Vec.py
+uv run python day_01/01_nlp_and_text_processing/01_tokenization.py
+uv run python day_01/01_nlp_and_text_processing/09_Word2Vec.py
 ```
 
 Run every Day 1 lesson and confirm they all pass:
 
 ```bash
-for f in day-1/01_nlp_and_text_processing/*.py; do
+for f in day_01/01_nlp_and_text_processing/*.py; do
   uv run python "$f" > /dev/null 2>&1 && echo "PASS $f" || echo "FAIL $f"
 done
 ```
@@ -139,7 +139,7 @@ day-N/                          one folder per training day
 Day 1, for example:
 
 ```
-day-1/
+day_01/
 ├── 01_nlp_and_text_processing/     15 scripts: tokenizing → n-gram generation
 └── 02_data_ingestion_and_processing/
 ```

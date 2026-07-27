@@ -58,17 +58,21 @@ These are not preferences. Breaking any of them breaks the project.
 ├── .env.example               <- committed placeholders
 ├── .env                       <- gitignored, real keys
 ├── Agentic AI - FS 1.1 (1).pdf <- the original client syllabus
-└── day-1/ … day-10/
+└── day_01/ … day_10/
     └── NN_topic_name/         <- one folder per topic within that day
         └── NN_subtopic.py     <- one runnable script per sub-topic
 ```
 
 ### Folder naming
 
-- Day folders: `day-1` … `day-10`. **No zero padding** (`day-1`, not `day-01`).
+- Day folders: `day_01` … `day_10`. **Underscore, zero-padded to two digits.**
+  The padding is not cosmetic — GitHub sorts directory listings as plain text, so
+  an unpadded `day-1 … day-10` renders in the order 1, 10, 2, 3 … Padding keeps
+  the teaching order and the on-screen order identical.
 - Topic folders inside a day: `NN_snake_case_topic`, zero-padded from `01`.
-  Example: `day-1/01_nlp_and_text_processing/`, `day-1/02_data_ingestion_and_processing/`.
+  Example: `day_01/01_nlp_and_text_processing/`, `day_01/02_data_ingestion_and_processing/`.
 - Topic folders map to the **Topic** column of the syllabus for that session.
+- Use `_` as the separator at every level, never `-`.
 
 ### File naming
 
@@ -85,7 +89,7 @@ These are not preferences. Breaking any of them breaks the project.
 ## 4. How to write a lesson file
 
 Every lesson file follows this exact shape. Copy the pattern from
-[day-1/01_nlp_and_text_processing/01_tokenization.py](day-1/01_nlp_and_text_processing/01_tokenization.py).
+[day_01/01_nlp_and_text_processing/01_tokenization.py](day_01/01_nlp_and_text_processing/01_tokenization.py).
 
 ```python
 # ==============================================================================
@@ -205,12 +209,12 @@ Follows the **HERE AND NOW AI** standard, with one deliberate deviation.
 
 ```bash
 uv sync                                   # create/refresh the environment
-uv run python day-1/01_nlp_and_text_processing/01_tokenization.py
+uv run python day_01/01_nlp_and_text_processing/01_tokenization.py
 uv add <package>                          # add a dependency (never pip install)
 uv lock                                   # re-resolve after editing pyproject.toml
 
 # run every Day 1 lesson and confirm all exit cleanly
-for f in day-1/01_nlp_and_text_processing/*.py; do uv run python "$f" >/dev/null || echo "FAIL $f"; done
+for f in day_01/01_nlp_and_text_processing/*.py; do uv run python "$f" >/dev/null || echo "FAIL $f"; done
 ```
 
 NLTK corpora download themselves on first run via `nltk.download(..., quiet=True)`

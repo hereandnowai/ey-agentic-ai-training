@@ -81,7 +81,7 @@ From **Day 6** onward, Block 4 includes a fixed **20-minute Capstone Thread** sl
 | 3 (55m) | **NLP tasks lab:** text classification, sentiment analysis, **NER**, POS tagging on customer-complaint / financial-news text. Plus **text generation using n-grams** (shows the *statistical* ancestor of an LLM — sets up Day 2). |
 | 4 (45m) | **Data Ingestion & Processing:** pandas intro, data sources & vaults, pre-processing pipeline overview. **Mini-project:** load a large text dataset → clean → Word2Vec embeddings → KMeans clustering → matplotlib visualisation of semantic clusters. |
 
-**Lab deliverable:** `day-01/labs/` — a notebook that ingests a raw FS text dataset and outputs labelled semantic clusters.
+**Lab deliverable:** `day_01/labs/` — a notebook that ingests a raw FS text dataset and outputs labelled semantic clusters.
 **Take-home:** Run the same pipeline on a second dataset; report the clusters you found.
 
 ---
@@ -103,7 +103,7 @@ From **Day 6** onward, Block 4 includes a fixed **20-minute Capstone Thread** sl
 | 3 (55m) | **Tokenization strategies:** BPE, WordPiece, SentencePiece — live tokenizer comparison, and why token count = cost. **Training & inference lifecycle:** pretraining → **fine-tuning** → **instruction tuning** → **RLHF/DPO**. |
 | 4 (45m) | **LLM vs SLM**, popular model families (GPT, Claude, Llama, Mistral, Phi). **Model selection strategy: cost vs latency vs quality.** **Hands-on:** explore the Hugging Face Hub — load a model, run inference, inspect config. Business uses of LLMs in FS. |
 
-**Lab deliverable:** `day-02/labs/` — Keras classifier + a Hugging Face inference notebook + a filled-in model-selection matrix.
+**Lab deliverable:** `day_02/labs/` — Keras classifier + a Hugging Face inference notebook + a filled-in model-selection matrix.
 **Take-home:** Pick one FS use case; justify a model choice on cost/latency/quality.
 
 ---
@@ -125,7 +125,7 @@ From **Day 6** onward, Block 4 includes a fixed **20-minute Capstone Thread** sl
 | 3 (55m) | **Multi-Modal AI `[DEMO]`.** Foundations: Text + Vision + Audio. **Vision AI:** image & video understanding; GPT + vision reasoning. Demo: upload image/video → captions, tags, OCR text extraction → video summarization. **Prompt engineering for multi-modal inputs.** |
 | 4 (45m) | **Voice AI `[DEMO]`:** speech-to-text, text-to-speech, real-time transcription & translation; a listen→understand→respond assistant. Then **AI Platform landscape** (Session 4 opener): LangChain vs CrewAI vs AutoGen vs LangGraph vs Azure AI Studio vs Flowise — what each is actually for. |
 
-**Lab deliverable:** `day-03/labs/` — a prompt library (patterns + before/after), parameter-sweep notes, multi-modal demo notes.
+**Lab deliverable:** `day_03/labs/` — a prompt library (patterns + before/after), parameter-sweep notes, multi-modal demo notes.
 **Take-home:** Build a 5-prompt library for your own team's most repetitive task.
 
 ---
@@ -146,7 +146,7 @@ From **Day 6** onward, Block 4 includes a fixed **20-minute Capstone Thread** sl
 | 3 (55m) | **Chains and tools.** Sequential chains, routing, tool binding, function calling. **Lab: build a quiz bot** that generates questions on a chosen topic, grades answers, and adapts difficulty. |
 | 4 (45m) | **Memory:** buffer, window, summary memory — what is actually resent to the model each turn, and the token cost of that. **Lab: a simple chatbot with memory.** Brief intro to AutoGen as a contrast to LangChain. Error handling, retries, timeouts. |
 
-**Lab deliverable:** `day-04/labs/` — raw API script, quiz bot, memory chatbot.
+**Lab deliverable:** `day_04/labs/` — raw API script, quiz bot, memory chatbot.
 **Take-home:** Extend the quiz bot to persist scores across sessions.
 
 ---
@@ -167,7 +167,7 @@ From **Day 6** onward, Block 4 includes a fixed **20-minute Capstone Thread** sl
 | 3 (55m) | **Hands-on:** set up and configure **ChromaDB** with LangChain — collections, persistence, metadata, upsert, query, delete. **Document loaders** (PDF, DOCX, CSV, web) and **chunking** basics: size, overlap, why boundaries matter. |
 | 4 (45m) | **Introduction to RAG:** the problem it solves. **Typical RAG flow:** ingest → chunk → embed → store → retrieve → augment → generate. **Lab: build a simple retrieval pipeline** end-to-end over a small FS document set. |
 
-**Lab deliverable:** `day-05/labs/` — persistent ChromaDB collection + a working baseline RAG Q&A script.
+**Lab deliverable:** `day_05/labs/` — persistent ChromaDB collection + a working baseline RAG Q&A script.
 **Take-home:** Ingest a document set from your own domain into the pipeline.
 
 ---
@@ -194,7 +194,7 @@ From **Day 6** onward, Block 4 includes a fixed **20-minute Capstone Thread** sl
 | 3 (55m) | **Lab:** participants upgrade their Day 5 pipeline to hybrid + reranked + metadata-filtered retrieval and A/B the answers against the baseline. |
 | 4 (45m) | **Context window optimization.** **RAG latency breakdown:** embedding vs retrieval vs LLM. **Caching:** embedding cache, response cache, semantic cache. **RAG evaluation: RAGAS, Recall@k, Faithfulness, Answer Relevancy** — demo step 4. **→ Capstone Thread starts (20m): capstone brief issued.** |
 
-**Lab deliverable:** `day-06/labs/` — advanced RAG pipeline + an evaluation report comparing baseline vs advanced.
+**Lab deliverable:** `day_06/labs/` — advanced RAG pipeline + an evaluation report comparing baseline vs advanced.
 **Take-home:** Run RAGAS on your own corpus; bring the worst-scoring question to Day 7.
 
 ---
@@ -215,7 +215,7 @@ From **Day 6** onward, Block 4 includes a fixed **20-minute Capstone Thread** sl
 | 3 (55m) | **Knowledge graph integration & Graph RAG:** entities + relationships, when a graph beats a vector index (counterparty networks, ownership chains, KYC). Demo + lab. |
 | 4 (45m) | **Trade-offs: latency, accuracy, cost.** **RAG vs fine-tuning — when to use which.** **Cost optimization strategies.** **Retrieval pipelines with fallback strategies.** **Guardrails & hallucination mitigation** (grounding checks, citation enforcement, refusal design). **Capstone Thread (20m): retrieval design for the capstone.** |
 
-**Lab deliverable:** `day-07/labs/` — corrective RAG + adaptive router + a Graph RAG demo, plus a decision matrix.
+**Lab deliverable:** `day_07/labs/` — corrective RAG + adaptive router + a Graph RAG demo, plus a decision matrix.
 **Take-home:** Pick one advanced pattern and justify it for your capstone.
 
 ---
@@ -236,7 +236,7 @@ From **Day 6** onward, Block 4 includes a fixed **20-minute Capstone Thread** sl
 | 3 (55m) | **Single-agent vs multi-agent.** **Collaboration models:** centralized (supervisor) vs decentralized (peer). **Communication protocols:** message passing vs shared memory/blackboard. **Lab: multi-agent Researcher → Summarizer → Critique** in CrewAI. |
 | 4 (45m) | **State management:** stateless vs stateful agents. **Retry & failure handling:** timeouts, max-iterations, circuit breakers, human-in-the-loop escalation. **Custom Copilots** intro (Session 10) + **case-study kickoff: the Multi-Modal Travel Planner** — agent roster and architecture drawn together. **Capstone Thread (20m).** |
 
-**Lab deliverable:** `day-08/labs/` — single-agent travel planner, CrewAI 3-agent pipeline, travel-planner architecture diagram.
+**Lab deliverable:** `day_08/labs/` — single-agent travel planner, CrewAI 3-agent pipeline, travel-planner architecture diagram.
 **Take-home:** Add one new tool to your single agent and record where it fails.
 
 ---
@@ -258,7 +258,7 @@ From **Day 6** onward, Block 4 includes a fixed **20-minute Capstone Thread** sl
 | 3 (55m) | **Memory architectures:** short-term vs long-term, **vector vs symbolic**, **episodic vs semantic**. **Memory compression & summarization.** **Implementing Agentic RAG.** Demo: memory in a customer-support agent. Lab: add memory to yesterday's agent and measure the response-quality delta. |
 | 4 (45m) | **Orchestration: LangGraph fundamentals** (state machines, nodes, edges, conditional routing, checkpointing). Building agent graphs. **CrewAI orchestration** and **LangGraph vs CrewAI** compared. **Flowise** as the no-code option `[DEMO]`. **Resilient workflow design + observability.** **Lab: upgrade the Travel Planner with memory + LangGraph orchestration** (Planner, Budget, Explorer, QA). **Capstone Thread (20m).** |
 
-**Lab deliverable:** `day-09/labs/` — a running MCP server, a memory-enabled agent, and the LangGraph-orchestrated travel planner.
+**Lab deliverable:** `day_09/labs/` — a running MCP server, a memory-enabled agent, and the LangGraph-orchestrated travel planner.
 **Take-home:** Rebuild one agent flow in Flowise or CrewAI and compare developer experience.
 
 ---
@@ -315,7 +315,7 @@ graceful failure handling, deployment working end-to-end, clarity of the archite
 
 ## 6. Proposed Repository Structure
 
-Day folders `day-1` … `day-10` are created. Contents to follow:
+Day folders `day_01` … `day_10` are created. Contents to follow:
 
 ```
 202607271750-ey-agentic-ai-prof/
@@ -324,7 +324,7 @@ Day folders `day-1` … `day-10` are created. Contents to follow:
 ├── SETUP.md                  <- environment, keys, installs (send before Day 1)
 ├── requirements.txt
 ├── .env.example
-├── day-1/                    <- NLP Foundations & Data Ingestion
+├── day_01/                    <- NLP Foundations & Data Ingestion
 │   ├── README.md             <- agenda, objectives, timings
 │   ├── slides/               <- teaching notes / deck source
 │   ├── demos/                <- instructor live-coding scripts
@@ -332,15 +332,15 @@ Day folders `day-1` … `day-10` are created. Contents to follow:
 │   ├── solutions/            <- reference solutions
 │   ├── data/                 <- datasets for the day
 │   └── takehome.md
-├── day-2/                    <- Deep Learning → Transformers → LLMs
-├── day-3/                    <- GenAI, Prompting & Multi-Modal
-├── day-4/                    <- OpenAI API & LangChain
-├── day-5/                    <- Embeddings, Vector DBs & First RAG
-├── day-6/                    <- Production-Grade RAG
-├── day-7/                    <- Advanced RAG
-├── day-8/                    <- Agentic AI Fundamentals & Multi-Agent
-├── day-9/                    <- Planning, MCP, Memory & Orchestration
-├── day-10/                   <- Deployment, Evaluation, Ethics & Capstone
+├── day_02/                    <- Deep Learning → Transformers → LLMs
+├── day_03/                    <- GenAI, Prompting & Multi-Modal
+├── day_04/                    <- OpenAI API & LangChain
+├── day_05/                    <- Embeddings, Vector DBs & First RAG
+├── day_06/                    <- Production-Grade RAG
+├── day_07/                    <- Advanced RAG
+├── day_08/                    <- Agentic AI Fundamentals & Multi-Agent
+├── day_09/                    <- Planning, MCP, Memory & Orchestration
+├── day_10/                   <- Deployment, Evaluation, Ethics & Capstone
 └── capstone/
     ├── README.md             <- brief, teams, milestones, rubric
     ├── data/                 <- synthetic bank statements
