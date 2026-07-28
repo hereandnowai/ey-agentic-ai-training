@@ -1,0 +1,1175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>NLP &amp; Text Processing — 15 Techniques</title>
+<style>
+:root{
+  --bg:#0a0d13; --bg-2:#11151d;
+  --card:#161b25; --card-2:#1e2531;
+  --ink:#eef2f8; --ink-mid:#a6b1c2; --ink-low:#68738a;
+  --line:#ffffff18;
+  --accent:#f0a52b;      /* the technique */
+  --accent-2:#3ecf8e;    /* it works */
+  --accent-3:#f2555a;    /* where it breaks */
+  --font-display:"Segoe UI Semibold",system-ui,-apple-system,"Helvetica Neue",sans-serif;
+  --font-body:system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --ease:cubic-bezier(.25,.6,.3,1);
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);
+  font-family:var(--font-body);-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul{margin:0} ul{padding:0;list-style:none}
+button{font-family:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+.deck{position:absolute;inset:0}
+.slide{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  padding:clamp(24px,4vw,52px) clamp(30px,5.5vw,84px) 60px;
+  opacity:0;pointer-events:none;z-index:1;
+  transform:translateY(2%) scale(.985);
+  transition:opacity .45s var(--ease), transform .45s var(--ease);
+}
+.slide.is-active{opacity:1;pointer-events:auto;transform:none;z-index:5}
+.slide.is-leaving{opacity:0;transform:translateY(-2%) scale(.985);z-index:4}
+
+.kicker{font:600 11px/1 var(--font-mono);letter-spacing:.16em;text-transform:uppercase;
+  color:var(--accent);margin-bottom:10px}
+.slide h2{font-family:var(--font-display);font-size:clamp(24px,3.3vw,40px);
+  font-weight:700;line-height:1.08;text-wrap:balance;letter-spacing:-.01em}
+.slide .sub{color:var(--ink-mid);margin-top:8px;font-size:clamp(13px,1.35vw,16px);max-width:74ch}
+.slide .body{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:16px 0 0}
+
+.presenter{
+  position:absolute;left:clamp(30px,5.5vw,84px);bottom:16px;z-index:25;
+  display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;
+  font:500 11.5px/1.4 var(--font-mono);color:var(--ink-low);pointer-events:none;
+}
+.presenter b{font-family:var(--font-display);font-weight:600;font-size:12.5px;color:var(--ink-mid)}
+.presenter .sep{opacity:.4}
+.presenter a{color:var(--accent);text-decoration:none;pointer-events:auto}
+.presenter a:hover{text-decoration:underline}
+@media(max-width:760px){ .presenter{font-size:10px;gap:5px} .presenter b{font-size:10.5px} }
+
+.progress-rail{position:absolute;top:0;left:0;right:0;height:3px;background:#ffffff12;z-index:30}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));
+  transition:width .45s var(--ease)}
+.hud{position:absolute;right:16px;bottom:14px;z-index:30;display:flex;align-items:center;gap:7px;
+  background:#ffffff0d;border:1px solid var(--line);backdrop-filter:blur(6px);
+  padding:6px 9px;border-radius:999px}
+.hud button{width:31px;height:31px;border-radius:50%;border:1px solid var(--line);
+  background:transparent;color:var(--ink);font-size:14px;display:grid;place-items:center;
+  transition:background .15s,transform .15s}
+.hud button:hover{background:var(--accent);color:#111;transform:translateY(-2px)}
+.counter{font:700 12px/1 var(--font-mono);color:var(--accent);min-width:54px;text-align:center;
+  font-variant-numeric:tabular-nums}
+
+.overlay{position:absolute;inset:0;z-index:40;background:#000000d6;backdrop-filter:blur(8px);
+  display:none;align-items:center;justify-content:center;padding:36px}
+.overlay.is-open{display:flex}
+.grid-board{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:11px;
+  max-width:1020px;width:100%;max-height:82vh;overflow-y:auto}
+.grid-card{text-align:left;padding:11px 12px;border-radius:9px;border:1px solid var(--line);
+  background:var(--card);color:var(--ink);display:flex;flex-direction:column;gap:3px;
+  transition:transform .2s var(--ease),border-color .2s}
+.grid-card:hover{transform:translateY(-3px);border-color:var(--accent)}
+.grid-card span{font:600 9.5px/1 var(--font-mono);color:var(--ink-low);letter-spacing:.1em}
+.grid-card b{font-family:var(--font-display);font-size:13px}
+
+.animate-in{opacity:0;transform:translateY(16px)}
+.slide.is-active .animate-in{opacity:1;transform:none;
+  transition:opacity .55s var(--ease),transform .55s var(--ease)}
+.slide.is-active .animate-in:nth-child(1){transition-delay:.04s}
+.slide.is-active .animate-in:nth-child(2){transition-delay:.12s}
+.slide.is-active .animate-in:nth-child(3){transition-delay:.2s}
+.slide.is-active .animate-in:nth-child(4){transition-delay:.28s}
+.slide.is-active .animate-in:nth-child(5){transition-delay:.36s}
+.slide.is-active .animate-in:nth-child(6){transition-delay:.44s}
+.slide .loops{animation-play-state:paused}
+.slide.is-active .loops{animation-play-state:running}
+
+/* ---------- shared building blocks ---------- */
+.chip{display:inline-flex;align-items:center;padding:6px 11px;border-radius:7px;
+  background:var(--card-2);border:1px solid var(--line);font:600 14px/1 var(--font-mono);white-space:nowrap}
+.chip.good{border-color:#3ecf8e66;background:#3ecf8e14;color:#8ff0c4}
+.chip.bad{border-color:#f2555a66;background:#f2555a14;color:#ff9ea1}
+.chip.key{border-color:#f0a52b66;background:#f0a52b14;color:#ffd28a}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:16px 18px}
+.panel h3{font-family:var(--font-display);font-size:14px;letter-spacing:.02em;margin-bottom:9px;color:var(--ink)}
+.lbl{font:600 10px/1 var(--font-mono);letter-spacing:.13em;text-transform:uppercase;color:var(--ink-low)}
+.big{font-family:var(--font-display);font-size:clamp(30px,4.4vw,52px);font-weight:700;line-height:1}
+.mono{font-family:var(--font-mono)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:100%;max-width:1080px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;width:100%;max-width:1120px}
+.note{font-size:12.5px;color:var(--ink-mid);line-height:1.5}
+.verdict{display:inline-flex;align-items:center;gap:7px;font:600 12px/1 var(--font-mono);
+  padding:6px 10px;border-radius:6px}
+.verdict.works{background:#3ecf8e18;color:#8ff0c4}
+.verdict.breaks{background:#f2555a18;color:#ff9ea1}
+svg{display:block;max-width:100%}
+.wire{fill:none;stroke:var(--ink-low);stroke-width:2;opacity:.38}
+.trav{pointer-events:none}
+
+/*  Ten of the slide scripts branch on window.reduced() and jump straight to
+    their end state. The other nine reveal elements with staggered setTimeouts
+    and CSS transitions — nothing gets STUCK there, but the motion still plays.
+    Killing the durations globally covers every slide at once, including any
+    added later, and is safe for the ten that set opacity directly. */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{
+    transition-duration:.001ms !important;
+    animation-duration:.001ms !important;
+    animation-iteration-count:1 !important;
+    scroll-behavior:auto !important}
+}
+</style>
+</head>
+<body>
+
+<div class="progress-rail"><div class="progress-fill" id="progressFill"></div></div>
+<div class="deck" id="deck">
+
+<!-- ══════════════ 1 · COVER ══════════════ -->
+<section class="slide" data-title="Cover">
+  <div class="kicker animate-in">Day 1 · NLP &amp; Text Processing</div>
+  <div class="body">
+    <div style="width:100%;max-width:1000px">
+      <h2 class="animate-in" style="font-size:clamp(32px,5vw,60px)">From text a computer<br>cannot read, to meaning it can.</h2>
+      <p class="animate-in sub" style="margin-top:16px;font-size:clamp(14px,1.6vw,18px)">
+        Fifteen techniques, in the order they build on each other — and, for each one, exactly where it breaks.
+      </p>
+      <div class="animate-in" style="margin-top:26px">
+        <svg viewBox="0 0 900 90" style="width:100%;height:90px" id="coverSvg">
+          <g id="coverChars" font-family="ui-monospace,monospace" font-size="17" fill="#68738a"></g>
+          <g id="coverNums"  font-family="ui-monospace,monospace" font-size="17" fill="#f0a52b"></g>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ 2 · HOOK ══════════════ -->
+<section class="slide" data-title="A real failure">
+  <div class="kicker animate-in">01 · The hook</div>
+  <h2 class="animate-in">This code ran without a single error.</h2>
+  <p class="animate-in sub">A bank redacts personal data before sending it to a supplier. Watch what survives.</p>
+  <div class="body">
+    <div style="width:100%;max-width:940px">
+      <div class="panel animate-in" style="text-align:center;padding:22px">
+        <div class="lbl" style="margin-bottom:12px">Redacted output</div>
+        <div class="mono" id="redactLine" style="font-size:clamp(14px,1.7vw,20px);line-height:2.1">
+          Please contact <span class="chip key">[PERSON]</span> at the
+          <span class="rd" data-leak="1">Chennai</span> branch regarding her overdue payment of
+          <span class="rd" data-leak="1">Rs.12,500</span> due on <span class="chip key">[DATE]</span>.
+        </div>
+      </div>
+      <div class="animate-in" style="display:flex;gap:12px;justify-content:center;margin-top:18px;flex-wrap:wrap">
+        <span class="verdict works">✓ PERSON hidden</span>
+        <span class="verdict works">✓ DATE hidden</span>
+        <span class="verdict breaks" id="leakA">✕ GPE — still exposed</span>
+        <span class="verdict breaks" id="leakB">✕ MONEY — still exposed</span>
+      </div>
+      <p class="animate-in note" style="text-align:center;margin-top:16px;max-width:70ch;margin-inline:auto">
+        We asked for four categories to be hidden. Two silently were not. The output <em>looks</em> redacted —
+        and that is the failure mode that reaches production.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ 3 · THE ANSWER ══════════════ -->
+<section class="slide" data-title="What this is">
+  <div class="kicker animate-in">02 · In one sentence</div>
+  <h2 class="animate-in">Text processing turns language into numbers<br>without throwing the meaning away.</h2>
+  <div class="body">
+    <div style="width:100%;max-width:980px">
+      <svg viewBox="0 0 980 200" style="width:100%;height:auto">
+        <text x="16" y="52" font-family="ui-monospace,monospace" font-size="19" fill="#a6b1c2">“the bank approved the loan”</text>
+        <g id="morphGroup"></g>
+        <text x="16" y="172" font-family="ui-monospace,monospace" font-size="13" fill="#68738a">every model, without exception, does arithmetic — not language</text>
+        <text x="16" y="192" font-family="ui-monospace,monospace" font-size="11.5" fill="#4d5668">vector values above are illustrative; the two “the”s share one on purpose</text>
+      </svg>
+      <div class="row animate-in" style="margin-top:6px">
+        <span class="chip">characters</span><span style="color:var(--ink-low)">→</span>
+        <span class="chip">tokens</span><span style="color:var(--ink-low)">→</span>
+        <span class="chip">structure</span><span style="color:var(--ink-low)">→</span>
+        <span class="chip key">numbers</span><span style="color:var(--ink-low)">→</span>
+        <span class="chip good">meaning</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ 4 · MENTAL MODEL ══════════════ -->
+<section class="slide" data-title="Mental model: the ladder">
+  <div class="kicker animate-in">03 · The mental model</div>
+  <h2 class="animate-in">A ladder. Every rung needs the one below it.</h2>
+  <p class="animate-in sub">This is the shape of the whole day — and of every NLP system you will build.</p>
+  <div class="body">
+    <div style="width:100%;max-width:900px">
+      <div id="ladder" style="display:flex;flex-direction:column-reverse;gap:9px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ 5 · MAP ══════════════ -->
+<section class="slide" data-title="Map of the 15">
+  <div class="kicker animate-in">04 · The map</div>
+  <h2 class="animate-in">Fifteen techniques, four stages.</h2>
+  <p class="animate-in sub">Each builds on the last. Nothing here is optional trivia — every one reappears from Day 5 onwards.</p>
+  <div class="body">
+    <div class="grid2" style="max-width:1120px;grid-template-columns:repeat(4,1fr);gap:12px" id="mapGrid"></div>
+  </div>
+</section>
+
+<!-- ══════════════ 6 · TOKENIZATION ══════════════ -->
+<section class="slide" data-title="01 Tokenization">
+  <div class="kicker animate-in">05 · Rung one — clean</div>
+  <h2 class="animate-in">Tokenization — where does a word end?</h2>
+  <p class="animate-in sub">Splitting on spaces looks obvious and is wrong. Punctuation, contractions and numbers all fight back.</p>
+  <div class="body">
+    <div style="width:100%;max-width:1000px">
+      <div class="panel" style="margin-bottom:14px">
+        <div class="lbl" style="margin-bottom:10px">Naive <span style="color:var(--accent-3)">.split()</span></div>
+        <div class="row" style="justify-content:flex-start" id="tokNaive"></div>
+      </div>
+      <div class="panel">
+        <div class="lbl" style="margin-bottom:10px">Proper tokenizer <span style="color:var(--accent-2)">NLTK / spaCy</span></div>
+        <div class="row" style="justify-content:flex-start" id="tokGood"></div>
+      </div>
+      <p class="note" style="margin-top:14px">
+        <b style="color:var(--accent-3)">didn't</b> stays glued, hiding the negation.
+        <b style="color:var(--accent-3)">May;</b> and <b style="color:var(--accent-3)">applies.</b> keep their punctuation,
+        so <span class="mono">applies.</span> and <span class="mono">applies</span> become two unrelated words.
+        Meanwhile <span class="mono">Rs.45,000</span> contains a full stop that is <em>not</em> a sentence ending —
+        which is why splitting on “.” breaks too.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ 7 · STEM vs LEMMA ══════════════ -->
+<section class="slide" data-title="02–03 Stem vs Lemma">
+  <div class="kicker animate-in">06 · Rung one — clean</div>
+  <h2 class="animate-in">Stemming chops. Lemmatization looks up.</h2>
+  <p class="animate-in sub">Both collapse word forms so “invested” matches “investing”. Only one gives you real words.</p>
+  <div class="body">
+    <div class="grid2" style="max-width:1060px">
+      <div class="panel">
+        <h3>Stemming <span class="lbl">— fast, blind</span></h3>
+        <div id="stemRows"></div>
+        <div class="verdict breaks" style="margin-top:12px">✕ universe + university → <span class="mono">univers</span></div>
+        <p class="note" style="margin-top:8px">Two different ideas, silently merged. Called <em>over-stemming</em>.</p>
+      </div>
+      <div class="panel">
+        <h3>Lemmatization <span class="lbl">— slower, correct</span></h3>
+        <div id="lemmaRows"></div>
+        <div class="verdict works" style="margin-top:12px">✓ always a real dictionary word</div>
+        <p class="note" style="margin-top:8px">
+          But it needs the word’s <b>job</b>: <span class="mono">banking</span> → <span class="mono">banking</span> as a noun,
+          <span class="mono">bank</span> as a verb.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ 8 · STOP WORDS ══════════════ -->
+<section class="slide" data-title="04 Stop words">
+  <div class="kicker animate-in">07 · Rung one — clean</div>
+  <h2 class="animate-in">Stop words: 71% smaller, or meaning destroyed.</h2>
+  <p class="animate-in sub">Removing glue words sharpens search. Applied blindly, it inverts a complaint.</p>
+  <div class="body">
+    <div style="width:100%;max-width:960px">
+      <div class="panel" style="text-align:center;padding:24px">
+        <div class="lbl" style="margin-bottom:14px">A customer complaint</div>
+        <div class="mono" id="negLine" style="font-size:clamp(14px,1.8vw,21px);line-height:2.2"></div>
+      </div>
+      <div class="grid2" style="margin-top:16px">
+        <div class="panel"><div class="lbl">Standard list</div>
+          <div class="verdict breaks" style="margin-top:9px">“receive refund happy service”</div>
+          <p class="note" style="margin-top:8px">Both <span class="mono">not</span>s deleted. The computer now reads this as <b>positive</b>.</p></div>
+        <div class="panel"><div class="lbl">Custom list</div>
+          <div class="verdict works" style="margin-top:9px">“not receive refund not happy service”</div>
+          <p class="note" style="margin-top:8px">Keep negation. Drop domain words that appear everywhere instead.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ 9 · STRUCTURE ══════════════ -->
+<section class="slide" data-title="05 + 14 Structure">
+  <div class="kicker animate-in">08 · Rung two — structure</div>
+  <h2 class="animate-in">Same five words. Opposite meaning.</h2>
+  <p class="animate-in sub">Word counting cannot tell these apart. Grammar can — and it is one line of code.</p>
+  <div class="body">
+    <div style="width:100%;max-width:1000px">
+      <svg viewBox="0 0 1000 250" style="width:100%;height:auto" id="depSvg" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="row" style="margin-top:6px;gap:14px">
+        <span class="chip">nouns → <b style="color:var(--accent)">what it is about</b></span>
+        <span class="chip">verbs → <b style="color:var(--accent)">what happened</b></span>
+        <span class="chip">adjectives → <b style="color:var(--accent)">what people think</b></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ 10 · THE WALL ══════════════ -->
+<section class="slide" data-title="06 The matching wall">
+  <div class="kicker animate-in">09 · The wall</div>
+  <h2 class="animate-in">Two customers. Same request. Zero shared words.</h2>
+  <div class="body">
+    <div style="width:100%;max-width:980px">
+      <div class="grid2" style="gap:14px">
+        <div class="panel"><div class="lbl">Customer types</div>
+          <div class="mono" style="font-size:16px;margin-top:8px;color:var(--ink)">“I want to apply for a <b style="color:var(--accent)">home loan</b>”</div></div>
+        <div class="panel"><div class="lbl">Help article says</div>
+          <div class="mono" style="font-size:16px;margin-top:8px;color:var(--ink)">“I need to request a <b style="color:var(--accent)">housing mortgage</b>”</div></div>
+      </div>
+      <!-- The third sentence has to be ON the slide: the caption's whole point is
+           that C outscores B, and an audience cannot check a claim about a
+           sentence they have never been shown. -->
+      <div class="panel animate-in" style="margin-top:12px;border-color:#f2555a44">
+        <div class="lbl" style="color:var(--accent-3)">A third, unrelated request</div>
+        <div class="mono" style="font-size:16px;margin-top:8px;color:var(--ink)">“I <b style="color:var(--accent-3)">want</b> to close my savings account”</div>
+      </div>
+      <div style="display:flex;gap:22px;justify-content:center;margin-top:20px;flex-wrap:wrap" id="wallStats"></div>
+      <p class="note" style="text-align:center;margin-top:16px;max-width:78ch;margin-inline:auto">
+        Word overlap rates the <b style="color:var(--accent-3)">unrelated</b> sentence
+        <span class="mono">0.14</span> and the <b style="color:var(--accent-2)">matching</b> one
+        <span class="mono">0.00</span> — purely because of the word “want”.
+        Matching spelling is not matching meaning, and this is the wall the rest of the day climbs.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ 11 · BAG OF WORDS ══════════════ -->
+<section class="slide" data-title="07 Vectorization">
+  <div class="kicker animate-in">10 · Rung three — numbers</div>
+  <h2 class="animate-in">Bag of words: text becomes a grid.</h2>
+  <p class="animate-in sub">One column per vocabulary word, one row per document. Now maths is possible.</p>
+  <div class="body">
+    <div style="width:100%;max-width:1000px">
+      <svg viewBox="0 0 1000 210" style="width:100%;height:auto" id="bowSvg"></svg>
+      <div class="panel" style="margin-top:12px;border-color:#f2555a44">
+        <div class="verdict breaks">✕ order is thrown away</div>
+        <p class="note" style="margin-top:9px">
+          “the bank rejected the customer” and “the customer rejected the bank” produce
+          <b style="color:var(--accent-3)">identical rows</b> — cosine similarity <span class="mono">1.00</span>.
+          The numbers say these are the same sentence. They are opposites.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ 12 · TF-IDF ══════════════ -->
+<section class="slide" data-title="10 TF-IDF">
+  <div class="kicker animate-in">11 · Rung three — numbers</div>
+  <h2 class="animate-in">TF-IDF: rare words carry the signal.</h2>
+  <p class="animate-in sub">Counting rewards “the”. Weighting by rarity rewards “fraud”.</p>
+  <div class="body">
+    <div style="width:100%;max-width:920px">
+      <div class="lbl" style="margin-bottom:12px">Rarity score (IDF) — measured across five complaints</div>
+      <div id="idfBars"></div>
+      <p class="note" style="margin-top:16px">
+        <span class="mono">the</span> appears in <b>5 of 5</b> documents → score crushed to the floor.
+        <span class="mono">fraud</span> appears in <b>1 of 5</b> → lifted to the top.
+        Rare equals informative — with no rules written by anyone.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ 13 · EMBEDDINGS ══════════════ -->
+<section class="slide" data-title="08 Embeddings">
+  <div class="kicker animate-in">12 · Rung four — meaning</div>
+  <h2 class="animate-in">Embeddings: meaning becomes distance.</h2>
+  <p class="animate-in sub">A word is a position on a map. Close together means close in meaning.</p>
+  <div class="body">
+    <div style="width:100%;max-width:1020px;display:grid;grid-template-columns:1.25fr .95fr;gap:20px;align-items:center">
+      <svg viewBox="0 0 560 330" style="width:100%;height:auto" id="embedSvg"></svg>
+      <div>
+        <div class="panel" style="margin-bottom:12px">
+          <div class="lbl">Measured closeness</div>
+          <div id="embedPairs" style="margin-top:10px"></div>
+        </div>
+        <div class="panel" style="border-color:#3ecf8e44">
+          <div class="verdict works">✓ the wall, cleared</div>
+          <p class="note" style="margin-top:9px">
+            Query <span class="mono">“my card got blocked”</span> retrieves
+            <span class="mono">“Steps to unblock your debit card”</span> at <b style="color:var(--accent-2)">0.73</b> —
+            sharing <b>no words at all</b>. Keyword search returns nothing.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ 14 · WORD2VEC ══════════════ -->
+<section class="slide" data-title="09 Word2Vec">
+  <div class="kicker animate-in">13 · Rung four — meaning</div>
+  <h2 class="animate-in">“You shall know a word by the company it keeps.”</h2>
+  <p class="animate-in sub">Nobody labels anything. The model plays fill-in-the-blank until the map builds itself.</p>
+  <div class="body">
+    <div style="width:100%;max-width:1020px">
+      <div class="panel" style="padding:20px 22px">
+        <div class="lbl" style="margin-bottom:14px">A window slides over 1.7 million words of financial news</div>
+        <div class="mono" id="w2vSentence" style="font-size:clamp(13px,1.5vw,18px);line-height:2.4;text-align:center"></div>
+      </div>
+      <div class="grid3" style="margin-top:16px">
+        <div class="panel"><div class="lbl">nearest to “oil”</div><div id="n1" style="margin-top:9px"></div></div>
+        <div class="panel"><div class="lbl">nearest to “dollar”</div><div id="n2" style="margin-top:9px"></div></div>
+        <div class="panel" style="border-color:#f0a52b44"><div class="lbl">word arithmetic</div>
+          <div class="mono" style="margin-top:9px;font-size:13px;color:var(--ink-mid);line-height:1.9">
+            japan + dollar<br>− america<br>
+            <span style="color:var(--accent)">= tokyo · yen</span></div></div>
+      </div>
+      <p class="note" style="margin-top:14px;text-align:center">
+        Nobody wrote a rule saying oil and crude are the same commodity. It was inferred from shared context alone.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ 15 · THE THREE TASKS ══════════════ -->
+<section class="slide" data-title="11–13 The three tasks">
+  <div class="kicker animate-in">14 · What it is all for</div>
+  <h2 class="animate-in">Three jobs a bank actually needs.</h2>
+  <div class="body">
+    <div class="grid3" style="max-width:1120px">
+      <div class="panel"><h3 style="color:var(--accent)">Classification</h3>
+        <p class="note">Route a message to the right team.</p>
+        <div class="lbl" style="margin-top:10px">Confidence on four unseen messages</div>
+        <div id="clsBars" style="margin-top:8px"></div>
+        <p class="note" style="margin-top:8px">All four guesses were <b style="color:var(--accent-2)">correct</b> —
+          yet three fell under the 70% bar and were routed to a human.</p>
+        <p class="note" style="margin-top:10px">Learned clues, not rules:<br>
+          <span class="mono" style="font-size:11.5px;color:var(--ink-mid)">card · atm · pin · reset<br>account · stolen · misused<br>loan · home · rate · repay</span></p></div>
+      <div class="panel"><h3 style="color:var(--accent)">Sentiment</h3>
+        <p class="note">Find the angriest customer first.</p>
+        <div id="sentBars" style="margin-top:12px"></div>
+        <p class="note" style="margin-top:10px">Adding <span class="mono">not</span> flips the score from
+          <span style="color:var(--accent-2)">+0.44</span> to <span style="color:var(--accent-3)">−0.34</span>.</p>
+        <!-- The lesson's best moment: the tool works AND misranks the most urgent
+             customer. A deck that shows only the win is marketing, not teaching. -->
+        <div style="margin-top:12px;padding-top:11px;border-top:1px solid #ffffff14">
+          <div class="verdict breaks" style="margin-bottom:8px">✕ and it misranks the worst one</div>
+          <p class="note mono" style="font-size:11.5px;line-height:1.7">
+            <span style="color:var(--accent-3)">−0.49</span> &nbsp;“waited 40 minutes… frustrating”<br>
+            <span style="color:var(--accent-3)">−0.22</span> &nbsp;“extremely angry, my money has vanished”</p>
+          <p class="note" style="margin-top:8px">The furious customer ranks <b>below</b> the mild one —
+            VADER counts the positive words “help” and “money”. It reads words, not situations.</p>
+        </div></div>
+      <div class="panel"><h3 style="color:var(--accent)">Entities (NER)</h3>
+        <p class="note">Turn prose into database rows.</p>
+        <div id="nerChips" style="margin-top:12px;display:flex;flex-direction:column;gap:6px"></div>
+        <p class="note" style="margin-top:10px">Ten thousand agreements become a table nobody had to read.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ 16 · N-GRAMS ══════════════ -->
+<section class="slide" data-title="15 Generation">
+  <div class="kicker animate-in">15 · The ancestor of ChatGPT</div>
+  <h2 class="animate-in">Predict the next word. Repeat. That is all it is.</h2>
+  <p class="animate-in sub">Count what follows what, then sample. No neural network, no GPU — and a hard ceiling.</p>
+  <div class="body">
+    <div style="width:100%;max-width:1000px">
+      <div class="panel" style="padding:20px">
+        <div class="lbl" style="margin-bottom:10px">After “the bank”, the next word was…</div>
+        <div id="ngramBars"></div>
+      </div>
+      <div class="panel" style="margin-top:14px;border-color:#f2555a44">
+        <div class="verdict breaks">✕ it drifts</div>
+        <div class="mono" id="driftText" style="margin-top:11px;font-size:13.5px;line-height:1.9;color:var(--ink-mid);min-height:3.8em"></div>
+        <p class="note" style="margin-top:10px">
+          Locally grammatical, globally incoherent. Choosing word 40, it can see only words 38 and 39 —
+          everything before that is gone. <b style="color:var(--accent)">Fixing that memory is what attention was invented for.</b>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ 17 · TRADE-OFFS ══════════════ -->
+<section class="slide" data-title="Where each breaks">
+  <div class="kicker animate-in">16 · The honest slide</div>
+  <h2 class="animate-in">Every technique here has a failure mode.</h2>
+  <p class="animate-in sub">Knowing them is the professional skill. Each row below is something we measured, not a caveat we imagined.</p>
+  <div class="body">
+    <div style="width:100%;max-width:1080px">
+      <div id="failTable" style="display:flex;flex-direction:column;gap:7px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ 18 · MISCONCEPTIONS + NEXT ══════════════ -->
+<section class="slide" data-title="Misconceptions">
+  <div class="kicker animate-in">17 · Before you build</div>
+  <h2 class="animate-in">Four things people get wrong.</h2>
+  <div class="body">
+    <div class="grid2" style="max-width:1080px;gap:14px" id="mythGrid"></div>
+  </div>
+</section>
+
+<!-- ══════════════ 19 · RECAP ══════════════ -->
+<section class="slide" data-title="Recap">
+  <div class="kicker animate-in">18 · Close</div>
+  <h2 class="animate-in">The ladder, and where it leads.</h2>
+  <div class="body">
+    <div style="width:100%;max-width:1000px">
+      <div id="recapLadder" style="display:flex;flex-direction:column-reverse;gap:8px"></div>
+      <div class="panel animate-in" style="margin-top:20px;border-color:#f0a52b55;text-align:center">
+        <p style="font-size:clamp(14px,1.6vw,18px);line-height:1.65;color:var(--ink)">
+          Tokenize. Embed. Predict the next token.<br>
+          <span style="color:var(--accent)">Those three ideas are still the whole of a modern language model.</span>
+        </p>
+        <p class="note" style="margin-top:10px">Tomorrow we replace the counting with attention — and the same three ideas scale to ChatGPT.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div class="presenter">
+  <b>Ruthran Raghavan</b>
+  <span class="sep">·</span>
+  <span>Chief AI Scientist</span>
+  <span class="sep">·</span>
+  <a href="https://ruthranraghavan.com" target="_blank" rel="noopener">ruthranraghavan.com</a>
+</div>
+
+<div class="hud">
+  <button id="overviewBtn" title="Overview (G)">⊞</button>
+  <button id="prevBtn" title="Previous (←)">‹</button>
+  <span class="counter" id="counter">01 / 01</span>
+  <button id="nextBtn" title="Next (→)">›</button>
+  <button id="fullscreenBtn" title="Fullscreen (F)">⛶</button>
+</div>
+
+<div class="overlay" id="overviewOverlay"><div class="grid-board" id="gridBoard"></div></div>
+
+<script>
+(function(){
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var counter = document.getElementById('counter');
+  var progressFill = document.getElementById('progressFill');
+  var overviewOverlay = document.getElementById('overviewOverlay');
+  var total = slides.length, current = 0;
+
+  var enterHooks = {}, leaveHooks = {};
+  window.onSlideEnter = function(i, fn){ (enterHooks[i] = enterHooks[i] || []).push(fn); };
+  window.onSlideLeave = function(i, fn){ (leaveHooks[i] = leaveHooks[i] || []).push(fn); };
+  function runHooks(map, i){ (map[i]||[]).forEach(function(fn){ try{fn();}catch(e){console.error(e);} }); }
+  window.reduced = function(){
+    return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  };
+
+  function go(i){
+    if(i < 0 || i >= total || i === current) return;
+    var prev = slides[current];
+    prev.classList.remove('is-active'); prev.classList.add('is-leaving');
+    setTimeout(function(){ prev.classList.remove('is-leaving'); }, 520);
+    runHooks(leaveHooks, current);
+    current = i;
+    slides[current].classList.add('is-active');
+    runHooks(enterHooks, current);
+    counter.textContent = String(current+1).padStart(2,'0')+' / '+String(total).padStart(2,'0');
+    progressFill.style.width = ((current+1)/total*100)+'%';
+  }
+  document.getElementById('prevBtn').addEventListener('click', function(){ go(current-1); });
+  document.getElementById('nextBtn').addEventListener('click', function(){ go(current+1); });
+  document.addEventListener('keydown', function(e){
+    if(e.target && (e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')) return;
+    if(e.key==='ArrowRight'||e.key===' '){ e.preventDefault(); go(current+1); }
+    else if(e.key==='ArrowLeft'){ e.preventDefault(); go(current-1); }
+    else if(e.key==='Home'){ go(0); } else if(e.key==='End'){ go(total-1); }
+    else if(e.key==='f'||e.key==='F'){ toggleFullscreen(); }
+    else if(e.key==='g'||e.key==='G'){ overviewOverlay.classList.toggle('is-open'); }
+    else if(e.key==='Escape'){ overviewOverlay.classList.remove('is-open'); }
+  });
+  document.addEventListener('click', function(e){
+    if(e.target.closest('.hud, .overlay, button, a, input, [data-no-advance]')) return;
+    go(current+1);
+  });
+  var tsx = null;
+  document.addEventListener('touchstart', function(e){ tsx = e.touches[0].clientX; }, {passive:true});
+  document.addEventListener('touchend', function(e){
+    if(tsx===null) return;
+    var dx = e.changedTouches[0].clientX - tsx;
+    if(Math.abs(dx)>60){ dx<0 ? go(current+1) : go(current-1); }
+    tsx = null;
+  }, {passive:true});
+  function toggleFullscreen(){
+    if(!document.fullscreenElement){ document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); }
+    else { document.exitFullscreen && document.exitFullscreen(); }
+  }
+  document.getElementById('fullscreenBtn').addEventListener('click', toggleFullscreen);
+  document.getElementById('overviewBtn').addEventListener('click', function(){ overviewOverlay.classList.toggle('is-open'); });
+  overviewOverlay.addEventListener('click', function(e){ if(e.target===overviewOverlay) overviewOverlay.classList.remove('is-open'); });
+
+  var gridBoard = document.getElementById('gridBoard');
+  slides.forEach(function(s, idx){
+    var c = document.createElement('button');
+    c.className = 'grid-card';
+    c.innerHTML = '<span>'+String(idx+1).padStart(2,'0')+'</span><b>'+(s.dataset.title||'Slide '+(idx+1))+'</b>';
+    c.addEventListener('click', function(){ overviewOverlay.classList.remove('is-open'); go(idx); });
+    gridBoard.appendChild(c);
+  });
+
+  window.__deckInit = function(){
+    slides[0].classList.add('is-active');
+    runHooks(enterHooks, 0);
+    counter.textContent = '01 / '+String(total).padStart(2,'0');
+    progressFill.style.width = (1/total*100)+'%';
+  };
+})();
+</script>
+
+<script>
+/* ═══════════════ per-slide content + animation ═══════════════ */
+var NS = 'http://www.w3.org/2000/svg';
+function el(t,a,txt){ var n=document.createElementNS(NS,t);
+  for(var k in a) n.setAttribute(k,a[k]); if(txt!=null) n.textContent=txt; return n; }
+function h(tag,cls,html){ var n=document.createElement(tag); if(cls)n.className=cls;
+  if(html!=null)n.innerHTML=html; return n; }
+function bar(label,value,max,color,suffix,dp){
+  var w = Math.max(2, value/max*100);
+  //  JS drops trailing zeros, so 1.00 prints as "1" and 2.10 as "2.1" — ragged
+  //  next to 1.18 on a slide whose whole subject is comparing numbers.
+  var shown = (typeof dp === 'number') ? value.toFixed(dp) : value;
+  return '<div style="display:flex;align-items:center;gap:9px;margin-bottom:7px">'
+    //  flex:0 0 — a plain `width` on a flex child is only a STARTING size, and
+    //  flex-shrink defaults to 1, so the longest label ("loan/mortgage") got
+    //  squeezed until it touched its own bar.
+    + '<span class="mono" style="flex:0 0 104px;font-size:11.5px;color:var(--ink-mid);text-align:right;white-space:nowrap">'+label+'</span>'
+    + '<span style="flex:1;height:15px;background:#ffffff0d;border-radius:4px;overflow:hidden">'
+    + '<i class="grow" data-w="'+w+'" style="display:block;height:100%;width:0;background:'+color+';border-radius:4px;transition:width .8s var(--ease)"></i></span>'
+    + '<span class="mono" style="flex:0 0 46px;font-size:12px;color:var(--ink)">'+shown+(suffix||'')+'</span></div>';
+}
+function growBars(scope){ scope.querySelectorAll('.grow').forEach(function(b,i){
+  setTimeout(function(){ b.style.width = b.dataset.w+'%'; }, 80+i*90); }); }
+function resetBars(scope){ scope.querySelectorAll('.grow').forEach(function(b){ b.style.width='0'; }); }
+
+/* ---------- 1 · cover: characters resolving into numbers ---------- */
+(function(){
+  var chars = document.getElementById('coverChars'), nums = document.getElementById('coverNums');
+  var text = 'the bank approved the housing loan for the customer';
+  var t=null;
+  for(var i=0;i<text.length;i++){
+    chars.appendChild(el('text',{x:14+i*17,y:34,opacity:'0'},text[i]));
+    nums.appendChild(el('text',{x:14+i*17,y:72,opacity:'0'},String(Math.floor(Math.random()*9)+1)));
+  }
+  function start(){
+    var cs=chars.children, ns=nums.children, i=0;
+    if(window.reduced()){ for(var k=0;k<cs.length;k++){cs[k].setAttribute('opacity','.75');ns[k].setAttribute('opacity','.9');} return; }
+    t = setInterval(function(){
+      if(i>=cs.length){ clearInterval(t); t=null; return; }
+      cs[i].setAttribute('opacity','.75');
+      (function(j){ setTimeout(function(){ if(ns[j]) ns[j].setAttribute('opacity','.9'); }, 260); })(i);
+      i++;
+    }, 26);
+  }
+  function stop(){ if(t){clearInterval(t);t=null;}
+    [chars,nums].forEach(function(g){ for(var k=0;k<g.children.length;k++) g.children[k].setAttribute('opacity','0'); }); }
+  onSlideEnter(0,start); onSlideLeave(0,stop);
+})();
+
+/* ---------- 2 · hook: leaked fields flash red ---------- */
+(function(){
+  var line = document.getElementById('redactLine');
+  line.querySelectorAll('.rd').forEach(function(s){
+    s.style.cssText='padding:3px 8px;border-radius:6px;background:#f2555a1f;border:1px solid #f2555a55;color:#ff9ea1;font-weight:600;transition:box-shadow .5s';
+  });
+  var iv=null;
+  function start(){
+    if(window.reduced()) return;
+    var on=false;
+    iv=setInterval(function(){
+      on=!on;
+      line.querySelectorAll('.rd').forEach(function(s){
+        s.style.boxShadow = on ? '0 0 0 5px #f2555a26' : '0 0 0 0 #f2555a00';
+      });
+    },900);
+  }
+  function stop(){ if(iv){clearInterval(iv);iv=null;}
+    line.querySelectorAll('.rd').forEach(function(s){ s.style.boxShadow='none'; }); }
+  onSlideEnter(1,start); onSlideLeave(1,stop);
+})();
+
+/* ---------- 3 · answer: words morph into vectors ---------- */
+(function(){
+  var g = document.getElementById('morphGroup');
+  var words=['the','bank','approved','the','loan'];
+  var xs=[30,150,300,470,590];
+  //  Distinct values per word — five IDENTICAL vectors would say every word means
+  //  the same thing, which is the opposite of the point. The two “the”s share a
+  //  vector on purpose: the same word always maps to the same numbers.
+  //  These are illustrative shapes, not measured values; the slide says so.
+  var vecs=['[0.1 −0.0 …]','[0.9 −1.2 …]','[0.3  0.8 …]','[0.1 −0.0 …]','[0.8 −1.1 …]'];
+  words.forEach(function(w,i){
+    g.appendChild(el('rect',{x:xs[i],y:78,width:110,height:34,rx:7,fill:'#1e2531',stroke:'#ffffff18','class':'mw','opacity':'0'}));
+    var t=el('text',{x:xs[i]+55,y:100,'text-anchor':'middle','font-family':'ui-monospace,monospace','font-size':'13.5',fill:'#f0a52b','class':'mv','opacity':'0'},vecs[i]);
+    var w2=el('text',{x:xs[i]+55,y:100,'text-anchor':'middle','font-family':'ui-monospace,monospace','font-size':'15',fill:'#eef2f8','class':'mt','opacity':'0'},w);
+    g.appendChild(w2); g.appendChild(t);
+  });
+  var tos=[];
+  function start(){
+    var rects=g.querySelectorAll('.mw'), txt=g.querySelectorAll('.mt'), vec=g.querySelectorAll('.mv');
+    if(window.reduced()){ rects.forEach(function(r){r.setAttribute('opacity','1');});
+      vec.forEach(function(v){v.setAttribute('opacity','1');}); return; }
+    rects.forEach(function(r,i){ tos.push(setTimeout(function(){
+      r.setAttribute('opacity','1'); txt[i].setAttribute('opacity','1');
+      tos.push(setTimeout(function(){
+        txt[i].setAttribute('opacity','0'); vec[i].setAttribute('opacity','1');
+      }, 900+i*120));
+    }, 120*i)); });
+  }
+  function stop(){ tos.forEach(clearTimeout); tos=[];
+    g.querySelectorAll('.mw,.mt,.mv').forEach(function(n){ n.setAttribute('opacity','0'); }); }
+  onSlideEnter(2,start); onSlideLeave(2,stop);
+})();
+
+/* ---------- 4 · ladder ---------- */
+var RUNGS=[
+  ['Characters','raw text a computer cannot use','#68738a'],
+  ['Tokens','cut into countable pieces · files 01–04','#f0a52b'],
+  ['Structure','who did what to whom · files 05, 14','#f0a52b'],
+  ['Numbers','counts and weights · files 07, 10','#f0a52b'],
+  ['Meaning','position on a map · files 08, 09','#3ecf8e']
+];
+function buildLadder(node){
+  node.innerHTML='';
+  RUNGS.forEach(function(r,i){
+    var d=h('div','rung','<div style="display:flex;align-items:center;gap:14px">'
+      +'<span class="mono" style="width:26px;color:'+r[2]+';font-weight:700">'+(i+1)+'</span>'
+      +'<b style="font-family:var(--font-display);font-size:clamp(15px,1.8vw,20px);color:'+r[2]+'">'+r[0]+'</b>'
+      +'<span class="note" style="margin-left:auto">'+r[1]+'</span></div>');
+    d.style.cssText='background:var(--card);border:1px solid var(--line);border-left:3px solid '+r[2]
+      +';border-radius:9px;padding:12px 16px;opacity:0;transform:translateX(-14px);transition:opacity .5s var(--ease),transform .5s var(--ease)';
+    node.appendChild(d);
+  });
+}
+function runLadder(node){
+  var rs=node.querySelectorAll('.rung');
+  rs.forEach(function(d,i){ setTimeout(function(){ d.style.opacity='1'; d.style.transform='none'; }, 90+i*130); });
+}
+function resetLadder(node){ node.querySelectorAll('.rung').forEach(function(d){ d.style.opacity='0'; d.style.transform='translateX(-14px)'; }); }
+(function(){
+  var n=document.getElementById('ladder'); buildLadder(n);
+  onSlideEnter(3,function(){ runLadder(n); }); onSlideLeave(3,function(){ resetLadder(n); });
+})();
+
+/* ---------- 5 · map of 15 ---------- */
+(function(){
+  var STAGES=[
+    ['Clean','#f0a52b',['01 Tokenization','02 Stemming','03 Lemmatization','04 Stop words']],
+    ['Structure','#f0a52b',['05 Linguistic analysis','14 POS tagging']],
+    ['Numbers','#f0a52b',['07 Vectorization','10 TF-IDF','06 Similarity']],
+    ['Meaning &amp; tasks','#3ecf8e',['08 Embeddings','09 Word2Vec','11 Classification','12 Sentiment','13 NER','15 Generation']]
+  ];
+  var g=document.getElementById('mapGrid');
+  STAGES.forEach(function(s){
+    var col=h('div',null,'<div class="lbl" style="color:'+s[1]+';margin-bottom:9px">'+s[0]+'</div>');
+    s[2].forEach(function(t){
+      var c=h('div','tile','<span class="mono" style="font-size:12.5px">'+t+'</span>');
+      c.style.cssText='background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 11px;margin-bottom:7px;opacity:0;transform:translateY(10px);transition:opacity .4s var(--ease),transform .4s var(--ease)';
+      col.appendChild(c);
+    });
+    g.appendChild(col);
+  });
+  onSlideEnter(4,function(){ g.querySelectorAll('.tile').forEach(function(t,i){
+    setTimeout(function(){ t.style.opacity='1'; t.style.transform='none'; }, 50+i*55); }); });
+  onSlideLeave(4,function(){ g.querySelectorAll('.tile').forEach(function(t){
+    t.style.opacity='0'; t.style.transform='translateY(10px)'; }); });
+})();
+
+/* ---------- 6 · tokenization ---------- */
+(function(){
+  var naive=[["Priya",0],["didn't",1],["pay",0],["the",0],["EMI",0],["of",0],["Rs.45,000",0],["on",0],["3rd",0],["May;",1],["interest",0],["applies.",1]];
+  var good=[["Priya",0],["did",2],["n't",2],["pay",0],["the",0],["EMI",0],["of",0],["Rs.45,000",0],["on",0],["3rd",0],["May",2],[";",2],["interest",0],["applies",2],[".",2]];
+  function fill(node,arr){ arr.forEach(function(p){
+    var c=h('span','chip'+(p[1]===1?' bad':p[1]===2?' good':''),p[0]);
+    c.style.cssText+=';opacity:0;transform:translateY(8px);transition:opacity .35s var(--ease),transform .35s var(--ease)';
+    node.appendChild(c); }); }
+  var a=document.getElementById('tokNaive'), b=document.getElementById('tokGood');
+  fill(a,naive); fill(b,good);
+  onSlideEnter(5,function(){
+    a.querySelectorAll('.chip').forEach(function(c,i){ setTimeout(function(){c.style.opacity='1';c.style.transform='none';},40+i*45); });
+    b.querySelectorAll('.chip').forEach(function(c,i){ setTimeout(function(){c.style.opacity='1';c.style.transform='none';},560+i*45); });
+  });
+  onSlideLeave(5,function(){ [a,b].forEach(function(n){ n.querySelectorAll('.chip').forEach(function(c){
+    c.style.opacity='0'; c.style.transform='translateY(8px)'; }); }); });
+})();
+
+/* ---------- 7 · stem vs lemma ---------- */
+(function(){
+  var S=[['business','busi'],['policies','polici'],['universe','univers'],['university','univers']];
+  var L=[['business','business'],['policies','policy'],['was','be'],['better','well']];
+  function rows(node,data,collide){
+    data.forEach(function(p,i){
+      var bad = collide && i>=2;
+      var r=h('div','r','<span class="mono" style="color:var(--ink-mid);font-size:13.5px">'+p[0]+'</span>'
+        +'<span style="color:var(--ink-low);margin:0 9px">→</span>'
+        +'<span class="mono" style="font-size:13.5px;color:'+(bad?'#ff9ea1':(collide?'#ffd28a':'#8ff0c4'))+'">'+p[1]+'</span>');
+      r.style.cssText='padding:6px 0;opacity:0;transform:translateX(-10px);transition:opacity .4s var(--ease),transform .4s var(--ease)';
+      node.appendChild(r);
+    });
+  }
+  var a=document.getElementById('stemRows'), b=document.getElementById('lemmaRows');
+  rows(a,S,true); rows(b,L,false);
+  onSlideEnter(6,function(){ [a,b].forEach(function(n,k){ n.querySelectorAll('.r').forEach(function(r,i){
+    setTimeout(function(){ r.style.opacity='1'; r.style.transform='none'; }, 80+k*120+i*110); }); }); });
+  onSlideLeave(6,function(){ [a,b].forEach(function(n){ n.querySelectorAll('.r').forEach(function(r){
+    r.style.opacity='0'; r.style.transform='translateX(-10px)'; }); }); });
+})();
+
+/* ---------- 8 · stop words: the negation trap ---------- */
+(function(){
+  var words=['I','did','not','receive','my','refund','and','I','am','not','happy','with','this','service'];
+  var stop={'I':1,'did':1,'my':1,'and':1,'am':1,'with':1,'this':1};
+  var neg={2:1,9:1};
+  var line=document.getElementById('negLine');
+  words.forEach(function(w,i){
+    var s=h('span','w',w);
+    s.style.cssText='display:inline-block;margin:0 5px;padding:2px 4px;border-radius:4px;transition:opacity .5s,color .5s,background .5s';
+    if(neg[i]) s.dataset.neg='1';
+    if(stop[w]) s.dataset.stop='1';
+    line.appendChild(s);
+  });
+  var tos=[];
+  function start(){
+    var ws=line.querySelectorAll('.w');
+    ws.forEach(function(s){ s.style.opacity='1'; s.style.color='var(--ink)'; s.style.background='transparent'; });
+    if(window.reduced()){ ws.forEach(function(s){ if(s.dataset.stop) s.style.opacity='.18';
+      if(s.dataset.neg){ s.style.color='#ff9ea1'; s.style.background='#f2555a1f'; } }); return; }
+    tos.push(setTimeout(function(){
+      ws.forEach(function(s,i){ if(s.dataset.stop) tos.push(setTimeout(function(){ s.style.opacity='.18'; }, i*55)); });
+    },700));
+    tos.push(setTimeout(function(){
+      ws.forEach(function(s){ if(s.dataset.neg){ s.style.color='#ff9ea1'; s.style.background='#f2555a1f'; } });
+    },1900));
+    tos.push(setTimeout(function(){
+      ws.forEach(function(s){ if(s.dataset.neg){ s.style.opacity='.18'; s.style.background='transparent'; } });
+    },3100));
+  }
+  function stop_(){ tos.forEach(clearTimeout); tos=[];
+    line.querySelectorAll('.w').forEach(function(s){ s.style.opacity='1'; s.style.color='var(--ink)'; s.style.background='transparent'; }); }
+  onSlideEnter(7,start); onSlideLeave(7,stop_);
+})();
+
+/* ---------- 9 · dependency arcs ---------- */
+(function(){
+  var svg=document.getElementById('depSvg');
+  var pairs=[
+    {y:96, words:['The','bank','rejected','the','customer'], doer:1, tgt:4, c:'#f0a52b'},
+    {y:206, words:['The','customer','rejected','the','bank'], doer:1, tgt:4, c:'#3ecf8e'}
+  ];
+  pairs.forEach(function(p,pi){
+    var x=60;
+    p.words.forEach(function(w,i){
+      var wd=w.length*13+26;
+      svg.appendChild(el('rect',{x:x,y:p.y-24,width:wd,height:34,rx:7,fill:'#161b25',stroke:'#ffffff18'}));
+      svg.appendChild(el('text',{x:x+wd/2,y:p.y-1,'text-anchor':'middle','font-family':'ui-monospace,monospace','font-size':'15',fill:'#eef2f8'},w));
+      p['x'+i]=x+wd/2; x+=wd+16;
+    });
+    var a=p['x'+p.doer], b=p['x'+p.tgt], mid=(a+b)/2;
+    var arc=el('path',{d:'M'+a+','+(p.y-30)+' Q'+mid+','+(p.y-84)+' '+b+','+(p.y-30),
+      fill:'none',stroke:p.c,'stroke-width':'2.4','class':'arc'+pi,opacity:'0'});
+    svg.appendChild(arc);
+    //  Label sits to the RIGHT of the row, not above the arc: above would put the
+    //  first row's label at a negative y and clip it clean off the canvas.
+    svg.appendChild(el('text',{x:x+14,y:p.y-2,'font-family':'ui-monospace,monospace',
+      'font-size':'12.5',fill:p.c,'class':'arcl'+pi,opacity:'0'},
+      pi===0 ? 'bank → customer' : 'customer → bank'));
+  });
+  var tos=[];
+  function start(){
+    [0,1].forEach(function(i){
+      var arc=svg.querySelector('.arc'+i), lab=svg.querySelector('.arcl'+i);
+      if(window.reduced()){ arc.setAttribute('opacity','1'); lab.setAttribute('opacity','1'); return; }
+      var len=arc.getTotalLength();
+      arc.style.strokeDasharray=len; arc.style.strokeDashoffset=len; arc.setAttribute('opacity','1');
+      tos.push(setTimeout(function(){
+        arc.style.transition='stroke-dashoffset .9s var(--ease)'; arc.style.strokeDashoffset='0';
+        tos.push(setTimeout(function(){ lab.setAttribute('opacity','1'); },700));
+      }, 250+i*700));
+    });
+  }
+  function stop(){ tos.forEach(clearTimeout); tos=[];
+    [0,1].forEach(function(i){ var a=svg.querySelector('.arc'+i);
+      a.style.transition='none'; a.setAttribute('opacity','0');
+      svg.querySelector('.arcl'+i).setAttribute('opacity','0'); }); }
+  onSlideEnter(8,start); onSlideLeave(8,stop);
+})();
+
+/* ---------- 10 · the wall ---------- */
+(function(){
+  var node=document.getElementById('wallStats');
+  //  Both overlap scores side by side, so the audience sees the wrong one WIN
+  //  rather than being told it does. Figures are from file 06's own output.
+  node.innerHTML =
+    '<div class="panel" style="text-align:center;min-width:250px"><div class="lbl">Same meaning &nbsp;·&nbsp; overlap</div>'
+    +'<div class="big" style="color:var(--accent-3);margin-top:6px">0.00</div>'
+    +'<div class="note mono" style="margin-top:4px;font-size:12px">shared words: none</div></div>'
+    +'<div class="panel" style="text-align:center;min-width:250px;border-color:#f2555a66"><div class="lbl" style="color:var(--accent-3)">Unrelated &nbsp;·&nbsp; overlap</div>'
+    +'<div class="big" style="color:var(--accent-3);margin-top:6px">0.14</div>'
+    +'<div class="note mono" style="margin-top:4px;font-size:12px">shared words: “want”</div></div>'
+    +'<div class="panel" style="text-align:center;min-width:250px;border-color:#3ecf8e44"><div class="lbl">What a human would say</div>'
+    +'<div class="big" style="color:var(--accent-2);margin-top:6px">reversed</div>'
+    +'<div class="note mono" style="margin-top:4px;font-size:12px">the machine ranks it backwards</div></div>';
+  node.querySelectorAll('.panel').forEach(function(p){
+    p.style.opacity='0'; p.style.transform='translateY(12px)';
+    p.style.transition='opacity .5s var(--ease),transform .5s var(--ease)'; });
+  onSlideEnter(9,function(){ node.querySelectorAll('.panel').forEach(function(p,i){
+    setTimeout(function(){ p.style.opacity='1'; p.style.transform='none'; }, 150+i*220); }); });
+  onSlideLeave(9,function(){ node.querySelectorAll('.panel').forEach(function(p){
+    p.style.opacity='0'; p.style.transform='translateY(12px)'; }); });
+})();
+
+/* ---------- 11 · bag of words grid ---------- */
+(function(){
+  var svg=document.getElementById('bowSvg');
+  var cols=['bank','customer','rejected','the'];
+  var rows=[['A · the bank rejected the customer',[1,1,1,2]],
+            ['B · the customer rejected the bank',[1,1,1,2]]];
+  cols.forEach(function(c,i){
+    svg.appendChild(el('text',{x:430+i*118,y:34,'text-anchor':'middle','font-family':'ui-monospace,monospace',
+      'font-size':'13',fill:'#68738a'},c));
+  });
+  rows.forEach(function(r,ri){
+    var y=72+ri*66;
+    svg.appendChild(el('text',{x:16,y:y+26,'font-family':'ui-monospace,monospace','font-size':'14',fill:'#a6b1c2'},r[0]));
+    r[1].forEach(function(v,ci){
+      svg.appendChild(el('rect',{x:380+ci*118,y:y,width:96,height:42,rx:7,fill:'#1e2531',stroke:'#ffffff18',
+        'class':'cell','opacity':'0'}));
+      svg.appendChild(el('text',{x:428+ci*118,y:y+28,'text-anchor':'middle','font-family':'ui-monospace,monospace',
+        'font-size':'17',fill:'#f0a52b','class':'cell','opacity':'0'},v));
+    });
+  });
+  svg.appendChild(el('rect',{x:370,y:62,width:496,height:126,rx:11,fill:'none',stroke:'#f2555a',
+    'stroke-width':'2.4','stroke-dasharray':'7 5','class':'ring',opacity:'0'}));
+  var tos=[];
+  function start(){
+    var cells=svg.querySelectorAll('.cell'), ring=svg.querySelector('.ring');
+    if(window.reduced()){ cells.forEach(function(c){c.setAttribute('opacity','1');}); ring.setAttribute('opacity','1'); return; }
+    cells.forEach(function(c,i){ tos.push(setTimeout(function(){ c.setAttribute('opacity','1'); }, 60+i*70)); });
+    tos.push(setTimeout(function(){ ring.setAttribute('opacity','1'); }, 60+cells.length*70+250));
+  }
+  function stop(){ tos.forEach(clearTimeout); tos=[];
+    svg.querySelectorAll('.cell,.ring').forEach(function(n){ n.setAttribute('opacity','0'); }); }
+  onSlideEnter(10,start); onSlideLeave(10,stop);
+})();
+
+/* ---------- 12 · idf bars ---------- */
+(function(){
+  var n=document.getElementById('idfBars');
+  n.innerHTML =
+    bar('the',1.00,2.10,'#f2555a','',2) + bar('was',1.18,2.10,'#f2555a','',2)
+  + bar('loan',1.69,2.10,'#f0a52b','',2) + bar('card',1.69,2.10,'#f0a52b','',2)
+  + bar('fraud',2.10,2.10,'#3ecf8e','',2) + bar('stolen',2.10,2.10,'#3ecf8e','',2);
+  onSlideEnter(11,function(){ growBars(n); }); onSlideLeave(11,function(){ resetBars(n); });
+})();
+
+/* ---------- 13 · embedding map ---------- */
+(function(){
+  var svg=document.getElementById('embedSvg');
+  var pts=[
+    ['loan',150,110,'#f0a52b'],['mortgage',218,86,'#f0a52b'],['credit',186,158,'#f0a52b'],
+    ['banana',420,246,'#3ecf8e'],['mango',466,206,'#3ecf8e'],['apple',400,190,'#3ecf8e']
+  ];
+  svg.appendChild(el('rect',{x:1,y:1,width:558,height:328,rx:14,fill:'#0f131b',stroke:'#ffffff12'}));
+  svg.appendChild(el('text',{x:150,y:44,'text-anchor':'middle','font-family':'ui-monospace,monospace',
+    'font-size':'12',fill:'#f0a52b',opacity:'.75'},'finance district'));
+  svg.appendChild(el('text',{x:436,y:296,'text-anchor':'middle','font-family':'ui-monospace,monospace',
+    'font-size':'12',fill:'#3ecf8e',opacity:'.75'},'fruit district'));
+  svg.appendChild(el('line',{x1:150,y1:110,x2:218,y2:86,stroke:'#f0a52b','stroke-width':'2',
+    'class':'lk','opacity':'0'}));
+  svg.appendChild(el('line',{x1:150,y1:110,x2:420,y2:246,stroke:'#f2555a','stroke-width':'1.6',
+    'stroke-dasharray':'5 5','class':'lk2','opacity':'0'}));
+  pts.forEach(function(p,i){
+    svg.appendChild(el('circle',{cx:p[1],cy:p[2],r:'8',fill:p[3],'class':'pt','opacity':'0'}));
+    svg.appendChild(el('text',{x:p[1]+14,y:p[2]+5,'font-family':'ui-monospace,monospace','font-size':'13',
+      fill:'#eef2f8','class':'pt','opacity':'0'},p[0]));
+  });
+  svg.appendChild(el('text',{x:170,y:88,'font-family':'ui-monospace,monospace','font-size':'12',
+    fill:'#f0a52b','class':'lk','opacity':'0'},'0.85'));
+  svg.appendChild(el('text',{x:262,y:196,'font-family':'ui-monospace,monospace','font-size':'12',
+    fill:'#f2555a','class':'lk2','opacity':'0'},'0.08'));
+  var pairs=document.getElementById('embedPairs');
+  pairs.innerHTML = bar('loan/mortgage',0.85,1,'#3ecf8e','',2) + bar('fraud/theft',0.71,1,'#3ecf8e','',2)
+    + bar('bank/finance',0.67,1,'#f0a52b','',2) + bar('loan/banana',0.08,1,'#f2555a','',2);
+  var tos=[];
+  function start(){
+    var ps=svg.querySelectorAll('.pt');
+    if(window.reduced()){ svg.querySelectorAll('.pt,.lk,.lk2').forEach(function(n){n.setAttribute('opacity','1');});
+      growBars(pairs); return; }
+    ps.forEach(function(p,i){ tos.push(setTimeout(function(){ p.setAttribute('opacity','1'); }, 60+i*80)); });
+    tos.push(setTimeout(function(){ svg.querySelectorAll('.lk').forEach(function(n){n.setAttribute('opacity','1');}); }, 900));
+    tos.push(setTimeout(function(){ svg.querySelectorAll('.lk2').forEach(function(n){n.setAttribute('opacity','1');}); }, 1350));
+    tos.push(setTimeout(function(){ growBars(pairs); }, 500));
+  }
+  function stop(){ tos.forEach(clearTimeout); tos=[];
+    svg.querySelectorAll('.pt,.lk,.lk2').forEach(function(n){ n.setAttribute('opacity','0'); });
+    resetBars(pairs); }
+  onSlideEnter(12,start); onSlideLeave(12,stop);
+})();
+
+/* ---------- 14 · word2vec sliding window ---------- */
+(function(){
+  var words='the price of crude oil rose sharply in asian trading'.split(' ');
+  var line=document.getElementById('w2vSentence');
+  words.forEach(function(w){
+    var s=h('span','ww',w);
+    s.style.cssText='display:inline-block;margin:0 6px;padding:4px 8px;border-radius:6px;transition:background .35s,color .35s';
+    line.appendChild(s);
+  });
+  document.getElementById('n1').innerHTML =
+    bar('crude',0.69,1,'#f0a52b','',2)+bar('gas',0.63,1,'#f0a52b','',2)+bar('petroleum',0.62,1,'#f0a52b','',2);
+  document.getElementById('n2').innerHTML =
+    bar('currencies',0.70,1,'#f0a52b','',2)+bar('yen',0.69,1,'#f0a52b','',2)+bar('guilder',0.65,1,'#f0a52b','',2);
+  var iv=null, i=0;
+  function paint(c){
+    var ws=line.querySelectorAll('.ww');
+    ws.forEach(function(s,k){
+      var d=Math.abs(k-c);
+      s.style.background = d===0 ? '#f0a52b' : d<=2 ? '#f0a52b26' : 'transparent';
+      s.style.color = d===0 ? '#0a0d13' : d<=2 ? '#ffd28a' : 'var(--ink-mid)';
+    });
+  }
+  function start(){
+    var s1=document.getElementById('n1'), s2=document.getElementById('n2');
+    growBars(s1); growBars(s2);
+    if(window.reduced()){ paint(4); return; }
+    i=0; paint(0);
+    iv=setInterval(function(){ i=(i+1)%words.length; paint(i); }, 620);
+  }
+  function stop(){ if(iv){clearInterval(iv);iv=null;}
+    line.querySelectorAll('.ww').forEach(function(s){ s.style.background='transparent'; s.style.color='var(--ink-mid)'; });
+    resetBars(document.getElementById('n1')); resetBars(document.getElementById('n2')); }
+  onSlideEnter(13,start); onSlideLeave(13,stop);
+})();
+
+/* ---------- 15 · three tasks ---------- */
+(function(){
+  //  Real confidences from file 11 on four unseen messages. Every guess was
+  //  CORRECT, yet three of four sat under the 70% bar and got routed to a human
+  //  — a far better lesson than a row of invented accuracy bars.
+  document.getElementById('clsBars').innerHTML =
+    bar('card',70,100,'#3ecf8e','%')+bar('loan',59,100,'#f0a52b','%')
+   +bar('fraud',60,100,'#f0a52b','%')+bar('card',61,100,'#f0a52b','%');
+  document.getElementById('sentBars').innerHTML =
+    '<div style="display:flex;flex-direction:column;gap:6px">'
+    +'<div style="display:flex;align-items:center;gap:8px"><span class="mono" style="font-size:11.5px;color:var(--ink-mid);width:96px">“is good”</span>'
+    +'<span style="flex:1;height:13px;background:#ffffff0d;border-radius:4px;overflow:hidden"><i class="grow" data-w="72" style="display:block;height:100%;width:0;background:#3ecf8e;transition:width .8s var(--ease)"></i></span></div>'
+    +'<div style="display:flex;align-items:center;gap:8px"><span class="mono" style="font-size:11.5px;color:var(--ink-mid);width:96px">“is not good”</span>'
+    +'<span style="flex:1;height:13px;background:#ffffff0d;border-radius:4px;overflow:hidden"><i class="grow" data-w="58" style="display:block;height:100%;width:0;background:#f2555a;transition:width .8s var(--ease)"></i></span></div></div>';
+  var ner=[['HDFC Bank','ORG'],['Priya Sharma','PERSON'],['Mumbai','GPE'],['12th June 2026','DATE']];
+  var nc=document.getElementById('nerChips');
+  ner.forEach(function(p){
+    var d=h('div','nchip','<span class="mono" style="font-size:12px;color:var(--ink)">'+p[0]+'</span>'
+      +'<span class="mono" style="font-size:10px;color:var(--accent);margin-left:auto">'+p[1]+'</span>');
+    d.style.cssText='display:flex;align-items:center;gap:8px;background:var(--card-2);border:1px solid var(--line);border-radius:6px;padding:6px 9px;opacity:0;transform:translateX(-8px);transition:opacity .4s var(--ease),transform .4s var(--ease)';
+    nc.appendChild(d);
+  });
+  onSlideEnter(14,function(){
+    growBars(document.getElementById('clsBars'));
+    growBars(document.getElementById('sentBars'));
+    nc.querySelectorAll('.nchip').forEach(function(d,i){
+      setTimeout(function(){ d.style.opacity='1'; d.style.transform='none'; }, 200+i*130); });
+  });
+  onSlideLeave(14,function(){
+    resetBars(document.getElementById('clsBars')); resetBars(document.getElementById('sentBars'));
+    nc.querySelectorAll('.nchip').forEach(function(d){ d.style.opacity='0'; d.style.transform='translateX(-8px)'; });
+  });
+})();
+
+/* ---------- 16 · n-grams + drift ---------- */
+(function(){
+  document.getElementById('ngramBars').innerHTML =
+    bar('of',52,52,'#f0a52b','%')+bar('said',13,52,'#f0a52b','%')
+   +bar('was',2,52,'#f0a52b','%')+bar('holding',2,52,'#f0a52b','%');
+  var DRIFT='brooklyn union gas co qtr feb net shr cts. donald houston administrator of usda inspection functions voids the law. justin silverton equity economist at morgan grenfell said the lower dollar. boeing';
+  var out=document.getElementById('driftText');
+  var iv=null, i=0;
+  function start(){
+    growBars(document.getElementById('ngramBars'));
+    var ws=DRIFT.split(' ');
+    if(window.reduced()){ out.textContent=DRIFT; return; }
+    out.textContent=''; i=0;
+    iv=setInterval(function(){
+      if(i>=ws.length){ clearInterval(iv); iv=null; return; }
+      out.textContent += (i?' ':'') + ws[i]; i++;
+    }, 95);
+  }
+  function stop(){ if(iv){clearInterval(iv);iv=null;} out.textContent='';
+    resetBars(document.getElementById('ngramBars')); }
+  onSlideEnter(15,start); onSlideLeave(15,stop);
+})();
+
+/* ---------- 17 · failure table ---------- */
+(function(){
+  var F=[
+    ['Stemming','merges <span class="mono">universe</span> + <span class="mono">university</span> into one stub'],
+    ['Stop words','deletes <span class="mono">not</span> — a complaint reads as praise'],
+    ['Bag of words','two opposite sentences score <span class="mono">1.00</span> identical'],
+    ['TF-IDF','matches spelling, not meaning — “car loan” misses “vehicle finance”'],
+    ['Embeddings','a static vector cannot tell river <span class="mono">bank</span> from a <span class="mono">bank</span>'],
+    ['Sentiment','sarcasm reads positive; the angriest customer ranked third'],
+    ['NER','redaction silently leaked <span class="mono">Chennai</span> and <span class="mono">Rs.12,500</span>'],
+    ['N-grams','memory of two words — long text drifts off topic']
+  ];
+  var n=document.getElementById('failTable');
+  F.forEach(function(f){
+    var d=h('div','frow','<span class="mono" style="width:132px;color:var(--accent);font-size:13px;flex-shrink:0">'+f[0]+'</span>'
+      +'<span class="note" style="color:var(--ink-mid)">'+f[1]+'</span>');
+    d.style.cssText='display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent-3);border-radius:8px;padding:9px 14px;opacity:0;transform:translateX(-12px);transition:opacity .4s var(--ease),transform .4s var(--ease)';
+    n.appendChild(d);
+  });
+  onSlideEnter(16,function(){ n.querySelectorAll('.frow').forEach(function(d,i){
+    setTimeout(function(){ d.style.opacity='1'; d.style.transform='none'; }, 50+i*80); }); });
+  onSlideLeave(16,function(){ n.querySelectorAll('.frow').forEach(function(d){
+    d.style.opacity='0'; d.style.transform='translateX(-12px)'; }); });
+})();
+
+/* ---------- 18 · misconceptions ---------- */
+(function(){
+  var M=[
+    ['“Clean the text as hard as possible.”','Every removal is a bet. Stripping <span class="mono">not</span> before sentiment analysis destroys the answer you were looking for.'],
+    ['“A bigger model is always the better model.”','Our Word2Vec, trained only on financial news, knows <span class="mono">fhlbb</span> and <span class="mono">offtake</span> — the general English model has never met either. It also has never heard of a guitar. Train your own when your field has a private language.'],
+    ['“Accuracy is the metric.”','Missing a fraud costs a customer money. Flagging an honest one annoys them. Read precision and recall separately.'],
+    ['“Classical NLP is obsolete.”','TF-IDF is the keyword half of hybrid search on Day 6, and NER supplies the metadata filters that make retrieval accurate.']
+  ];
+  var g=document.getElementById('mythGrid');
+  M.forEach(function(m){
+    var d=h('div','myth','<div style="font-family:var(--font-display);font-size:15px;color:var(--accent-3);margin-bottom:8px">'+m[0]+'</div>'
+      +'<p class="note">'+m[1]+'</p>');
+    d.style.cssText='background:var(--card);border:1px solid var(--line);border-radius:11px;padding:15px 17px;opacity:0;transform:translateY(14px);transition:opacity .5s var(--ease),transform .5s var(--ease)';
+    g.appendChild(d);
+  });
+  onSlideEnter(17,function(){ g.querySelectorAll('.myth').forEach(function(d,i){
+    setTimeout(function(){ d.style.opacity='1'; d.style.transform='none'; }, 90+i*140); }); });
+  onSlideLeave(17,function(){ g.querySelectorAll('.myth').forEach(function(d){
+    d.style.opacity='0'; d.style.transform='translateY(14px)'; }); });
+})();
+
+/* ---------- 19 · recap ---------- */
+(function(){
+  var n=document.getElementById('recapLadder'); buildLadder(n);
+  onSlideEnter(18,function(){ runLadder(n); }); onSlideLeave(18,function(){ resetLadder(n); });
+})();
+
+window.__deckInit();
+</script>
+
+</body>
+</html>

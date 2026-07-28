@@ -25,7 +25,7 @@ uv run python scripts/count_lines.py
 |---|---:|---:|---:|
 | `01_tokenization.py` | 33 | 60 | 93 |
 | `02_stemming.py` | 28 | 59 | 87 |
-| `03_lemmatization.py` | 34 | 59 | 93 |
+| `03_lemmatization.py` | 56 | 79 | 135 |
 | `04_stop_word_removal.py` | 49 | 64 | 113 |
 | `05_linguistic_analysis.py` | 44 | 68 | 112 |
 | `06_semantic_similarities.py` | 82 | 64 | 154 |
@@ -41,7 +41,7 @@ uv run python scripts/count_lines.py
 | `16_huggingface_tokenizers.py` | 84 | 71 | 155 |
 | `17_tiktoken.py` | 106 | 78 | 184 |
 | `18_sentencepiece.py` | 137 | 88 | 225 |
-| **18 files** | **1,541** | **1,325** | **2,874** |
+| **18 files** | **1,563** | **1,345** | **2,916** |
 
 ### Data Ingestion and Processing
 
@@ -69,15 +69,21 @@ uv run python scripts/count_lines.py
 | `08_multi_head_attention.py` | 105 | 76 | 181 |
 | `09_encoder_decoder_architectures.py` | 105 | 73 | 178 |
 | `10_tokenization_strategies.py` | 122 | 83 | 205 |
-| **10 files** | **1,199** | **804** | **2,003** |
+| `11_training_and_inference_lifecycle.py` | 148 | 86 | 234 |
+| `12_pretraining_vs_finetuning.py` | 127 | 88 | 215 |
+| `13_instruction_tuning_and_rlhf.py` | 168 | 92 | 260 |
+| `14_llm_slm_and_popular_models.py` | 141 | 75 | 216 |
+| `15_model_selection_strategy.py` | 162 | 81 | 243 |
+| `16_business_uses_of_llms.py` | 152 | 81 | 233 |
+| **16 files** | **2,097** | **1,307** | **3,404** |
 
 ## Summary by day
 
 | Day | Files | Lines of code |
 |---|---:|---:|
-| Day 1 | 22 | 1,975 |
-| Day 2 | 10 | 1,199 |
-| **Total** | **32** | **3,174** |
+| Day 1 | 22 | 1,997 |
+| Day 2 | 16 | 2,097 |
+| **Total** | **38** | **4,094** |
 
 ## Supporting code (not lessons)
 
