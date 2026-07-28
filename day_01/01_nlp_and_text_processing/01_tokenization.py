@@ -28,16 +28,16 @@ from nltk.tokenize import sent_tokenize, word_tokenize   # the two cutters
 nltk.download("punkt_tab", quiet=True)   # the rules NLTK uses to find edges
 nlp = spacy.load("en_core_web_sm")       # spaCy's small English model
 
-TEXT = "Priya didn't pay the EMI of Rs.45,000 on 3rd May; the bank charged 3.5%."
+TEXT = "Priya didn't pay the EMI of Rs.45,000 on 3rd May; the bank charged 3.5%."   # the one sentence this whole file works on
 
 
 # ----------------------------------------------------------------------------
 #  PART 1 — The naive way: split wherever there is a space
 # ----------------------------------------------------------------------------
-print("\n1) NAIVE .split()")
+print("\n1) NAIVE .split()")   # print a heading so the output is easy to follow
 naive = TEXT.split()                     # cut at every space
-print(naive)
-print("   tokens:", len(naive))
+print(naive)   # show the list of chunks we got back
+print("   tokens:", len(naive))   # count how many chunks there are
 
 #  Three things went wrong, and each one costs you later:
 #    "didn't"   stays glued, so the negation is invisible
@@ -48,10 +48,10 @@ print("   tokens:", len(naive))
 # ----------------------------------------------------------------------------
 #  PART 2 — The NLTK way: a tokenizer that understands punctuation
 # ----------------------------------------------------------------------------
-print("\n2) NLTK word_tokenize")
+print("\n2) NLTK word_tokenize")   # a heading for the second way of cutting
 tokens = word_tokenize(TEXT)             # let NLTK cut it properly
-print(tokens)
-print("   tokens:", len(tokens))
+print(tokens)   # show the pieces NLTK produced
+print("   tokens:", len(tokens))   # count them, so we can compare with the naive way
 
 #  "did" and "n't" are now separate, so negation is searchable. Punctuation
 #  became its own token, so "interest" and "interest." count as one word.
@@ -60,13 +60,13 @@ print("   tokens:", len(tokens))
 # ----------------------------------------------------------------------------
 #  PART 3 — The spaCy way: same cutting, plus a label on every piece
 # ----------------------------------------------------------------------------
-print("\n3) spaCy tokenizer")
+print("\n3) spaCy tokenizer")   # a heading for the third way of cutting
 doc = nlp(TEXT)                          # run the sentence through spaCy
-print([t.text for t in doc])
+print([t.text for t in doc])   # pull the plain text out of every piece and show the list
 
-print(f"\n   {'TOKEN':<12} {'WORD?':<7} {'PUNCT?':<8} NUMBER?")
+print(f"\n   {'TOKEN':<12} {'WORD?':<7} {'PUNCT?':<8} NUMBER?")   # column headings, padded so they line up
 for t in doc:                            # every token carries useful flags
-    print(f"   {t.text:<12} {t.is_alpha!s:<7} {t.is_punct!s:<8} {t.like_num}")
+    print(f"   {t.text:<12} {t.is_alpha!s:<7} {t.is_punct!s:<8} {t.like_num}")   # one row per piece: the word, then three yes/no facts about it
 
 
 # ----------------------------------------------------------------------------
@@ -74,12 +74,12 @@ for t in doc:                            # every token carries useful flags
 # ----------------------------------------------------------------------------
 #  Many tasks work sentence by sentence. This cannot be done by splitting on
 #  "." either — "Rs.50,00,000" contains a dot but is not a sentence ending.
-PARA = ("The customer opened an account in Mumbai. She applied for a home "
+PARA = ("The customer opened an account in Mumbai. She applied for a home "   # a short paragraph made of three sentences, written across two lines
         "loan of Rs.50,00,000. The bank approved it on 12th June 2026.")
 
-print("\n4) SENTENCE TOKENIZATION")
+print("\n4) SENTENCE TOKENIZATION")   # a heading for the sentence-cutting part
 for i, s in enumerate(sent_tokenize(PARA), 1):    # find where sentences end
-    print(f"   {i}. {s}")
+    print(f"   {i}. {s}")   # print the sentence with its number in front
 
 
 # ============================================================================

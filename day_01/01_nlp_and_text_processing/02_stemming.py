@@ -38,14 +38,14 @@ snowball = SnowballStemmer("english")    # a newer, slightly gentler version
 # ----------------------------------------------------------------------------
 #  PART 1 — Watch the endings get chopped
 # ----------------------------------------------------------------------------
-WORDS = ["invest", "investing", "invested", "investment",
+WORDS = ["invest", "investing", "invested", "investment",   # a list of banking words, each written in several different forms
          "banking", "banks", "payment", "paying", "paid",
          "approval", "approved", "approving"]
 
-print("\n1) WORD BY WORD")
-print(f"   {'ORIGINAL':<14} {'PORTER':<14} SNOWBALL")
+print("\n1) WORD BY WORD")   # print a heading so the output is easy to follow
+print(f"   {'ORIGINAL':<14} {'PORTER':<14} SNOWBALL")   # column headings, padded with spaces so the three columns line up
 for w in WORDS:                          # stem each word with both tools
-    print(f"   {w:<14} {porter.stem(w):<14} {snowball.stem(w)}")
+    print(f"   {w:<14} {porter.stem(w):<14} {snowball.stem(w)}")   # print the word, then what each of the two choppers turned it into
 
 #  The whole "invest" family collapses to one stub. That is the entire point:
 #  four things the computer saw as unrelated are now a single searchable term.
@@ -54,12 +54,12 @@ for w in WORDS:                          # stem each word with both tools
 # ----------------------------------------------------------------------------
 #  PART 2 — Stemming a whole sentence
 # ----------------------------------------------------------------------------
-TEXT = "The bank approved several loans after reviewing the applicants earnings."
+TEXT = "The bank approved several loans after reviewing the applicants earnings."   # one ordinary banking sentence to chop up
 
-print("\n2) A FULL SENTENCE")
+print("\n2) A FULL SENTENCE")   # a heading for this second part
 tokens = word_tokenize(TEXT)             # always tokenize first (file 01)
-print("   before:", " ".join(tokens))
-print("   after :", " ".join(porter.stem(t) for t in tokens))
+print("   before:", " ".join(tokens))   # show the sentence as it came in, glued back together with spaces
+print("   after :", " ".join(porter.stem(t) for t in tokens))   # chop the ending off every word, then glue them back together and show it
 
 #  The result is not English any more. It does not need to be — no human will
 #  read it. It only has to be consistent.
@@ -68,9 +68,9 @@ print("   after :", " ".join(porter.stem(t) for t in tokens))
 # ----------------------------------------------------------------------------
 #  PART 3 — The ugly side: where chopping goes wrong
 # ----------------------------------------------------------------------------
-print("\n3) WHERE STEMMING LOOKS SILLY")
+print("\n3) WHERE STEMMING LOOKS SILLY")   # a heading for the part where chopping goes wrong
 for w in ["business", "policy", "policies", "analysis", "universe", "university"]:
-    print(f"   {w:<12} -> {porter.stem(w)}")
+    print(f"   {w:<12} -> {porter.stem(w)}")   # show each awkward word next to the stub the chopper produced
 
 #  "business" -> "busi" and "policy" -> "polici" are not real words, which is
 #  ugly but harmless. The last two rows are the real problem: "universe" and

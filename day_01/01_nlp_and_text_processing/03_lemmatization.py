@@ -44,25 +44,25 @@ nlp = spacy.load("en_core_web_sm")       # spaCy's small English model
 # ----------------------------------------------------------------------------
 #  PART 1 — NLTK: we must tell it the word's job
 # ----------------------------------------------------------------------------
-print("\n1) NLTK — the job of the word changes the answer")
+print("\n1) NLTK — the job of the word changes the answer")   # a heading for this first part
 
-print("   as NOUNS:", [lemma.lemmatize(w, "n")
+print("   as NOUNS:", [lemma.lemmatize(w, "n")   # look up four plural words, telling the tool each one is a naming word
                        for w in ["banks", "payments", "policies", "analyses"]])
-print("   as VERBS:", [lemma.lemmatize(w, "v")
+print("   as VERBS:", [lemma.lemmatize(w, "v")   # look up four action words, telling the tool each one is an action word
                        for w in ["paid", "approving", "invested", "was"]])
 
 for w in ["banking", "saving"]:          # the same word, read two ways
-    print(f"   {w:<8} noun -> {lemma.lemmatize(w, 'n'):<8}"
+    print(f"   {w:<8} noun -> {lemma.lemmatize(w, 'n'):<8}"   # print the same word looked up two ways, as a naming word and as an action
           f" verb -> {lemma.lemmatize(w, 'v')}")
 
 
 # ----------------------------------------------------------------------------
 #  PART 2 — WHERE IT BREAKS: the textbook example that fails
 # ----------------------------------------------------------------------------
-print("\n2) THE FAMOUS EXAMPLE THAT DOES NOT WORK")
-print(f"   saw as a noun -> {lemma.lemmatize('saw', 'n')}")
-print(f"   saw as a verb -> {lemma.lemmatize('saw', 'v')}   (we expected 'see')")
-print(f"   the dictionary offered: {wordnet._morphy('saw', 'v')}")
+print("\n2) THE FAMOUS EXAMPLE THAT DOES NOT WORK")   # a heading for the part where the tool gets it wrong
+print(f"   saw as a noun -> {lemma.lemmatize('saw', 'n')}")   # look up 'saw' as a naming word (the cutting tool) — this answer is right
+print(f"   saw as a verb -> {lemma.lemmatize('saw', 'v')}   (we expected 'see')")   # look up 'saw' as an action word, where we expected 'see' but do not get it
+print(f"   the dictionary offered: {wordnet._morphy('saw', 'v')}")   # peek inside the dictionary to see every answer it actually found
 
 #  The textbook example of this idea is "saw" — a cutting tool as a noun, the
 #  past tense of "see" as a verb. NLTK gets it WRONG, and the reason matters.
@@ -83,13 +83,13 @@ print(f"   the dictionary offered: {wordnet._morphy('saw', 'v')}")
 # ----------------------------------------------------------------------------
 #  PART 3 — spaCy works the job out by itself
 # ----------------------------------------------------------------------------
-TEXT = "The bank was reviewing applications and had approved two housing loans."
+TEXT = "The bank was reviewing applications and had approved two housing loans."   # one ordinary banking sentence for spaCy to read
 
-print("\n3) spaCy — no need to tell it anything")
-print(f"   {'TOKEN':<14} {'JOB':<8} LEMMA")
+print("\n3) spaCy — no need to tell it anything")   # a heading for the spaCy part
+print(f"   {'TOKEN':<14} {'JOB':<8} LEMMA")   # column headings for the table below
 for t in nlp(TEXT):                      # spaCy reads the whole sentence first
     if not t.is_punct:                   # punctuation has nothing to look up
-        print(f"   {t.text:<14} {t.pos_:<8} {t.lemma_}")
+        print(f"   {t.text:<14} {t.pos_:<8} {t.lemma_}")   # print the word, the job spaCy decided it does, and its dictionary form
 
 #  spaCy worked out that "was" and "reviewing" are verbs, and "applications"
 #  and "loans" are nouns, then picked the right lemma for each. That context
@@ -99,10 +99,10 @@ for t in nlp(TEXT):                      # spaCy reads the whole sentence first
 # ----------------------------------------------------------------------------
 #  PART 4 — Head to head
 # ----------------------------------------------------------------------------
-print("\n4) STEMMING vs LEMMATIZATION")
-print(f"   {'WORD':<14} {'STEM (chopped)':<16} LEMMA (looked up)")
+print("\n4) STEMMING vs LEMMATIZATION")   # a heading for the side-by-side comparison
+print(f"   {'WORD':<14} {'STEM (chopped)':<16} LEMMA (looked up)")   # column headings for the comparison table
 for w in ["business", "policies", "studies", "better", "was", "universities"]:
-    print(f"   {w:<14} {stemmer.stem(w):<16} {nlp(w)[0].lemma_}")
+    print(f"   {w:<14} {stemmer.stem(w):<16} {nlp(w)[0].lemma_}")   # print the word, the chopped stub, and the looked-up dictionary form
 
 #  Middle column: "busi", "polici", "studi" — none are real words.
 #  Right column: every one is real and readable.
@@ -113,8 +113,8 @@ for w in ["business", "policies", "studies", "better", "was", "universities"]:
 #     "she did better" -> ADVERB    -> well
 #  With no sentence around it, spaCy guesses adverb. Two defensible answers,
 #  which is the cost of a tool that needs the word's job.
-print(f"\n   'better' as adjective -> {lemma.lemmatize('better', 'a')}")
-print(f"   'better' as adverb    -> {lemma.lemmatize('better', 'r')}")
+print(f"\n   'better' as adjective -> {lemma.lemmatize('better', 'a')}")   # look up 'better' as a describing word, which gives 'good'
+print(f"   'better' as adverb    -> {lemma.lemmatize('better', 'r')}")   # look up 'better' as an adverb instead, which gives 'well'
 
 
 # ============================================================================

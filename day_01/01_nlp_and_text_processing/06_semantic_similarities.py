@@ -28,7 +28,7 @@ import nltk                              # the classic toolkit for text
 from nltk.corpus import stopwords, wordnet   # glue words, and a dictionary
 from nltk.tokenize import word_tokenize  # the word cutter from file 01
 
-for data in ["punkt_tab", "stopwords", "wordnet", "omw-1.4"]:
+for data in ["punkt_tab", "stopwords", "wordnet", "omw-1.4"]:   # go through the four data files these tools need
     nltk.download(data, quiet=True)      # the data these tools need
 
 STOPS = set(stopwords.words("english"))  # the glue words from file 04
@@ -38,25 +38,25 @@ B = "I need to request a housing mortgage"     # our article — same meaning
 C = "I want to close my savings account"       # unrelated, for contrast
 
 
-def meanings(word):
+def meanings(word):   # a small helper that looks a word up in the dictionary
     #  wordnet.synsets can legitimately contain None, so we drop those rather
     #  than let a later .definition() call blow up on one bad entry.
-    return [s for s in wordnet.synsets(word) if s is not None]
+    return [s for s in wordnet.synsets(word) if s is not None]   # hand back every meaning found, dropping any empty entries
 
 
-def content_words(text):
+def content_words(text):   # a small helper that keeps only the meaningful words of a sentence
     #  the meaningful words only: letters, and not glue
-    return {w.lower() for w in word_tokenize(text)
+    return {w.lower() for w in word_tokenize(text)   # keep words made of letters that are not on the glue-word list
             if w.isalpha() and w.lower() not in STOPS}
 
 
 # ----------------------------------------------------------------------------
 #  LEVEL 1 — Exact match
 # ----------------------------------------------------------------------------
-print("\n1) EXACT MATCH")
-print("   A:", A)
-print("   B:", B)
-print("   identical?", A == B)
+print("\n1) EXACT MATCH")   # a heading for the first and simplest test
+print("   A:", A)   # show the first sentence
+print("   B:", B)   # show the second sentence
+print("   identical?", A == B)   # check whether the two are character-for-character the same
 
 #  Useless. Two people never phrase a request the same way.
 
@@ -64,15 +64,15 @@ print("   identical?", A == B)
 # ----------------------------------------------------------------------------
 #  LEVEL 2 — Word overlap, and where it breaks
 # ----------------------------------------------------------------------------
-def overlap(t1, t2):
+def overlap(t1, t2):   # a helper that scores how many meaningful words two sentences share
     w1, w2 = content_words(t1), content_words(t2)      # meaningful words only
     return len(w1 & w2) / len(w1 | w2), w1 & w2        # shared over total
 
 
-print("\n2) WORD OVERLAP")
-for label, other in [("B (same meaning)", B), ("C (unrelated)  ", C)]:
-    score, shared = overlap(A, other)
-    print(f"   A vs {label}: {score:.2f}   shared: {shared or '{}'}")
+print("\n2) WORD OVERLAP")   # a heading for the word-overlap test
+for label, other in [("B (same meaning)", B), ("C (unrelated)  ", C)]:   # compare sentence A against the matching one, then the unrelated one
+    score, shared = overlap(A, other)   # work out the score and which words the two have in common
+    print(f"   A vs {label}: {score:.2f}   shared: {shared or '{}'}")   # print the score and the shared words for this pair
 
 #  BROKEN, and read the numbers carefully before moving on. The pair that
 #  MEANS the same shares no words at all and scores 0.00. The unrelated
@@ -88,16 +88,16 @@ for label, other in [("B (same meaning)", B), ("C (unrelated)  ", C)]:
 #  WordNet groups words into "synsets" — sets sharing a meaning — and links
 #  them into a family tree: a mortgage is a kind of loan, which is a kind of
 #  debt. Because we can walk that tree, we can measure closeness of meaning.
-print("\n3) WORDNET — what it knows about 'loan'")
-for syn in meanings("loan")[:2]:
-    print(f"   {syn.definition()}")
-    print(f"      group: {syn.lemma_names()}")
+print("\n3) WORDNET — what it knows about 'loan'")   # a heading for the dictionary-based part
+for syn in meanings("loan")[:2]:   # take the first two meanings the dictionary lists for 'loan'
+    print(f"   {syn.definition()}")   # print the plain-English definition of this meaning
+    print(f"      group: {syn.lemma_names()}")   # print the other words that share this exact meaning
 
-print("\n   how close are these pairs?")
-for w1, w2 in [("loan", "mortgage"), ("bank", "finance"), ("loan", "banana")]:
-    s1, s2 = meanings(w1), meanings(w2)
-    best = max((a.wup_similarity(b) or 0) for a in s1 for b in s2)
-    print(f"   {w1:<9} vs {w2:<9} = {best:.2f}  {'#' * int(best * 30)}")
+print("\n   how close are these pairs?")   # a heading for the word-pair scores below
+for w1, w2 in [("loan", "mortgage"), ("bank", "finance"), ("loan", "banana")]:   # three pairs, running from very close to completely unrelated
+    s1, s2 = meanings(w1), meanings(w2)   # look both words up in the dictionary
+    best = max((a.wup_similarity(b) or 0) for a in s1 for b in s2)   # try every combination of meanings and keep the closest match
+    print(f"   {w1:<9} vs {w2:<9} = {best:.2f}  {'#' * int(best * 30)}")   # print the pair, its closeness score, and a bar you can eyeball
 
 #  "loan" vs "mortgage" scores high because WordNet knows one is a kind of the
 #  other. "loan" vs "banana" scores low. This is the first method that
@@ -107,27 +107,27 @@ for w1, w2 in [("loan", "mortgage"), ("bank", "finance"), ("loan", "banana")]:
 # ----------------------------------------------------------------------------
 #  PART 4 — Scoring whole sentences with WordNet
 # ----------------------------------------------------------------------------
-def sentence_score(t1, t2):
+def sentence_score(t1, t2):   # a helper that scores two whole sentences, not just two words
     #  for each meaningful word in t1, find its closest match in t2, then
     #  average those best scores
-    total = count = 0
-    for w1 in content_words(t1):
-        s1 = meanings(w1)
+    total = count = 0   # start both running totals at zero
+    for w1 in content_words(t1):   # take each meaningful word from the first sentence
+        s1 = meanings(w1)   # look that word up in the dictionary
         if not s1:                       # WordNet has never heard of this word
-            continue
-        best = 0
-        for w2 in content_words(t2):
-            s2 = meanings(w2)
-            if s2:
-                best = max(best, max((a.wup_similarity(b) or 0)
+            continue   # the dictionary has never heard of it, so move on
+        best = 0   # track the closest match found so far for this word
+        for w2 in content_words(t2):   # compare it against every meaningful word in the second sentence
+            s2 = meanings(w2)   # look that second word up too
+            if s2:   # only continue if the dictionary knows it
+                best = max(best, max((a.wup_similarity(b) or 0)   # keep whichever pairing scored highest
                                      for a in s1 for b in s2))
-        total, count = total + best, count + 1
-    return total / count if count else 0
+        total, count = total + best, count + 1   # add this word's best score to the running total, and count it
+    return total / count if count else 0   # the average of those best scores is the sentence score
 
 
-print("\n4) WHOLE SENTENCES, WITH WORDNET")
-print(f"   A vs B (same meaning) = {sentence_score(A, B):.2f}")
-print(f"   A vs C (unrelated)    = {sentence_score(A, C):.2f}")
+print("\n4) WHOLE SENTENCES, WITH WORDNET")   # a heading for the final comparison
+print(f"   A vs B (same meaning) = {sentence_score(A, B):.2f}")   # score sentence A against the one that means the same thing
+print(f"   A vs C (unrelated)    = {sentence_score(A, C):.2f}")   # score sentence A against the unrelated one
 
 #  Finally the same-meaning pair scores higher. Meaning beat spelling.
 

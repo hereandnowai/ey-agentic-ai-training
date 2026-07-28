@@ -26,7 +26,7 @@
 import time                               # so we can measure how fast it is
 import tiktoken                           # OpenAI's tokenizer library
 
-TEXT = "The bank approved an unaffordable mortgage."
+TEXT = "The bank approved an unaffordable mortgage."   # one banking sentence containing a deliberately rare word
 cl100k = tiktoken.get_encoding("cl100k_base")   # the GPT-4 vocabulary
 o200k = tiktoken.get_encoding("o200k_base")     # the newer, larger one
 
@@ -34,14 +34,14 @@ o200k = tiktoken.get_encoding("o200k_base")     # the newer, larger one
 # ----------------------------------------------------------------------------
 #  PART 1 — Pieces and ID numbers
 # ----------------------------------------------------------------------------
-numbers = cl100k.encode(TEXT)
+numbers = cl100k.encode(TEXT)   # turn the sentence into the ID numbers the model actually reads
 
-print("\n1) cl100k_base")
-print(f"   vocabulary: {cl100k.n_vocab:,} pieces")
-print(f"   {'PIECE':<14}ID")
-for n in numbers:
-    print(f"   {cl100k.decode([n])!r:<14}{n}")
-print(f"   {len(TEXT.split())} words -> {len(numbers)} tokens")
+print("\n1) cl100k_base")   # a heading naming the vocabulary we are using
+print(f"   vocabulary: {cl100k.n_vocab:,} pieces")   # how many different pieces this vocabulary holds
+print(f"   {'PIECE':<14}ID")   # column headings for the table below
+for n in numbers:   # take each ID number in turn
+    print(f"   {cl100k.decode([n])!r:<14}{n}")   # turn that one number back into readable text and print it with its number
+print(f"   {len(TEXT.split())} words -> {len(numbers)} tokens")   # compare how many words went in against how many pieces came out
 
 #  repr() reveals the leading spaces — ' bank' not 'bank'. The space is part
 #  of the token, which is why the same word costs differently at the start of
@@ -51,14 +51,14 @@ print(f"   {len(TEXT.split())} words -> {len(numbers)} tokens")
 # ----------------------------------------------------------------------------
 #  PART 2 — Speed
 # ----------------------------------------------------------------------------
-big = TEXT * 2000
-start = time.time()
-total = len(cl100k.encode(big))
-elapsed = max(time.time() - start, 0.001)
+big = TEXT * 2000   # glue the sentence to itself 2000 times, to make a decent chunk of text
+start = time.time()   # note the time just before we start
+total = len(cl100k.encode(big))   # count the tokens in the whole chunk
+elapsed = max(time.time() - start, 0.001)   # how long that took, with a floor so we never divide by zero
 
-print("\n2) SPEED")
-print(f"   {len(big):,} characters -> {total:,} tokens in {elapsed:.3f}s")
-print(f"   about {total / elapsed:,.0f} tokens per second")
+print("\n2) SPEED")   # a heading for the speed test
+print(f"   {len(big):,} characters -> {total:,} tokens in {elapsed:.3f}s")   # print how much text we processed and how long it took
+print(f"   about {total / elapsed:,.0f} tokens per second")   # work out the rate, in tokens per second
 
 #  The core is Rust, so it is genuinely fast. Counting across millions of
 #  documents before a batch job is therefore practical, not a bottleneck.
@@ -67,18 +67,18 @@ print(f"   about {total / elapsed:,.0f} tokens per second")
 # ----------------------------------------------------------------------------
 #  PART 3 — Two encodings: identical on English, transformative elsewhere
 # ----------------------------------------------------------------------------
-SAMPLES = {
+SAMPLES = {   # the same meaning written in four different languages and scripts
     "English": "The bank approved the housing loan for the customer.",
     "Hindi":   "बैंक ने ग्राहक के लिए आवास ऋण स्वीकृत किया।",
     "Tamil":   "வங்கி வாடிக்கையாளருக்கு வீட்டுக் கடனை அங்கீகரித்தது.",
     "Chinese": "银行批准了客户的住房贷款。",
 }
 
-print("\n3) cl100k_base vs o200k_base")
-print(f"   {'LANGUAGE':<11}{'cl100k':<9}{'o200k':<9}SAVED")
-for label, text in SAMPLES.items():
-    a, b = len(cl100k.encode(text)), len(o200k.encode(text))
-    print(f"   {label:<11}{a:<9}{b:<9}{(a - b) / a * 100:.0f}%")
+print("\n3) cl100k_base vs o200k_base")   # a heading for the comparison between the two vocabularies
+print(f"   {'LANGUAGE':<11}{'cl100k':<9}{'o200k':<9}SAVED")   # column headings for the table below
+for label, text in SAMPLES.items():   # take each language sample in turn
+    a, b = len(cl100k.encode(text)), len(o200k.encode(text))   # count the tokens with the older vocabulary, then the newer one
+    print(f"   {label:<11}{a:<9}{b:<9}{(a - b) / a * 100:.0f}%")   # print both counts and the percentage saved by the newer one
 
 #  o200k has twice the vocabulary yet saves almost nothing on English —
 #  English was already well covered. Look instead at the Hindi and Tamil rows.
@@ -104,10 +104,10 @@ MEASURED = [                              # (label, tiktoken estimate, real)
     ("python code", 37, 50),
 ]
 
-print("\n4) TIKTOKEN UNDERCOUNTS CLAUDE")
-print(f"   {'SAMPLE':<16}{'TIKTOKEN':<11}{'CHARGED':<10}ERROR")
-for label, estimate, actual in MEASURED:
-    print(f"   {label:<16}{estimate:<11}{actual:<10}"
+print("\n4) TIKTOKEN UNDERCOUNTS CLAUDE")   # a heading for the warning about counting Claude tokens
+print(f"   {'SAMPLE':<16}{'TIKTOKEN':<11}{'CHARGED':<10}ERROR")   # column headings for the table below
+for label, estimate, actual in MEASURED:   # take each recorded measurement in turn
+    print(f"   {label:<16}{estimate:<11}{actual:<10}"   # print the estimate, the real charge, and how far off the estimate was
           f"{(estimate - actual) / actual * 100:+.0f}%")
 
 #  Every row undercounts, and it undercounts in ONE DIRECTION. A random error
@@ -118,14 +118,14 @@ for label, estimate, actual in MEASURED:
 # ----------------------------------------------------------------------------
 #  PART 5 — How to count properly
 # ----------------------------------------------------------------------------
-print("\n5) THE RIGHT WAY")
-print(f"   {'YOUR MODEL':<23}HOW TO COUNT")
-for model, method in [
+print("\n5) THE RIGHT WAY")   # a heading for the practical guidance
+print(f"   {'YOUR MODEL':<23}HOW TO COUNT")   # column headings for the lookup table below
+for model, method in [   # four situations and the right way to count tokens in each
         ("OpenAI (GPT-4, 4o)", "tiktoken — their own tokenizer. Exact."),
         ("Open models on HF", "AutoTokenizer, as in file 16. Exact."),
         ("Claude (this course)", "read usage from the API response. Exact."),
         ("Anything else", "check the provider's docs before estimating.")]:
-    print(f"   {model:<23}{method}")
+    print(f"   {model:<23}{method}")   # print the situation and the method that is exact for it
 
 #  FROM DAY 3 ONWARDS we will use the last approach:
 #      reply = client.chat.completions.create(...)

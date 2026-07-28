@@ -32,14 +32,14 @@ nlp = spacy.load("en_core_web_sm")         # spaCy's small English model
 # ----------------------------------------------------------------------------
 #  PART 1 — Finding the facts in a sentence
 # ----------------------------------------------------------------------------
-NEWS = ("HDFC Bank approved a loan of Rs.45,00,000 to Priya Sharma in Mumbai "
+NEWS = ("HDFC Bank approved a loan of Rs.45,00,000 to Priya Sharma in Mumbai "   # one news-style sentence packed with facts, written across two lines
         "on 12th June 2026, according to Reuters.")
 
-print("\n1) THE FACTS IN A SENTENCE")
-print("  ", NEWS)
-print(f"\n   {'FOUND':<20}{'LABEL':<10}MEANING")
-for ent in nlp(NEWS).ents:
-    print(f"   {ent.text:<20}{ent.label_:<10}{explain(ent.label_) or ''}")
+print("\n1) THE FACTS IN A SENTENCE")   # a heading for this first part
+print("  ", NEWS)   # show the sentence we are about to pull facts out of
+print(f"\n   {'FOUND':<20}{'LABEL':<10}MEANING")   # column headings for the table below
+for ent in nlp(NEWS).ents:   # let spaCy read the sentence and go through every fact it found
+    print(f"   {ent.text:<20}{ent.label_:<10}{explain(ent.label_) or ''}")   # print the words found, the label given, and what that label means
 
 #  The sentence is now a list of FACTS. Note it knew "HDFC Bank" is ONE entity
 #  rather than two words, and that "Priya Sharma" is a person while "Mumbai"
@@ -55,19 +55,19 @@ for ent in nlp(NEWS).ents:
 # ----------------------------------------------------------------------------
 #  PART 2 — Turning a document into a structured record
 # ----------------------------------------------------------------------------
-AGREEMENT = (
+AGREEMENT = (   # a paragraph in the style of a real loan agreement, written below
     "This agreement is made between ICICI Bank and Rajesh Kumar, residing in "
     "Pune. The bank sanctions a housing loan of Rs.85,00,000 at an interest "
     "rate of 8.5 percent for 20 years, effective from 1st August 2026."
 )
 
-record = {}
+record = {}   # start with an empty record that we will fill in as we go
 for ent in nlp(AGREEMENT).ents:            # group every entity by its label
-    record.setdefault(ent.label_, []).append(ent.text)
+    record.setdefault(ent.label_, []).append(ent.text)   # file this fact under its label, adding to any already stored there
 
-print("\n2) A STRUCTURED RECORD")
-for label, values in record.items():
-    print(f"   {label:<10}{values}")
+print("\n2) A STRUCTURED RECORD")   # a heading for the record we just built
+for label, values in record.items():   # go through each kind of fact we collected
+    print(f"   {label:<10}{values}")   # print the label and everything found under it
 
 #  A paragraph of prose has become structured data. Run this over 10,000
 #  agreements and you have a database that would take a team weeks to build.
@@ -76,27 +76,27 @@ for label, values in record.items():
 # ----------------------------------------------------------------------------
 #  PART 3 — AUTOMATIC REDACTION, AND ITS SILENT FAILURE
 # ----------------------------------------------------------------------------
-SENSITIVE = ("Please contact Anita Desai at the Chennai branch regarding "
+SENSITIVE = ("Please contact Anita Desai at the Chennai branch regarding "   # a sentence containing personal details, written across two lines
              "her overdue payment of Rs.12,500 due on 5th July 2026.")
 HIDE = {"PERSON", "GPE", "MONEY", "DATE"}   # what we consider sensitive
 
-doc = nlp(SENSITIVE)
-redacted = SENSITIVE
+doc = nlp(SENSITIVE)   # let spaCy read it and mark every fact it can find
+redacted = SENSITIVE   # start with an untouched copy of the original sentence
 #  Work BACKWARDS: replacing text shifts the positions of everything after it,
 #  so going forwards would corrupt the entities we have not handled yet.
-for ent in reversed(doc.ents):
-    if ent.label_ in HIDE:
-        redacted = (redacted[:ent.start_char] + f"[{ent.label_}]"
+for ent in reversed(doc.ents):   # work through the facts BACK to front, for the reason above
+    if ent.label_ in HIDE:   # only act if this kind of fact is one we wanted hidden
+        redacted = (redacted[:ent.start_char] + f"[{ent.label_}]"   # cut out the sensitive words and put the label in their place
                     + redacted[ent.end_char:])
 
-print("\n3) REDACTION")
-print("   before:", SENSITIVE)
-print("   after :", redacted)
+print("\n3) REDACTION")   # a heading for the redaction result
+print("   before:", SENSITIVE)   # show the sentence before we changed anything
+print("   after :", redacted)   # show the sentence after redaction — read it very carefully
 
-found = {ent.label_ for ent in doc.ents}
-print("\n   CHECKING OUR OWN WORK:")
-for label in sorted(HIDE):
-    print(f"      {label:<8}"
+found = {ent.label_ for ent in doc.ents}   # collect the kinds of fact spaCy actually managed to find
+print("\n   CHECKING OUR OWN WORK:")   # a heading for checking our own work honestly
+for label in sorted(HIDE):   # go through everything we ASKED to be hidden
+    print(f"      {label:<8}"   # report whether each one was actually hidden or is still exposed
           f"{'hidden' if label in found else 'NOT FOUND — still exposed!'}")
 
 #  LOOK CAREFULLY AT THE REDACTED TEXT. "Chennai" is still there. "Rs.12,500"
@@ -116,14 +116,14 @@ for label in sorted(HIDE):
 # ----------------------------------------------------------------------------
 #  PART 4 — Where NER gets it wrong
 # ----------------------------------------------------------------------------
-print("\n4) NER IS A PREDICTION, NOT A LOOKUP")
-for text in ["Apple reported strong quarterly results",
+print("\n4) NER IS A PREDICTION, NOT A LOOKUP")   # a heading for the part about where this goes wrong
+for text in ["Apple reported strong quarterly results",   # four sentences chosen to be difficult, written below
              "I ate an apple during the meeting",
              "Mr Patel visited the Kotak branch in Jaipur last Tuesday",
              "The customer paid 5 lakh rupees toward the loan"]:
-    ents = [(e.text, e.label_) for e in nlp(text).ents]
-    print(f"   \"{text[:52]}\"")
-    print(f"      {ents or 'nothing found'}")
+    ents = [(e.text, e.label_) for e in nlp(text).ents]   # ask spaCy what facts it can find in this sentence
+    print(f"   \"{text[:52]}\"")   # print the sentence, trimmed so the line stays tidy
+    print(f"      {ents or 'nothing found'}")   # print what it found, or say plainly that it found nothing
 
 #  The same word "apple" is a company in one sentence and a fruit in the
 #  other, and context is the only thing that decides. Indian formats like

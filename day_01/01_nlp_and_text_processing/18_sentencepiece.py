@@ -26,46 +26,46 @@
 import itertools                          # builds the corpus by combining parts
 import os                                 # for file paths
 import tempfile                           # a scratch folder for the model
-import warnings
+import warnings   # lets us silence harmless library warnings
 
-warnings.filterwarnings("ignore")
+warnings.filterwarnings("ignore")   # keep the classroom output clean
 
 import sentencepiece as spm               # Google's tokenizer-training library
 from transformers import AutoTokenizer    # to compare against GPT-2
 
-os.environ["TOKENIZERS_PARALLELISM"] = "false"
+os.environ["TOKENIZERS_PARALLELISM"] = "false"   # avoid a noisy threading warning from the tokenizer library
 
 
 # ----------------------------------------------------------------------------
 #  PART 1 — A banking corpus, built by combination
 # ----------------------------------------------------------------------------
-SUBJECTS = ["the bank", "the branch", "the customer", "the borrower",
+SUBJECTS = ["the bank", "the branch", "the customer", "the borrower",   # who is doing the action, in banking language
             "the credit committee", "the underwriter", "the fraud team",
             "the relationship manager", "the risk analyst"]
-VERBS = ["approved", "rejected", "reviewed", "sanctioned", "processed",
+VERBS = ["approved", "rejected", "reviewed", "sanctioned", "processed",   # what they did
          "investigated", "escalated", "restructured", "disbursed", "verified"]
-OBJECTS = ["the housing loan", "the mortgage application", "the EMI schedule",
+OBJECTS = ["the housing loan", "the mortgage application", "the EMI schedule",   # what they did it to
            "the overdraft facility", "the unauthorised transaction",
            "the creditworthiness assessment", "the collateral valuation",
            "the loan agreement", "the savings account", "the debit card"]
-ENDINGS = ["at the Mumbai branch", "after the credit check",
+ENDINGS = ["at the Mumbai branch", "after the credit check",   # when or where it happened
            "before the disbursement", "within seven working days",
            "under the new policy", "pending regulatory approval"]
 
-corpus = [f"{s} {v} {o} {e}" for s, v, o, e
+corpus = [f"{s} {v} {o} {e}" for s, v, o, e   # combine all four lists every possible way to build our training text
           in itertools.product(SUBJECTS, VERBS, OBJECTS, ENDINGS)]
 
-print("\n1) OUR TRAINING TEXT")
-print(f"   {len(corpus):,} sentences")
-print(f"   example: \"{corpus[0]}\"")
+print("\n1) OUR TRAINING TEXT")   # a heading for the training text
+print(f"   {len(corpus):,} sentences")   # how many sentences that combining produced
+print(f"   example: \"{corpus[0]}\"")   # show one of them, so you can see what the text looks like
 
 #  A real tokenizer is trained on billions of words. Ours is tiny, which is
 #  exactly what makes the effect visible in a few seconds.
 
-workdir = tempfile.mkdtemp()
-corpus_file = os.path.join(workdir, "banking.txt")
-with open(corpus_file, "w", encoding="utf-8") as f:
-    f.write("\n".join(corpus))
+workdir = tempfile.mkdtemp()   # make a temporary folder that cleans itself up afterwards
+corpus_file = os.path.join(workdir, "banking.txt")   # decide where inside it the training text will live
+with open(corpus_file, "w", encoding="utf-8") as f:   # open that file for writing
+    f.write("\n".join(corpus))   # write the sentences into it, one per line, as the trainer expects
 
 
 # ----------------------------------------------------------------------------
@@ -78,33 +78,33 @@ with open(corpus_file, "w", encoding="utf-8") as f:
 #  Ask for more and it raises an error rather than silently giving you fewer.
 SIZES = {"bpe": 500, "unigram": 96}       # real tokenizers use 32,000+
 
-models = {}
-for algorithm, size in SIZES.items():
-    prefix = os.path.join(workdir, algorithm)
-    spm.SentencePieceTrainer.train(
+models = {}   # an empty place to keep the two tokenizers we are about to train
+for algorithm, size in SIZES.items():   # train one tokenizer per algorithm, at the size chosen above
+    prefix = os.path.join(workdir, algorithm)   # where to save this particular tokenizer
+    spm.SentencePieceTrainer.train(   # do the actual training, using the settings below
         input=corpus_file, model_prefix=prefix, vocab_size=size,
         model_type=algorithm, minloglevel=2,   # minloglevel keeps it silent
     )
-    models[algorithm] = spm.SentencePieceProcessor(
+    models[algorithm] = spm.SentencePieceProcessor(   # load the tokenizer we just trained, ready to use
         model_file=f"{prefix}.model")
 
-print("\n2) TRAINED")
-for name, model in models.items():
-    print(f"   {name:<9}{model.get_piece_size()} pieces")
+print("\n2) TRAINED")   # a heading for what was trained
+for name, model in models.items():   # go through both tokenizers
+    print(f"   {name:<9}{model.get_piece_size()} pieces")   # print its name and how many pieces it ended up with
 
 
 # ----------------------------------------------------------------------------
 #  PART 3 — BPE vs Unigram on the same text
 # ----------------------------------------------------------------------------
-SAMPLES = ["the bank approved the housing loan",
+SAMPLES = ["the bank approved the housing loan",   # two sentences: one ordinary for us, one full of rare words
            "the underwriter flagged an unaffordable mortgage prepayment"]
 
-print("\n3) THE SAME TEXT, TWO ALGORITHMS")
-for text in SAMPLES:
-    print(f"   \"{text}\"")
-    for name, model in models.items():
-        pieces = model.encode(text, out_type=str)
-        print(f"      {name:<9}{len(pieces):>3} pieces  {pieces[:8]}")
+print("\n3) THE SAME TEXT, TWO ALGORITHMS")   # a heading for the comparison between the two algorithms
+for text in SAMPLES:   # take each sample sentence in turn
+    print(f"   \"{text}\"")   # show the sentence we are cutting up
+    for name, model in models.items():   # cut it with each of our two tokenizers
+        pieces = model.encode(text, out_type=str)   # cut this sentence into pieces, asking for readable text back
+        print(f"      {name:<9}{len(pieces):>3} pieces  {pieces[:8]}")   # print the algorithm, how many pieces it used, and the first eight
 
 #  Note the "_" marking every word start. That is the space, encoded as an
 #  ordinary symbol — which is what makes this work on scripts that do not use
@@ -116,18 +116,18 @@ for text in SAMPLES:
 # ----------------------------------------------------------------------------
 #  PART 4 — Ours vs GPT-2, and the honest result
 # ----------------------------------------------------------------------------
-gpt2 = AutoTokenizer.from_pretrained("gpt2")
-bpe = models["bpe"]
+gpt2 = AutoTokenizer.from_pretrained("gpt2")   # fetch GPT-2's tokenizer, so we can race ours against it
+bpe = models["bpe"]   # our own BPE tokenizer, trained a moment ago
 
-print("\n4) OURS vs GPT-2")
-print(f"   {'TEXT':<44}{'OURS':<7}{'GPT-2':<7}WINNER")
-for text in ["the bank approved the housing loan",
+print("\n4) OURS vs GPT-2")   # a heading for the race
+print(f"   {'TEXT':<44}{'OURS':<7}{'GPT-2':<7}WINNER")   # column headings for the table below
+for text in ["the bank approved the housing loan",   # three sentences: two about banking, one about a holiday
              "the fraud team investigated the transaction",
              "the customer bought a guitar on holiday"]:
-    ours = len(bpe.encode(text))
-    theirs = len(gpt2.encode(text))
-    winner = "ours" if ours < theirs else "GPT-2" if theirs < ours else "tie"
-    print(f"   {text[:42]:<44}{ours:<7}{theirs:<7}{winner}")
+    ours = len(bpe.encode(text))   # how many pieces OUR tokenizer needs for this sentence
+    theirs = len(gpt2.encode(text))   # how many pieces GPT-2 needs for the same sentence
+    winner = "ours" if ours < theirs else "GPT-2" if theirs < ours else "tie"   # decide which one used fewer pieces, or call it a tie
+    print(f"   {text[:42]:<44}{ours:<7}{theirs:<7}{winner}")   # print the sentence, both counts, and the winner
 
 #  WHY WE MOSTLY LOSE — and this is the real lesson.
 #  Our vocabulary is 500 pieces learned from our own sentences. GPT-2's is
@@ -145,14 +145,14 @@ for text in ["the bank approved the housing loan",
 # ----------------------------------------------------------------------------
 #  PART 5 — The round trip is exactly lossless
 # ----------------------------------------------------------------------------
-ORIGINAL = "the EMI was debited from the customer account this month"
-ids = bpe.encode(ORIGINAL)
+ORIGINAL = "the EMI was debited from the customer account this month"   # one ordinary banking sentence to encode and then decode again
+ids = bpe.encode(ORIGINAL)   # turn the sentence into ID numbers
 
-print("\n5) LOSSLESS ROUND TRIP")
-print(f"   original : {ORIGINAL}")
-print(f"   as ids   : {ids[:8]} ... ({len(ids)} numbers)")
-print(f"   restored : {bpe.decode(ids)}")
-print(f"   identical? {ORIGINAL == bpe.decode(ids)}")
+print("\n5) LOSSLESS ROUND TRIP")   # a heading for the round-trip test
+print(f"   original : {ORIGINAL}")   # show the sentence that went in
+print(f"   as ids   : {ids[:8]} ... ({len(ids)} numbers)")   # show the first eight numbers, and how many there are in total
+print(f"   restored : {bpe.decode(ids)}")   # turn those numbers back into text
+print(f"   identical? {ORIGINAL == bpe.decode(ids)}")   # check whether what came back is character-for-character the original
 
 #  Exact, because the space is encoded as an ordinary symbol — there is no
 #  guesswork about where spaces went. That matters for translation and

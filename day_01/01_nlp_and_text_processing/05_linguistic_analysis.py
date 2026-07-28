@@ -24,19 +24,19 @@ from spacy.glossary import explain        # turns grammar codes into English
 
 nlp = spacy.load("en_core_web_sm")        # spaCy's small English model
 
-TEXT = "The senior manager approved a large housing loan for the customer."
+TEXT = "The senior manager approved a large housing loan for the customer."   # one ordinary banking sentence for spaCy to read
 doc = nlp(TEXT)                           # every word now carries its analysis
 
 
 # ----------------------------------------------------------------------------
 #  PART 1 — Open up every word
 # ----------------------------------------------------------------------------
-print("\n1) EVERY WORD, EXPLAINED")
-print(f"   {'WORD':<11}{'JOB':<8}{'ATTACHED TO':<12}ROLE")
-for t in doc:
+print("\n1) EVERY WORD, EXPLAINED")   # a heading for this first part
+print(f"   {'WORD':<11}{'JOB':<8}{'ATTACHED TO':<12}ROLE")   # column headings, padded so the four columns line up
+for t in doc:   # walk through the sentence one word at a time
     if t.is_punct:                        # punctuation has no structure
-        continue
-    print(f"   {t.text:<11}{t.pos_:<8}{t.head.text:<12}"
+        continue   # skip this word and move to the next one
+    print(f"   {t.text:<11}{t.pos_:<8}{t.head.text:<12}"   # print the word, its job, the word it hangs off, and its role
           f"{explain(t.dep_) or t.dep_}")
 
 #  Read the ATTACHED TO column: nearly everything points back to "approved".
@@ -46,13 +46,13 @@ for t in doc:
 # ----------------------------------------------------------------------------
 #  PART 2 — Who did what to whom?
 # ----------------------------------------------------------------------------
-print("\n2) WHO DID WHAT TO WHOM")
-for t in doc:
+print("\n2) WHO DID WHAT TO WHOM")   # a heading for this second part
+for t in doc:   # walk through the words again, looking for two particular roles
     if t.dep_ == "nsubj":                 # nsubj marks the DOER
-        print("   doer  :", t.text)
+        print("   doer  :", t.text)   # print who performed the action
     if t.dep_ == "dobj":                  # dobj marks what it was done TO
-        print("   action:", t.head.text)
-        print("   to    :", t.text)
+        print("   action:", t.head.text)   # print the action itself, which is the word this one hangs off
+        print("   to    :", t.text)   # print who the action was done to
 
 #  The computer has worked out: manager -> approved -> loan. That single fact
 #  is the core meaning of the whole sentence, and it is now machine-readable.
@@ -61,9 +61,9 @@ for t in doc:
 # ----------------------------------------------------------------------------
 #  PART 3 — The things being talked about
 # ----------------------------------------------------------------------------
-print("\n3) THE THINGS MENTIONED (noun chunks)")
+print("\n3) THE THINGS MENTIONED (noun chunks)")   # a heading for the noun-groups part
 for chunk in doc.noun_chunks:             # a noun plus its describing words
-    print(f"   '{chunk.text}'  (main word: {chunk.root.text})")
+    print(f"   '{chunk.text}'  (main word: {chunk.root.text})")   # print the whole phrase, and the single word at its centre
 
 #  It grabbed "a large housing loan" as ONE thing, not four separate words.
 #  That is how you pull clean topics out of a long document.
@@ -72,14 +72,14 @@ for chunk in doc.noun_chunks:             # a noun plus its describing words
 # ----------------------------------------------------------------------------
 #  PART 4 — PROOF that structure beats counting
 # ----------------------------------------------------------------------------
-print("\n4) SAME WORDS, OPPOSITE MEANING")
-for text in ["The bank rejected the customer.",
+print("\n4) SAME WORDS, OPPOSITE MEANING")   # a heading for the proof at the end
+for text in ["The bank rejected the customer.",   # two sentences built from exactly the same five words
              "The customer rejected the bank."]:
-    d = nlp(text)
-    doer = [t.text for t in d if t.dep_ == "nsubj"][0]
-    target = [t.text for t in d if t.dep_ == "dobj"][0]
-    print(f"   '{text}'")
-    print(f"      {doer} -> rejected -> {target}")
+    d = nlp(text)   # let spaCy read this sentence and work out its structure
+    doer = [t.text for t in d if t.dep_ == "nsubj"][0]   # find the word doing the action
+    target = [t.text for t in d if t.dep_ == "dobj"][0]   # find the word the action was done to
+    print(f"   '{text}'")   # show the sentence itself
+    print(f"      {doer} -> rejected -> {target}")   # show the direction spaCy found: who did it to whom
 
 #  Both sentences contain the SAME five words, so any method based on counting
 #  scores them as identical — we prove exactly that in file 07. Structure is

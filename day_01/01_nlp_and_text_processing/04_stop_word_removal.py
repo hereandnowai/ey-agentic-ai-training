@@ -37,11 +37,11 @@ STOPS = set(stopwords.words("english"))  # a set makes look-ups instant
 # ----------------------------------------------------------------------------
 #  PART 1 — What is actually in the list?
 # ----------------------------------------------------------------------------
-print("\n1) INSIDE THE STOP WORD LIST")
-print("   NLTK knows", len(STOPS), "stop words")
-print("   a sample:", sorted(STOPS)[:12])
+print("\n1) INSIDE THE STOP WORD LIST")   # a heading for this first part
+print("   NLTK knows", len(STOPS), "stop words")   # count how many glue words the list holds
+print("   a sample:", sorted(STOPS)[:12])   # show the first twelve of them, in alphabetical order
 for w in ["the", "not", "loan"]:         # check three words of different kinds
-    print(f"   is '{w}' a stop word? {w in STOPS}")
+    print(f"   is '{w}' a stop word? {w in STOPS}")   # ask whether each of our three test words is on the list
 
 #  Note the middle answer. "not" is classed as glue, and that is the trap.
 
@@ -49,20 +49,20 @@ for w in ["the", "not", "loan"]:         # check three words of different kinds
 # ----------------------------------------------------------------------------
 #  PART 2 — Removing them, with NLTK and with spaCy
 # ----------------------------------------------------------------------------
-TEXT = "The customer has applied for a home loan at our branch and is waiting."
+TEXT = "The customer has applied for a home loan at our branch and is waiting."   # one ordinary banking sentence to strip
 
 tokens = word_tokenize(TEXT)             # cut into words first
-kept = [t for t in tokens if t.lower() not in STOPS and t.isalpha()]
+kept = [t for t in tokens if t.lower() not in STOPS and t.isalpha()]   # keep a word only if it is NOT glue and is made of letters
 
-print("\n2) REMOVING STOP WORDS")
-print("   original:", " ".join(tokens))
-print("   kept    :", kept)
-print(f"   size: {len(tokens)} -> {len(kept)} words "
+print("\n2) REMOVING STOP WORDS")   # a heading for this second part
+print("   original:", " ".join(tokens))   # show the sentence as it came in, glued back together with spaces
+print("   kept    :", kept)   # show only the words that survived
+print(f"   size: {len(tokens)} -> {len(kept)} words "   # print how many words we started with and how many are left
       f"({100 - round(len(kept) / len(tokens) * 100)}% smaller)")
 
-spacy_kept = [t.text for t in nlp(TEXT) if not t.is_stop and not t.is_punct]
-print("   spaCy keeps:", spacy_kept)
-print("   spaCy's list has", len(nlp.Defaults.stop_words), "words")
+spacy_kept = [t.text for t in nlp(TEXT) if not t.is_stop and not t.is_punct]   # do the same job with spaCy, which has its own list of glue words
+print("   spaCy keeps:", spacy_kept)   # show what spaCy chose to keep
+print("   spaCy's list has", len(nlp.Defaults.stop_words), "words")   # count how many glue words spaCy knows, for comparison
 
 #  The survivors alone still tell you the subject: customer, applied, home,
 #  loan, branch, waiting. The two libraries disagree slightly on what counts
@@ -72,14 +72,14 @@ print("   spaCy's list has", len(nlp.Defaults.stop_words), "words")
 # ----------------------------------------------------------------------------
 #  PART 3 — THE NEGATION TRAP
 # ----------------------------------------------------------------------------
-COMPLAINT = "I did not receive my refund and I am not happy with this service"
+COMPLAINT = "I did not receive my refund and I am not happy with this service"   # an angry complaint, written the way a real customer would
 
-trap = word_tokenize(COMPLAINT)
-trap_kept = [t for t in trap if t.lower() not in STOPS and t.isalpha()]
+trap = word_tokenize(COMPLAINT)   # cut the complaint into separate words
+trap_kept = [t for t in trap if t.lower() not in STOPS and t.isalpha()]   # apply the standard glue-word removal to it
 
-print("\n3) THE NEGATION TRAP")
-print("   customer said :", COMPLAINT)
-print("   computer keeps:", " ".join(trap_kept))
+print("\n3) THE NEGATION TRAP")   # a heading for the part where this goes badly wrong
+print("   customer said :", COMPLAINT)   # show what the customer actually wrote
+print("   computer keeps:", " ".join(trap_kept))   # show what is left after removal — read it carefully
 
 #  Read what survived: "receive refund happy service". Both "not"s were
 #  deleted, so an angry complaint now reads as PRAISE. No error, no warning —
@@ -93,10 +93,10 @@ print("   computer keeps:", " ".join(trap_kept))
 custom = set(STOPS) - {"not", "no", "never"}   # PUT BACK the negations
 custom |= {"bank", "customer", "account"}      # ADD words that are everywhere
 
-safe = [t for t in trap if t.lower() not in custom and t.isalpha()]
+safe = [t for t in trap if t.lower() not in custom and t.isalpha()]   # strip the complaint again, this time using our own better list
 
-print("\n4) WITH A CUSTOM LIST")
-print("   kept:", " ".join(safe))
+print("\n4) WITH A CUSTOM LIST")   # a heading for the fixed version
+print("   kept:", " ".join(safe))   # show the result, which now keeps the negative meaning
 
 #  Two changes, opposite directions. We took the negations OUT of the list so
 #  meaning survives. We added "bank", "customer", "account" because they

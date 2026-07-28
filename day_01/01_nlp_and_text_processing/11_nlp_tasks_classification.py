@@ -27,11 +27,11 @@
 import numpy as np                        # for working with grids of numbers
 from sklearn.feature_extraction.text import TfidfVectorizer   # from file 10
 from sklearn.linear_model import LogisticRegression   # the classifier
-from sklearn.metrics import accuracy_score, classification_report
+from sklearn.metrics import accuracy_score, classification_report   # tools that score how well the model did
 from sklearn.model_selection import train_test_split  # splits the data
 from sklearn.pipeline import make_pipeline   # chains the steps into one object
 
-MESSAGES = [
+MESSAGES = [   # thirty-six labelled customer messages, listed below
     "I want to apply for a home loan",
     "what is the interest rate on a personal loan",
     "my loan application is still pending approval",
@@ -71,7 +71,7 @@ MESSAGES = [
     "I want to report a stolen card being misused",
     "my savings were emptied by an unauthorised transfer",
 ]
-LABELS = ["loan"] * 12 + ["card"] * 12 + ["fraud"] * 12
+LABELS = ["loan"] * 12 + ["card"] * 12 + ["fraud"] * 12   # the correct team for each message, in the same order as the list above
 
 
 # ----------------------------------------------------------------------------
@@ -79,7 +79,7 @@ LABELS = ["loan"] * 12 + ["card"] * 12 + ["fraud"] * 12
 # ----------------------------------------------------------------------------
 #  The test messages are the honesty check: the model never sees them while
 #  learning, so its score on them is the only score that means anything.
-x_train, x_test, y_train, y_test = train_test_split(
+x_train, x_test, y_train, y_test = train_test_split(   # split the data into a learning half and a testing half
     MESSAGES, LABELS, test_size=0.3, random_state=42, stratify=LABELS)
 
 model = make_pipeline(                    # two steps chained into one object
@@ -88,19 +88,19 @@ model = make_pipeline(                    # two steps chained into one object
 )
 model.fit(x_train, y_train)               # the actual learning
 
-print("\n1) DATA AND TRAINING")
-print(f"   {len(MESSAGES)} messages, {len(set(LABELS))} categories")
-print(f"   {len(x_train)} for training, {len(x_test)} held back for testing")
-print("   NOTE: 36 examples is tiny. Real projects use thousands.")
+print("\n1) DATA AND TRAINING")   # a heading for the data and training part
+print(f"   {len(MESSAGES)} messages, {len(set(LABELS))} categories")   # show how many messages and how many teams we have
+print(f"   {len(x_train)} for training, {len(x_test)} held back for testing")   # show how the messages were split between learning and testing
+print("   NOTE: 36 examples is tiny. Real projects use thousands.")   # an honest warning about how small this dataset really is
 
 
 # ----------------------------------------------------------------------------
 #  PART 2 — The honesty check
 # ----------------------------------------------------------------------------
-predictions = model.predict(x_test)
-print(f"\n2) ON MESSAGES IT HAS NEVER SEEN")
-print(f"   accuracy: {accuracy_score(y_test, predictions):.0%}")
-print(classification_report(y_test, predictions))
+predictions = model.predict(x_test)   # ask the trained model to label the messages it has never seen
+print(f"\n2) ON MESSAGES IT HAS NEVER SEEN")   # a heading for the honest test
+print(f"   accuracy: {accuracy_score(y_test, predictions):.0%}")   # how often it got the answer right on those unseen messages
+print(classification_report(y_test, predictions))   # a fuller report, broken down team by team
 
 #  A WORD OF CAUTION ABOUT A PERFECT SCORE. Scoring 100% does NOT mean we
 #  built a brilliant model. It means our three categories use very different
@@ -120,14 +120,14 @@ print(classification_report(y_test, predictions))
 # ----------------------------------------------------------------------------
 #  PART 3 — Which words did it learn to trust?
 # ----------------------------------------------------------------------------
-vec = model.named_steps["tfidfvectorizer"]
-clf = model.named_steps["logisticregression"]
-names = vec.get_feature_names_out()
+vec = model.named_steps["tfidfvectorizer"]   # pull the text-to-numbers step back out of the trained pipeline
+clf = model.named_steps["logisticregression"]   # pull the decision-making step back out too
+names = vec.get_feature_names_out()   # ask which words became the columns
 
-print("3) WHAT IT LEARNED")
-for i, category in enumerate(clf.classes_):
-    top = [names[j] for j in np.argsort(-clf.coef_[i])[:6]]
-    print(f"   clues for '{category}': {', '.join(top)}")
+print("3) WHAT IT LEARNED")   # a heading for the words the model learned to trust
+for i, category in enumerate(clf.classes_):   # go through each team the model knows about
+    top = [names[j] for j in np.argsort(-clf.coef_[i])[:6]]   # find the six words that point most strongly to this team
+    print(f"   clues for '{category}': {', '.join(top)}")   # print the team and its six strongest clue words
 
 #  Nobody typed these rules in. The model found them from the examples, which
 #  means that when the language in your inbox drifts you RETRAIN rather than
@@ -138,20 +138,20 @@ for i, category in enumerate(clf.classes_):
 # ----------------------------------------------------------------------------
 #  PART 4 — New messages, and the confidence threshold
 # ----------------------------------------------------------------------------
-NEW = ["my card is blocked and I cannot withdraw cash",
+NEW = ["my card is blocked and I cannot withdraw cash",   # four brand-new messages the model has never seen, written below
        "I would like to know the EMI for a 10 lakh housing loan",
        "somebody transferred money out of my account without telling me",
        "please raise the spending limit on my credit card"]
 THRESHOLD = 0.70                          # below this, ask a human
 
-print("\n4) BRAND NEW MESSAGES")
-for text in NEW:
-    probabilities = model.predict_proba([text])[0]
-    best = probabilities.argmax()
-    confidence = probabilities[best]
-    decision = "auto-route" if confidence >= THRESHOLD else "send to a human"
-    print(f"   {text[:52]:<54}")
-    print(f"      {clf.classes_[best]:<6} {confidence:>6.1%}  {decision}")
+print("\n4) BRAND NEW MESSAGES")   # a heading for the new-message test
+for text in NEW:   # take each new message in turn
+    probabilities = model.predict_proba([text])[0]   # ask the model for its confidence in every team
+    best = probabilities.argmax()   # find which team scored highest
+    confidence = probabilities[best]   # how confident it is in that answer
+    decision = "auto-route" if confidence >= THRESHOLD else "send to a human"   # decide automatically only if it is confident enough
+    print(f"   {text[:52]:<54}")   # print the message, trimmed so the line stays tidy
+    print(f"      {clf.classes_[best]:<6} {confidence:>6.1%}  {decision}")   # print the team, the confidence, and what we decided to do
 
 #  Every guess above is CORRECT, yet every one falls below the 70% bar — the
 #  first only just, which is why we print a decimal place. That is what

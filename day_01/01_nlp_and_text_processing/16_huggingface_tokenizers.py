@@ -24,40 +24,40 @@
 # ============================================================================
 
 import os                                 # set options before the libraries load
-os.environ["TRANSFORMERS_VERBOSITY"] = "error"
+os.environ["TRANSFORMERS_VERBOSITY"] = "error"   # tell the library to print only real errors, not chatty notices
 os.environ["TOKENIZERS_PARALLELISM"] = "false"   # avoid a threading warning
-os.environ["HF_HUB_DISABLE_PROGRESS_BARS"] = "1"
+os.environ["HF_HUB_DISABLE_PROGRESS_BARS"] = "1"   # switch off download progress bars, which clutter a classroom screen
 
-import warnings
+import warnings   # lets us silence harmless library warnings
 warnings.filterwarnings("ignore")         # keep the classroom output clean
 
 from transformers import AutoTokenizer    # fetches the right tokenizer by name
 
-TEXT = "The bank approved an unaffordable mortgage."
+TEXT = "The bank approved an unaffordable mortgage."   # one banking sentence containing a deliberately rare word
 
 
 # ----------------------------------------------------------------------------
 #  PART 1 — Load two tokenizers, and see the pieces
 # ----------------------------------------------------------------------------
-gpt2 = AutoTokenizer.from_pretrained("gpt2")
-bert = AutoTokenizer.from_pretrained("bert-base-uncased")
+gpt2 = AutoTokenizer.from_pretrained("gpt2")   # fetch the exact tokenizer that GPT-2 was trained with
+bert = AutoTokenizer.from_pretrained("bert-base-uncased")   # fetch the exact tokenizer that BERT was trained with
 
-print("\n1) TWO TOKENIZERS, EACH TIED TO ITS MODEL")
-print(f"   gpt2             {gpt2.vocab_size:,} pieces")
-print(f"   bert-base-uncased {bert.vocab_size:,} pieces")
+print("\n1) TWO TOKENIZERS, EACH TIED TO ITS MODEL")   # a heading for this first part
+print(f"   gpt2             {gpt2.vocab_size:,} pieces")   # how many different pieces GPT-2's vocabulary holds
+print(f"   bert-base-uncased {bert.vocab_size:,} pieces")   # how many BERT's holds, which is a completely different number
 
-print(f"\n2) PIECES AND ID NUMBERS — \"{TEXT}\"")
-print(f"   {'PIECE':<16}ID")
-for piece, number in zip(gpt2.tokenize(TEXT), gpt2.encode(TEXT)):
-    print(f"   {piece:<16}{number}")
-print(f"\n   {len(TEXT.split())} words became {len(gpt2.tokenize(TEXT))} pieces")
+print(f"\n2) PIECES AND ID NUMBERS — \"{TEXT}\"")   # a heading showing the sentence we are about to cut up
+print(f"   {'PIECE':<16}ID")   # column headings for the table below
+for piece, number in zip(gpt2.tokenize(TEXT), gpt2.encode(TEXT)):   # walk the readable pieces and their ID numbers together
+    print(f"   {piece:<16}{number}")   # print each piece next to the number the model actually sees
+print(f"\n   {len(TEXT.split())} words became {len(gpt2.tokenize(TEXT))} pieces")   # compare how many words went in against how many pieces came out
 
 #  The MODEL never sees letters — only that list of numbers. The pieces are a
 #  readable view for us. Note "unaffordable" is split up: it is rare enough
 #  that the vocabulary has no single slot for it.
 #  BERT marks continuations with "##"; GPT-2 marks word starts with a leading
 #  space. Different conventions, same sub-word idea.
-print("   BERT splits it as:", bert.tokenize(TEXT))
+print("   BERT splits it as:", bert.tokenize(TEXT))   # show how BERT cuts the same sentence, using its own conventions
 
 
 # ----------------------------------------------------------------------------
@@ -65,10 +65,10 @@ print("   BERT splits it as:", bert.tokenize(TEXT))
 # ----------------------------------------------------------------------------
 WORD = " loan"                            # the leading space matters for GPT-2
 
-print("\n3) THE SAME WORD, TWO MODELS")
-gpt2_id = gpt2.encode(WORD)[0]
-bert_id = bert.encode("loan", add_special_tokens=False)[0]
-print(f"   gpt2 calls it {gpt2_id}, bert calls it {bert_id}")
+print("\n3) THE SAME WORD, TWO MODELS")   # a heading for the part about ID numbers not being portable
+gpt2_id = gpt2.encode(WORD)[0]   # ask GPT-2 for the ID number it gives this word
+bert_id = bert.encode("loan", add_special_tokens=False)[0]   # ask BERT for the ID number IT gives the same word
+print(f"   gpt2 calls it {gpt2_id}, bert calls it {bert_id}")   # print both numbers side by side — they are different
 print(f"   gpt2 id {gpt2_id} decoded by BERT = {bert.decode([gpt2_id])!r}")
 
 #  Feed GPT-2's numbers to BERT and you get a different word entirely. The

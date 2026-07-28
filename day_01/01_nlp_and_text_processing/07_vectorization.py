@@ -33,10 +33,10 @@ from sklearn.feature_extraction.text import CountVectorizer   # the counter
 # ----------------------------------------------------------------------------
 VOCAB = ["loan", "card", "fraud", "refund", "branch"]   # our five columns
 
-print("\n1) ONE-HOT ENCODING")
-print("   vocabulary:", VOCAB)
-for word in VOCAB:
-    print(f"   {word:<9}{[1 if v == word else 0 for v in VOCAB]}")
+print("\n1) ONE-HOT ENCODING")   # a heading for this first part
+print("   vocabulary:", VOCAB)   # show the five words that will become our five columns
+for word in VOCAB:   # take each word in the vocabulary in turn
+    print(f"   {word:<9}{[1 if v == word else 0 for v in VOCAB]}")   # put a 1 in this word's own column and a 0 everywhere else
 
 #  Each list is 5 long because the vocabulary has 5 words, and each has
 #  exactly one "1" — hence ONE-hot.
@@ -47,7 +47,7 @@ for word in VOCAB:
 # ----------------------------------------------------------------------------
 #  PART 2 — Bag of words on real complaints
 # ----------------------------------------------------------------------------
-COMPLAINTS = ["my loan payment failed again",
+COMPLAINTS = ["my loan payment failed again",   # four short customer complaints, written across several lines
               "the loan payment was not processed",
               "my card was blocked by the bank",
               "fraud on my card please block it"]
@@ -57,13 +57,13 @@ matrix = counter.fit_transform(COMPLAINTS)   # learn the vocabulary and count
 vocab = counter.get_feature_names_out()   # which words became the columns
 counts = csr_matrix(matrix).toarray()     # as a plain grid, so we can print it
 
-print("\n2) BAG OF WORDS")
-for i, c in enumerate(COMPLAINTS):
-    print(f"   complaint {i}: {c}")
-print(f"\n   {len(vocab)} columns:", list(vocab)[:8], "...")
-print("   " + " ".join(f"{w[:5]:>6}" for w in vocab[:9]))
-for i, row in enumerate(counts):
-    print(f"   {i}" + " ".join(f"{n:>6}" for n in row[:9]))
+print("\n2) BAG OF WORDS")   # a heading for the counting part
+for i, c in enumerate(COMPLAINTS):   # number the complaints so we can refer to them later
+    print(f"   complaint {i}: {c}")   # print each complaint with its number
+print(f"\n   {len(vocab)} columns:", list(vocab)[:8], "...")   # show how many columns were created, and the first eight of them
+print("   " + " ".join(f"{w[:5]:>6}" for w in vocab[:9]))   # print the column headings, trimmed to five letters so they fit
+for i, row in enumerate(counts):   # go through the table one complaint at a time
+    print(f"   {i}" + " ".join(f"{n:>6}" for n in row[:9]))   # print the row number, then this complaint's counts
 
 #  Every complaint is now a row of the same length, so maths is possible.
 #  Most numbers are 0 — that is what "sparse" means, and it is why sklearn
@@ -73,15 +73,15 @@ for i, row in enumerate(counts):
 # ----------------------------------------------------------------------------
 #  PART 3 — Comparing documents with those numbers
 # ----------------------------------------------------------------------------
-def cosine(v1, v2):
+def cosine(v1, v2):   # a helper that scores how similar two rows of numbers are
     #  1.00 means identical direction, 0.00 means nothing in common
-    size = np.linalg.norm(v1) * np.linalg.norm(v2)
-    return float(np.dot(v1, v2) / size) if size else 0.0
+    size = np.linalg.norm(v1) * np.linalg.norm(v2)   # work out the combined length of the two rows
+    return float(np.dot(v1, v2) / size) if size else 0.0   # divide, giving a score from 0.00 to 1.00, or 0 if a row is empty
 
 
-print("\n3) COMPARING THEM")
-for a, b in [(0, 1), (2, 3), (0, 2)]:
-    print(f"   complaint {a} vs {b} = {cosine(counts[a], counts[b]):.2f}")
+print("\n3) COMPARING THEM")   # a heading for the comparison part
+for a, b in [(0, 1), (2, 3), (0, 2)]:   # three pairs of complaints worth comparing
+    print(f"   complaint {a} vs {b} = {cosine(counts[a], counts[b]):.2f}")   # print the pair and how similar their rows of numbers are
 
 #  0 and 1 are both about loans, so they score higher. 0 and 2 are different
 #  topics, so they score lower. This is exactly how a search engine ranks
@@ -91,15 +91,15 @@ for a, b in [(0, 1), (2, 3), (0, 2)]:
 # ----------------------------------------------------------------------------
 #  PART 4 — THE WEAKNESS: word order is thrown away
 # ----------------------------------------------------------------------------
-OPPOSITES = ["the bank rejected the customer",
+OPPOSITES = ["the bank rejected the customer",   # two sentences with identical words but opposite meanings
              "the customer rejected the bank"]
 
-order = csr_matrix(CountVectorizer().fit_transform(OPPOSITES)).toarray()
+order = csr_matrix(CountVectorizer().fit_transform(OPPOSITES)).toarray()   # count the words in both sentences and lay them out as a plain grid
 
-print("\n4) THE 'BAG' WEAKNESS")
-print("   A:", OPPOSITES[0], "->", order[0])
-print("   B:", OPPOSITES[1], "->", order[1])
-print(f"   cosine similarity = {cosine(order[0], order[1]):.2f}")
+print("\n4) THE 'BAG' WEAKNESS")   # a heading for the part where counting falls down
+print("   A:", OPPOSITES[0], "->", order[0])   # show the first sentence and the row of numbers it produced
+print("   B:", OPPOSITES[1], "->", order[1])   # show the second sentence and its row — compare them carefully
+print(f"   cosine similarity = {cosine(order[0], order[1]):.2f}")   # score the two rows against each other
 
 #  The rows are IDENTICAL, and the score is 1.00 — which is what you get for
 #  comparing a document with itself. The numbers claim these are the same
