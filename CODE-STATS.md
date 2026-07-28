@@ -60,31 +60,32 @@ uv run python scripts/count_lines.py
 
 | File | Lines of code | Comment / markdown lines | Total non-blank |
 |---|---:|---:|---:|
-| `01_deep_learning_concepts.py` | 103 | 79 | 182 |
-| `02_neural_network_for_text.py` | 152 | 72 | 224 |
-| `03_rnn_sequence_models.py` | 117 | 75 | 192 |
-| `04_lstm.py` | 122 | 85 | 207 |
-| `05_gan.py` | 111 | 84 | 195 |
-| `06_transformer_architecture.py` | 105 | 78 | 183 |
-| `07_self_attention.py` | 157 | 99 | 256 |
-| `08_multi_head_attention.py` | 105 | 76 | 181 |
-| `09_encoder_decoder_architectures.py` | 105 | 73 | 178 |
-| `10_tokenization_strategies.py` | 122 | 83 | 205 |
-| `11_training_and_inference_lifecycle.py` | 148 | 86 | 234 |
-| `12_pretraining_vs_finetuning.py` | 127 | 88 | 215 |
-| `13_instruction_tuning_and_rlhf.py` | 168 | 92 | 260 |
-| `14_llm_slm_and_popular_models.py` | 141 | 75 | 216 |
-| `15_model_selection_strategy.py` | 162 | 81 | 243 |
-| `16_business_uses_of_llms.py` | 152 | 81 | 233 |
-| **16 files** | **2,097** | **1,307** | **3,404** |
+| `01_deep_learning_concepts.py` | 62 | 86 | 148 |
+| `02_neural_network_for_text.py` | 67 | 83 | 150 |
+| `03_rnn_sequence_models.py` | 72 | 68 | 140 |
+| `04_lstm.py` | 68 | 102 | 170 |
+| `05_gan.py` | 92 | 75 | 167 |
+| `06_transformer_architecture.py` | 54 | 91 | 145 |
+| `07_self_attention.py` | 67 | 88 | 155 |
+| `08_multi_head_attention.py` | 51 | 75 | 126 |
+| `09_encoder_decoder_architectures.py` | 46 | 74 | 120 |
+| `10_tokenization_strategies.py` | 61 | 83 | 144 |
+| `11_training_and_inference_lifecycle.py` | 69 | 70 | 139 |
+| `12_pretraining_vs_finetuning.py` | 57 | 90 | 147 |
+| `13_instruction_tuning_and_rlhf.py` | 84 | 111 | 195 |
+| `14_llm_slm_and_popular_models.py` | 62 | 97 | 159 |
+| `15_model_selection_strategy.py` | 88 | 83 | 171 |
+| `16_business_uses_of_llms.py` | 51 | 98 | 149 |
+| `lesson_data.py` | 378 | 91 | 477 |
+| **17 files** | **1,429** | **1,465** | **2,902** |
 
 ## Summary by day
 
 | Day | Files | Lines of code |
 |---|---:|---:|
 | Day 1 | 23 | 1,464 |
-| Day 2 | 16 | 2,097 |
-| **Total** | **39** | **3,561** |
+| Day 2 | 17 | 1,429 |
+| **Total** | **40** | **2,893** |
 
 ## Supporting code (not lessons)
 
