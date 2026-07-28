@@ -1,219 +1,141 @@
-# ==============================================================================
+# ============================================================================
 #  DAY 2 · INTRODUCTION TO LANGUAGE MODELS · 09 — ENCODER vs DECODER
-# ==============================================================================
+# ============================================================================
 #
 #  ONE MECHANISM, THREE FAMILIES
-#     Files 06 to 08 built attention. Now we ask a design question: how do you
-#     ARRANGE attention blocks? There are three answers, and they became three
-#     families of model that behave completely differently.
-#
-#     ENCODER-ONLY      (BERT)        reads in BOTH directions
-#     DECODER-ONLY      (GPT, Claude) reads LEFT TO RIGHT only
-#     ENCODER-DECODER   (T5, BART)    reads one thing, writes another
+#     Files 06 to 08 built attention. Now a design question: how do you
+#     ARRANGE the blocks? There are three answers, and they became three
+#     families that behave completely differently.
+#       ENCODER-ONLY     (BERT)        reads in BOTH directions
+#       DECODER-ONLY     (GPT, Claude) reads LEFT TO RIGHT only
+#       ENCODER-DECODER  (T5, BART)    reads one thing, writes another
 #
 #  THE ONE DIFFERENCE THAT CAUSES ALL THE OTHERS: MASKING
-#     Every family uses identical attention maths. The only change is WHICH
-#     positions each word is permitted to look at.
-#       Encoder : every word sees every word, before and after it.
-#       Decoder : every word sees only itself and the words BEFORE it.
-#                 The future is hidden — "masked" — so it cannot cheat.
-#     That single restriction is the whole architectural difference.
+#     Every family uses IDENTICAL attention maths. The only change is which
+#     positions each word is allowed to look at.
+#       Encoder: every word sees every word, before and after.
+#       Decoder: every word sees only itself and the words BEFORE it.
+#     That single restriction is the entire difference between BERT and GPT.
 #
 #  WHY THE RESTRICTION EXISTS
-#     A decoder's job is to predict the next word. If it could see the next word
-#     while predicting it, training would be meaningless — like an exam where the
-#     answers are printed on the question paper. Masking forces genuine prediction.
-#     An encoder is not predicting the next word; it is building an understanding
-#     of a complete text. So it has no reason to hide anything.
-#
-#  WHY THIS MATTERS FOR YOUR PROJECTS
-#     It decides which model you should reach for:
-#       classifying, searching, embedding a document  -> encoder
-#       generating text, chat, agents                 -> decoder
-#       translating, summarising, rewriting           -> encoder-decoder
-#     Choosing the wrong family means fighting the model all the way.
+#     A decoder's job is to predict the next word. If it could see the next
+#     word while predicting it, training would be cheating — the model would
+#     learn nothing and score perfectly. The mask makes the task honest.
 #
 #  ABOUT THIS FILE
-#     We demonstrate masking as a grid of numbers, then run two REAL models to
-#     prove the difference: an encoder filling a gap in the middle of a sentence
-#     (which a decoder simply cannot do), and a decoder continuing text.
-#
-#  NOTE: the first run downloads about 600MB of models. Later runs are instant.
-# ==============================================================================
+#     The mask drawn as a grid, BERT filling in a blank using both sides,
+#     GPT continuing text, and which family to pick for which job.
+# ============================================================================
 
-import os                                              # lets us set options before the libraries load
-os.environ["TRANSFORMERS_VERBOSITY"] = "error"         # only show real errors
-os.environ["TOKENIZERS_PARALLELISM"] = "false"         # avoid a noisy threading warning
-os.environ["HF_HUB_DISABLE_PROGRESS_BARS"] = "1"       # keep the classroom output clean
+import os
+os.environ["TRANSFORMERS_VERBOSITY"] = "error"
+os.environ["TOKENIZERS_PARALLELISM"] = "false"
+os.environ["HF_HUB_DISABLE_PROGRESS_BARS"] = "1"
 
-import warnings                                        # lets us silence library warnings
-warnings.filterwarnings("ignore")                      # keep the output tidy
+import warnings
+warnings.filterwarnings("ignore")
 
-import numpy as np                                     # for working with grids of numbers
-from transformers import pipeline                      # the easiest way to run a pre-trained model
+from transformers import pipeline          # the easiest way to run a model
 
-np.set_printoptions(precision=2, suppress=True)        # print numbers readably
+WORDS = ["the", "bank", "approved", "the", "loan"]
 
 
-# ------------------------------------------------------------------------------
-#  PART 1 — Masking, shown as a grid
-# ------------------------------------------------------------------------------
-print("\n1) THE MASK — WHO IS ALLOWED TO LOOK AT WHOM")   # heading
+# ----------------------------------------------------------------------------
+#  PART 1 — The mask
+# ----------------------------------------------------------------------------
+print("\n1) WHO MAY LOOK AT WHOM")
+for name, decoder in [("ENCODER (BERT)", False), ("DECODER (GPT)", True)]:
+    print(f"\n   {name}")
+    print(f"   {'':<11}" + "".join(f"{w:>10}" for w in WORDS))
+    for i, word in enumerate(WORDS):
+        cells = ["   HIDDEN" if decoder and j > i else "  allowed"
+                 for j in range(len(WORDS))]
+        print(f"   {word:<11}" + "".join(f"{c:>10}" for c in cells))
 
-words = ["the", "bank", "approved", "the", "loan"]     # our sentence
-n = len(words)                                         # how many tokens
-
-print("   ENCODER (BERT): every word sees every word")   # the first arrangement
-print(f"   {'':<11}" + "".join(f"{w:>10}" for w in words))   # column headings
-for i, word in enumerate(words):                       # one row per word
-    row = "".join(f"{'  allowed':>10}" for _ in range(n))   # everything is permitted
-    print(f"   {word:<11}{row}")                       # print the row
-
-print("\n   DECODER (GPT): every word sees only itself and what came before")   # the second arrangement
-print(f"   {'':<11}" + "".join(f"{w:>10}" for w in words))   # column headings
-for i, word in enumerate(words):                       # one row per word
-    cells = []                                         # build the row cell by cell
-    for j in range(n):                                 # for every position it might look at
-        cells.append(f"{'  allowed':>10}" if j <= i else f"{'   HIDDEN':>10}")   # future is hidden
-    print(f"   {word:<11}{''.join(cells)}")            # print the row
-
-print("\n   >> That triangle of HIDDEN cells is the entire difference between")   # the key point
-print("      BERT and GPT. Same attention maths, one restriction.")               # stated plainly
+#  That triangle of HIDDEN cells is the whole difference. Same maths, one
+#  restriction — and it produces two model families with different jobs.
 
 
-# ------------------------------------------------------------------------------
-#  PART 2 — The mask in actual numbers
-# ------------------------------------------------------------------------------
-print("\n2) HOW THE MASK IS APPLIED")                  # heading
+# ----------------------------------------------------------------------------
+#  PART 2 — An encoder uses BOTH sides
+# ----------------------------------------------------------------------------
+print("\n2) BERT FILLS IN A BLANK (first run downloads ~250 MB)")
+filler = pipeline("fill-mask", model="bert-base-uncased")
 
-scores = np.random.RandomState(0).randn(n, n)          # pretend attention scores
-causal_mask = np.triu(np.ones((n, n)), k=1) * -1e9     # a huge negative number above the diagonal
-masked_scores = scores + causal_mask                   # add it to the scores
+for sentence in [
+    "The customer went to the [MASK] to deposit money.",
+    "The [MASK] approved the housing loan application.",
+]:
+    print(f"\n   {sentence}")
+    for guess in filler(sentence, top_k=3):
+        print(f"      {guess['token_str']:<14}{guess['score']:.0%}")
 
-
-def softmax(x):                                        # turn scores into percentages
-    e = np.exp(x - np.max(x, axis=-1, keepdims=True))  # exponentiate safely
-    return e / e.sum(axis=-1, keepdims=True)           # normalise each row
-
-
-weights = softmax(masked_scores)                       # the resulting attention weights
-
-print("   We add a huge negative number to every 'future' position, so that")   # the trick
-print("   softmax turns it into exactly zero attention.\n")                     # the effect
-
-print(f"   {'':<11}" + "".join(f"{w:>10}" for w in words))   # column headings
-for i, word in enumerate(words):                       # one row per word
-    row = "".join(f"{weights[i][j]:>9.0%} " for j in range(n))   # its attention percentages
-    print(f"   {word:<11}{row}")                       # print the row
-
-print("\n   >> Look at the first row: 'the' can only attend to itself, so it")   # reading the grid
-print("      spends 100% there. Each later row has one more option available.")   # the widening pattern
-print("   >> The upper triangle is exactly 0%. The future is unreachable.")       # confirm the masking
+#  It used the words on BOTH sides of the blank. "deposit money" comes AFTER
+#  the gap, and it is the strongest clue for "bank".
+#  A decoder physically cannot do this — the mask hides everything after.
+#  That is why BERT is excellent at understanding and cannot write for you.
 
 
-# ------------------------------------------------------------------------------
-#  PART 3 — A REAL encoder: filling a gap in the middle
-# ------------------------------------------------------------------------------
-print("\n3) A REAL ENCODER (BERT-family)")             # heading
-print("   loading the model... first run downloads about 250MB\n")   # set expectations
+# ----------------------------------------------------------------------------
+#  PART 3 — A decoder continues text
+# ----------------------------------------------------------------------------
+print("\n3) GPT CONTINUES TEXT (first run downloads ~350 MB)")
+writer = pipeline("text-generation", model="distilgpt2")
 
-fill_mask = pipeline("fill-mask", model="distilbert-base-uncased")   # an encoder that fills gaps
+for prompt in ["The bank approved the loan because",
+               "To apply for a home loan, the customer must"]:
+    out = writer(prompt, max_new_tokens=14, do_sample=False,
+                 pad_token_id=50256)
+    print(f"\n   prompt   : {prompt}")
+    print(f"   continued: {out[0]['generated_text']}")
 
-sentences = [                                          # gaps in the MIDDLE of each sentence
-    "The bank approved the [MASK] for the customer.",
-    "The customer was worried about credit card [MASK].",
-]
-
-for sentence in sentences:                             # try each one
-    print(f"   sentence: {sentence}")                  # show it with the gap
-    for result in fill_mask(sentence)[:3]:             # the model's top three guesses
-        print(f"      {result['token_str']:<14}{result['score']:.1%}")   # the word and its confidence
-    print()                                            # a blank line between examples
-
-print("   >> To fill that gap the model MUST read the words after it.")   # why this needs an encoder
-print("      'for the customer' is what makes 'loan' a sensible answer.")   # concrete reasoning
-print("   >> A decoder physically cannot do this. It never sees the future.")   # the hard limit
+#  This is Day 1 file 15's n-gram idea done properly: predict the next token,
+#  append it, repeat. What changed is that the prediction now comes from
+#  attention over the whole context instead of counting word pairs.
+#  distilgpt2 is tiny and old, so the text is clumsy. The MECHANISM is
+#  identical to the models we use from Day 3 onwards.
 
 
-# ------------------------------------------------------------------------------
-#  PART 4 — A REAL decoder: continuing text
-# ------------------------------------------------------------------------------
-print("\n4) A REAL DECODER (GPT-family)")              # heading
-print("   loading the model... first run downloads about 350MB\n")   # set expectations
-
-generator = pipeline("text-generation", model="distilgpt2")   # a decoder that continues text
-
-prompts = [                                            # openings for it to continue
-    "The bank approved the loan because",
-    "To reduce credit card fraud, banks should",
-]
-
-for prompt in prompts:                                 # try each one
-    output = generator(                                # ask it to continue
-        prompt,                                        # the opening text
-        max_new_tokens=14,                             # keep the continuation short
-        do_sample=False,                               # always pick the most likely word, so runs match
-        pad_token_id=50256,                            # silences a harmless warning
-    )
-    print(f"   prompt    : {prompt}")                  # what we gave it
-    print(f"   continued : {output[0]['generated_text']}\n")   # what it produced
-
-print("   >> This is Day 1 file 15's n-gram idea, done properly: predict the")   # the through-line
-print("      next token, append it, repeat. The prediction is now made by")       # what changed
-print("      attention over the whole context instead of counting word pairs.")   # the improvement
-print("   >> distilgpt2 is tiny and old, so the text is clumsy. The MECHANISM")   # honest about quality
-print("      is identical to the models we use from Day 3 onwards.")              # reassurance
-
-
-# ------------------------------------------------------------------------------
-#  PART 5 — Choosing a family
-# ------------------------------------------------------------------------------
-print("\n5) WHICH FAMILY FOR WHICH JOB")               # heading
-
-families = [
+# ----------------------------------------------------------------------------
+#  PART 4 — Which family for which job
+# ----------------------------------------------------------------------------
+print("\n4) CHOOSING A FAMILY")
+for family, examples, does, use_for in [
     ("ENCODER-ONLY", "BERT, RoBERTa", "understands text",
      "classification, search, embeddings, NER"),
     ("DECODER-ONLY", "GPT, Claude, Llama", "generates text",
      "chat, agents, writing, code"),
     ("ENCODER-DECODER", "T5, BART", "transforms text",
      "translation, summarisation, rewriting"),
-]
+]:
+    print(f"\n   {family}")
+    print(f"      examples: {examples}")
+    print(f"      it      : {does}")
+    print(f"      use for : {use_for}")
 
-for family, examples, does, use_for in families:       # go through each family
-    print(f"\n   {family}")                            # the family name
-    print(f"      examples : {examples}")              # well-known models
-    print(f"      it       : {does}")                  # what it fundamentally does
-    print(f"      use for  : {use_for}")               # when to reach for it
-
-print("\n   A PRACTICAL NOTE FOR THIS COURSE")         # tie it to what we build
-print("     Days 3 to 10 use DECODER models, because agents generate text.")   # what our agents use
-print("     But Day 5's vector database is built on ENCODER embeddings — the")   # where encoders return
-print("     retrieval half of RAG is an encoder job, the generation half is a")   # the split
-print("     decoder job. A RAG system uses both families together.")             # the combination
-
-print("\n   WHY DECODER-ONLY WON THE HEADLINES")       # explain the industry trend
-print("     Around 2020 it became clear that a big enough decoder can do")   # the discovery
-print("     encoder tasks too, just by being asked in words: 'Classify this")   # how
-print("     message as loan, card or fraud.' One model, every task, no")        # the appeal
-print("     retraining. That realisation is what produced ChatGPT.")            # the outcome
-print("     >> Encoders are still preferred when you need speed and cheapness")   # but not obsolete
-print("        at scale — which is exactly the case for RAG embeddings.")         # the practical caveat
+#  THE PRACTICAL POINT FOR A BANK. If your job is "sort these complaints" or
+#  "find the matching document", an ENCODER is the right tool: smaller,
+#  faster, cheaper, and it produces the embeddings that Day 5's retrieval
+#  needs. Reaching for a chat model there is paying generation prices for a
+#  job that does not need generation.
+#
+#  WHY DECODER-ONLY WON ANYWAY. Encoder-decoder was the 2017 design, but a
+#  decoder can be told to do almost anything through the prompt alone —
+#  "translate this", "summarise this" — so one general model replaced a
+#  family of specialised ones. That flexibility, not raw quality, is why
+#  almost every model you hear about today is decoder-only.
 
 
-# ==============================================================================
+# ============================================================================
 #  KEY TAKEAWAY
-#     All three families use identical attention. The only difference is masking:
-#     a decoder hides future positions so it must genuinely predict; an encoder
-#     hides nothing so it can build full understanding.
-#     ENCODER (BERT)         both directions  -> classify, search, embed
-#     DECODER (GPT, Claude)  left to right    -> generate, chat, agents
-#     ENCODER-DECODER (T5)   read then write  -> translate, summarise
-#     We proved it live: an encoder filled a gap using the words AFTER it, which
-#     a decoder cannot do by construction.
-#     RAG uses both — encoder embeddings for retrieval, a decoder for the answer.
-# ==============================================================================
+#     One mechanism, three arrangements, and the only real difference is which
+#     positions the mask allows each word to see.
+#     Encoder = understand (both directions). Decoder = generate (left to
+#     right only). Encoder-decoder = transform one text into another.
+#     Match the family to the job before you compare models inside it.
+# ============================================================================
 
-# -> the causal mask is shown as a triangle of HIDDEN cells
-# -> after softmax the future positions get exactly 0% attention
-# -> distilbert fills "[MASK]" with "loan", using the words after the gap
-# -> distilgpt2 continues text forwards only, the n-gram idea done properly
+# -> the triangle of hidden cells is the entire difference between BERT and GPT
+# -> BERT fills a blank using words that come AFTER it; a decoder cannot
+# -> GPT continues text by predicting one token at a time — Day 1 file 15 again
+# -> for classification or search, an encoder is smaller, faster and cheaper
