@@ -38,19 +38,25 @@ MODEL = "anthropic/claude-sonnet-4.5"
 
 
 def ask(question, limit=120):
-    """Send one question, get the answer and what it cost."""
+    """Send one question. Return the answer, the pieces sent and received."""
     reply = client.chat.completions.create(
         model=MODEL,
         messages=[{"role": "user", "content": question}],   # who says what
         max_tokens=limit,                  # a safety cap on the answer length
     )
-    return reply.choices[0].message.content, reply.usage
+    #  'usage' is optional in the API — a provider may leave it out, and a
+    #  streamed reply has none until the very end. Ask for it once, here,
+    #  rather than trusting it on every line that wants a number.
+    used = reply.usage
+    sent = used.prompt_tokens if used else 0
+    got = used.completion_tokens if used else 0
+    return reply.choices[0].message.content, sent, got
 
 
 # ----------------------------------------------------------------------------
 #  PART 1 — Ask it something
 # ----------------------------------------------------------------------------
-answer, usage = ask("What is an EMI on a home loan? Answer in two sentences.")
+answer, sent, got = ask("What is an EMI on a home loan? Answer in two sentences.")
 
 print("\n1) YOUR FIRST CALL")
 print(f"   model : {MODEL}")
@@ -67,12 +73,11 @@ print(f"   answer: {answer}")
 # ----------------------------------------------------------------------------
 IN_PRICE, OUT_PRICE = 3.00, 15.00          # dollars per million pieces
 
-cost = (usage.prompt_tokens / 1e6 * IN_PRICE
-        + usage.completion_tokens / 1e6 * OUT_PRICE)
+cost = sent / 1e6 * IN_PRICE + got / 1e6 * OUT_PRICE
 
 print("\n2) WHAT THAT COST")
-print(f"   pieces sent     : {usage.prompt_tokens}")
-print(f"   pieces received : {usage.completion_tokens}")
+print(f"   pieces sent     : {sent}")
+print(f"   pieces received : {got}")
 print(f"   this call       : ${cost:.6f}")
 print(f"   a million calls : ${cost * 1_000_000:,.0f}")
 
@@ -89,19 +94,20 @@ print(f"   a million calls : ${cost * 1_000_000:,.0f}")
 # ----------------------------------------------------------------------------
 #  We ask about OUR bank's own fees. It cannot possibly know them — that
 #  information has never been published anywhere it could have read.
-answer, _ = ask("What is the late payment fee on our bank's platinum credit "
-                "card? Answer in one short sentence.")
+answer, _, _ = ask("What is the late payment fee on our bank's platinum "
+                   "credit card? Answer in one short sentence.")
 
 print("\n3) SOMETHING IT CANNOT POSSIBLY KNOW")
 print(f"   answer: {answer}")
 
-#  Read that carefully before moving on.
-#  It correctly says it does not know YOUR bank's terms — genuinely good.
-#  And then it helpfully fills the gap anyway, usually with a number in the
-#  wrong currency for the wrong country.
+#  RUN THIS ONE TWICE. You will get different answers, and that is the lesson.
+#  Sometimes it says plainly that it cannot know your bank's terms and stops —
+#  exactly right. Other times it says that AND then helpfully supplies a
+#  number anyway, usually in dollars, for an Indian bank.
 #
-#  Nobody trained it to say "I don't know" and stop. It was trained to be
-#  helpful, and a plausible number feels more helpful than a blank.
+#  Nobody trained it to say "I don't know" and stop there. It was trained to
+#  be helpful, and a plausible number feels more helpful than a blank. Which
+#  behaviour you get is not something you can predict or rely on.
 #
 #  THIS IS THE PROBLEM THE REST OF THE COURSE SOLVES. Not by finding a better
 #  behaved model — by handing it your bank's actual documents and telling it
@@ -121,4 +127,5 @@ print(f"   answer: {answer}")
 # -> the whole API is three lines: client, messages, model
 # -> usage comes back free with every reply and is the real bill, not a guess
 # -> output tokens cost 5x input tokens, so verbosity is expensive twice over
-# -> asked about your own bank it invented a fee, in the wrong currency
+# -> asked about your own bank it sometimes refuses and sometimes invents a
+#    fee in the wrong currency — run it twice and you will see both
