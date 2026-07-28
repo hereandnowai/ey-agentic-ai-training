@@ -27,21 +27,21 @@
 #        load the weights of three small models to count them properly.
 # ============================================================================
 
-import os
-os.environ["HF_HUB_DISABLE_PROGRESS_BARS"] = "1"
-os.environ["TRANSFORMERS_VERBOSITY"] = "error"
+import os   # lets us set options before the libraries load
+os.environ["HF_HUB_DISABLE_PROGRESS_BARS"] = "1"   # switch off download progress bars, which clutter a classroom screen
+os.environ["TRANSFORMERS_VERBOSITY"] = "error"   # tell the libraries to print only real errors, not chatty notices
 
-import warnings
-warnings.filterwarnings("ignore")
+import warnings   # lets us silence harmless library warnings
+warnings.filterwarnings("ignore")   # keep the classroom output clean
 
-from transformers.utils import logging as hf_logging
-hf_logging.disable_progress_bar()
-hf_logging.set_verbosity_error()
+from transformers.utils import logging as hf_logging   # Hugging Face's own message controls
+hf_logging.disable_progress_bar()   # switch off its progress bars too
+hf_logging.set_verbosity_error()   # and tell it to print only real errors
 
-import torch
-from transformers import AutoConfig, AutoModelForCausalLM
+import torch   # the library the models actually run on
+from transformers import AutoConfig, AutoModelForCausalLM   # reads a model's settings file, and loads a model's weights
 
-from lesson_data import HUB_MODELS, MODEL_FAMILIES, MODEL_SIZES, PRECISIONS
+from lesson_data import HUB_MODELS, MODEL_FAMILIES, MODEL_SIZES, PRECISIONS   # the model lists and reference tables from the shared data file
 
 
 # ----------------------------------------------------------------------------
@@ -55,13 +55,13 @@ from lesson_data import HUB_MODELS, MODEL_FAMILIES, MODEL_SIZES, PRECISIONS
 #  READ THE LICENCE BEFORE THE BENCHMARK. Several popular models forbid
 #  commercial use or require you to publish changes. In a bank that is a legal
 #  question, not an engineering one.
-print("\n1) INSPECTING REAL MODELS (a few KB each, not gigabytes)")
-print(f"   {'MODEL':<34}{'LAYERS':>7}{'WIDTH':>7}{'VOCAB':>9}{'CONTEXT':>9}")
-configs = {}
-for model_id, _note in HUB_MODELS:
+print("\n1) INSPECTING REAL MODELS (a few KB each, not gigabytes)")   # a heading for the inspection part
+print(f"   {'MODEL':<34}{'LAYERS':>7}{'WIDTH':>7}{'VOCAB':>9}{'CONTEXT':>9}")   # column headings for the table below
+configs = {}   # somewhere to keep each model's settings for the next part
+for model_id, _note in HUB_MODELS:   # go through the five published models
     cfg = AutoConfig.from_pretrained(model_id)   # just the settings file
-    configs[model_id] = cfg
-    print(f"   {model_id:<34}{getattr(cfg, 'num_hidden_layers', 0):>7}"
+    configs[model_id] = cfg   # remember these settings so part 2 can reuse them
+    print(f"   {model_id:<34}{getattr(cfg, 'num_hidden_layers', 0):>7}"   # print the name, how deep it is, how wide, and how much it can read
           f"{getattr(cfg, 'hidden_size', 0):>7}"
           f"{getattr(cfg, 'vocab_size', 0):>9,}"
           f"{getattr(cfg, 'max_position_embeddings', 0):>9,}")
@@ -76,15 +76,15 @@ for model_id, _note in HUB_MODELS:
 # ----------------------------------------------------------------------------
 #  PART 2 — Counting parameters, and a surprise
 # ----------------------------------------------------------------------------
-print("\n2) WHERE THE PARAMETERS ACTUALLY GO (loading three models...)")
-print(f"   {'MODEL':<30}{'TOTAL':>10}{'VOCAB TABLE':>13}{'SHARE':>7}")
-for model_id in ["Qwen/Qwen2.5-0.5B-Instruct", "google/gemma-3-270m",
+print("\n2) WHERE THE PARAMETERS ACTUALLY GO (loading three models...)")   # a heading warning that this part loads three models
+print(f"   {'MODEL':<30}{'TOTAL':>10}{'VOCAB TABLE':>13}{'SHARE':>7}")   # column headings for the table below
+for model_id in ["Qwen/Qwen2.5-0.5B-Instruct", "google/gemma-3-270m",   # three small models we can afford to load and count properly
                  "distilgpt2"]:
-    mdl = AutoModelForCausalLM.from_pretrained(model_id, dtype=torch.float32)
-    total = sum(p.numel() for p in mdl.parameters())
-    cfg = configs[model_id]
+    mdl = AutoModelForCausalLM.from_pretrained(model_id, dtype=torch.float32)   # load this model's actual weights
+    total = sum(p.numel() for p in mdl.parameters())   # count every adjustable number in it
+    cfg = configs[model_id]   # look up the settings we saved earlier
     table = cfg.vocab_size * cfg.hidden_size   # one row per token it knows
-    print(f"   {model_id:<30}{total / 1e6:>9.1f}M{table / 1e6:>12.1f}M"
+    print(f"   {model_id:<30}{total / 1e6:>9.1f}M{table / 1e6:>12.1f}M"   # print the name, the total, the vocabulary size, and its share
           f"{table / total:>6.1%}")
     del mdl                                # free the memory before the next
 
@@ -103,14 +103,14 @@ for model_id in ["Qwen/Qwen2.5-0.5B-Instruct", "google/gemma-3-270m",
 #  Each parameter is a number, and you choose how many bytes it gets. Using
 #  fewer is called QUANTISATION, and it is how a model that needs a server
 #  ends up running on a laptop.
-print("\n3) PARAMETERS INTO GIGABYTES")
-print(f"   {'MODEL SIZE':<26}" + " ".join(f"{p[0]:>9}" for p in PRECISIONS))
-for label, params in MODEL_SIZES:
-    cells = " ".join(f"{params * b / 1e9:>8.1f}G" for _n, b, _d in PRECISIONS)
-    print(f"   {label:<26}{cells}")
-print()
-for name, per_param, note in PRECISIONS:
-    print(f"   {name:<9}{per_param:>4} bytes/parameter   {note}")
+print("\n3) PARAMETERS INTO GIGABYTES")   # a heading for the memory table
+print(f"   {'MODEL SIZE':<26}" + " ".join(f"{p[0]:>9}" for p in PRECISIONS))   # column headings: one column per way of storing a number
+for label, params in MODEL_SIZES:   # go through the three realistic model sizes
+    cells = " ".join(f"{params * b / 1e9:>8.1f}G" for _n, b, _d in PRECISIONS)   # work out the gigabytes needed at each precision
+    print(f"   {label:<26}{cells}")   # print the size and all four figures
+print()   # a blank line, to separate the table from the explanations
+for name, per_param, note in PRECISIONS:   # go through the four precisions
+    print(f"   {name:<9}{per_param:>4} bytes/parameter   {note}")   # print each one, its cost per number, and when it is used
 
 #  Read the 70B row. At full precision it needs 280 GB just to hold the
 #  weights — several large GPUs. At int4 it is 35 GB, which fits on one.
@@ -123,10 +123,10 @@ for name, per_param, note in PRECISIONS:
 # ----------------------------------------------------------------------------
 #  PART 4 — The families
 # ----------------------------------------------------------------------------
-print("\n4) THE MODEL FAMILIES")
-print(f"   {'FAMILY':<10}{'MAKER':<12}{'WEIGHTS':<14}CHARACTER")
-for family, maker, openness, note in MODEL_FAMILIES:
-    print(f"   {family:<10}{maker:<12}{openness:<14}{note}")
+print("\n4) THE MODEL FAMILIES")   # a heading for the families table
+print(f"   {'FAMILY':<10}{'MAKER':<12}{'WEIGHTS':<14}CHARACTER")   # column headings for the table below
+for family, maker, openness, note in MODEL_FAMILIES:   # go through the eight families
+    print(f"   {family:<10}{maker:<12}{openness:<14}{note}")   # print the family, its maker, whether you can download it, and its character
 
 #  'CLOSED' vs 'OPEN WEIGHTS' IS THE DECISION THAT MATTERS IN FS.
 #    closed       you call an API, the vendor runs it, your text leaves your
@@ -145,8 +145,8 @@ for family, maker, openness, note in MODEL_FAMILIES:
 # ----------------------------------------------------------------------------
 #  PART 5 — Why bigger is not automatically better
 # ----------------------------------------------------------------------------
-print("\n5) WHERE 'JUST USE THE BIGGEST MODEL' GOES WRONG")
-for headline, detail in [
+print("\n5) WHERE 'JUST USE THE BIGGEST MODEL' GOES WRONG")   # a heading for the counter-arguments
+for headline, detail in [   # five reasons bigger is not automatically better
     ("Most tasks do not need it",
      "sorting a complaint into 3 boxes is a Day 1 problem. File 12 did it "
      "with 12 examples."),
@@ -161,8 +161,8 @@ for headline, detail in [
     ("You pay per token, for ever",
      "file 11 showed inference never stops. File 15 turns that into money."),
 ]:
-    print(f"   {headline}")
-    print(f"      {detail}")
+    print(f"   {headline}")   # print the headline of this reason
+    print(f"      {detail}")   # print the explanation underneath it
 
 
 # ============================================================================

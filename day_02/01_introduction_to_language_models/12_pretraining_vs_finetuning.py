@@ -32,19 +32,19 @@
 #  DATA: from lesson_data.py in this folder.
 # ============================================================================
 
-import os
-os.environ["HF_HUB_DISABLE_PROGRESS_BARS"] = "1"
-os.environ["TRANSFORMERS_VERBOSITY"] = "error"
+import os   # lets us set options before the libraries load
+os.environ["HF_HUB_DISABLE_PROGRESS_BARS"] = "1"   # switch off download progress bars, which clutter a classroom screen
+os.environ["TRANSFORMERS_VERBOSITY"] = "error"   # tell the libraries to print only real errors, not chatty notices
 
-import warnings
-warnings.filterwarnings("ignore")
+import warnings   # lets us silence harmless library warnings
+warnings.filterwarnings("ignore")   # keep the classroom output clean
 
-from transformers.utils import logging as hf_logging
-hf_logging.disable_progress_bar()
-hf_logging.set_verbosity_error()
+from transformers.utils import logging as hf_logging   # Hugging Face's own message controls
+hf_logging.disable_progress_bar()   # switch off its progress bars too
+hf_logging.set_verbosity_error()   # and tell it to print only real errors
 
-from collections import Counter
-from sentence_transformers import SentenceTransformer
+from collections import Counter   # a handy tool for counting how often things appear
+from sentence_transformers import SentenceTransformer   # loads a model somebody else already trained on a lot of English
 from sklearn.feature_extraction.text import CountVectorizer
 from sklearn.linear_model import LogisticRegression
 
@@ -63,10 +63,10 @@ train_words = {w for t in train_x for w in t.lower().split()}
 test_words = {w for t in test_x for w in t.lower().split()}
 shared = train_words & test_words
 
-print("\n1) HOW HARD IS THIS TEST?")
-print(f"   {len(train_x)} training examples, {len(test_x)} test messages")
-print(f"   words shared by both: {len(shared)} -> {sorted(shared)}")
-print(f"   words never seen in training: {len(test_words - train_words)}")
+print("\n1) HOW HARD IS THIS TEST?")   # a heading for how hard the test is
+print(f"   {len(train_x)} training examples, {len(test_x)} test messages")   # print how many examples we learn from and how many we test on
+print(f"   words shared by both: {len(shared)} -> {sorted(shared)}")   # print which words appear in both sets
+print(f"   words never seen in training: {len(test_words - train_words)}")   # print how many test words were never seen during learning
 
 #  Almost every MEANINGFUL word in the test set is new. That is not us being
 #  unfair — it is what real customers do. They never use your vocabulary.
@@ -78,17 +78,17 @@ print(f"   words never seen in training: {len(test_words - train_words)}")
 #  PART 2 — Approach A: from scratch
 # ----------------------------------------------------------------------------
 counter = CountVectorizer()                # word counting, from Day 1
-scratch = LogisticRegression(max_iter=1000).fit(
+scratch = LogisticRegression(max_iter=1000).fit(   # fit a simple classifier on the counted training messages
     counter.fit_transform(train_x), train_y)
-scratch_guess = scratch.predict(counter.transform(test_x))
-scratch_right = sum(g == a for g, a in zip(scratch_guess, test_y))
+scratch_guess = scratch.predict(counter.transform(test_x))   # ask it to label the six test messages
+scratch_right = sum(g == a for g, a in zip(scratch_guess, test_y))   # count how many of those it got right
 
-print("\n2) FROM SCRATCH (knows only our 12 examples)")
-print(f"   {'MESSAGE':<46}{'GUESS':<8}{'TRUTH':<8}OK?")
-for (msg, truth), guess in zip(FINETUNE_TEST, scratch_guess):
-    print(f"   {msg:<46}{guess:<8}{truth:<8}"
+print("\n2) FROM SCRATCH (knows only our 12 examples)")   # a heading for the from-scratch attempt
+print(f"   {'MESSAGE':<46}{'GUESS':<8}{'TRUTH':<8}OK?")   # column headings for the table below
+for (msg, truth), guess in zip(FINETUNE_TEST, scratch_guess):   # walk the test messages and this model's guesses together
+    print(f"   {msg:<46}{guess:<8}{truth:<8}"   # print the message, the guess, the truth, and whether it matched
           f"{'yes' if guess == truth else 'NO'}")
-print(f"   SCORE: {scratch_right}/{len(test_x)}")
+print(f"   SCORE: {scratch_right}/{len(test_x)}")   # print the headline score
 
 
 # ----------------------------------------------------------------------------
@@ -97,27 +97,27 @@ print(f"   SCORE: {scratch_right}/{len(test_x)}")
 #  IDENTICAL examples. IDENTICAL classifier. The ONLY change is that the text
 #  is first turned into numbers by a model somebody else pretrained on a very
 #  large amount of English, at their expense.
-print("\n3) PRETRAINED + A SMALL HEAD (first run downloads ~90 MB)")
-encoder = SentenceTransformer("all-MiniLM-L6-v2")
-pretrained = LogisticRegression(max_iter=1000).fit(
+print("\n3) PRETRAINED + A SMALL HEAD (first run downloads ~90 MB)")   # a heading warning that the first run downloads a model
+encoder = SentenceTransformer("all-MiniLM-L6-v2")   # load the model somebody else pretrained on a lot of English
+pretrained = LogisticRegression(max_iter=1000).fit(   # fit THE SAME simple classifier, on pretrained numbers this time
     encoder.encode(train_x, show_progress_bar=False), train_y)
-pre_guess = pretrained.predict(encoder.encode(test_x, show_progress_bar=False))
-pre_right = sum(g == a for g, a in zip(pre_guess, test_y))
+pre_guess = pretrained.predict(encoder.encode(test_x, show_progress_bar=False))   # ask it to label the same six test messages
+pre_right = sum(g == a for g, a in zip(pre_guess, test_y))   # count how many of those it got right
 
-print(f"   {'MESSAGE':<46}{'GUESS':<8}{'TRUTH':<8}OK?")
-for (msg, truth), guess in zip(FINETUNE_TEST, pre_guess):
-    print(f"   {msg:<46}{guess:<8}{truth:<8}"
+print(f"   {'MESSAGE':<46}{'GUESS':<8}{'TRUTH':<8}OK?")   # column headings for the table below
+for (msg, truth), guess in zip(FINETUNE_TEST, pre_guess):   # walk the test messages and this model's guesses together
+    print(f"   {msg:<46}{guess:<8}{truth:<8}"   # print the message, the guess, the truth, and whether it matched
           f"{'yes' if guess == truth else 'NO'}")
-print(f"   SCORE: {pre_right}/{len(test_x)}")
+print(f"   SCORE: {pre_right}/{len(test_x)}")   # print the headline score
 
 
 # ----------------------------------------------------------------------------
 #  PART 4 — What actually caused the difference
 # ----------------------------------------------------------------------------
-print("\n4) SIDE BY SIDE")
-print(f"   from scratch            : {scratch_right}/{len(test_x)}")
-print(f"   pretrained + small head : {pre_right}/{len(test_x)}")
-print(f"   what scratch guessed    : {dict(Counter(scratch_guess))}")
+print("\n4) SIDE BY SIDE")   # a heading for the side-by-side comparison
+print(f"   from scratch            : {scratch_right}/{len(test_x)}")   # print what the from-scratch approach scored
+print(f"   pretrained + small head : {pre_right}/{len(test_x)}")   # print what the pretrained approach scored
+print(f"   what scratch guessed    : {dict(Counter(scratch_guess))}")   # print how often the from-scratch model fell back on each label
 
 #  Same twelve examples, same classifier, same maths. The ONLY difference is
 #  the starting point.
@@ -137,13 +137,13 @@ print(f"   what scratch guessed    : {dict(Counter(scratch_guess))}")
 # ----------------------------------------------------------------------------
 #  PART 5 — So what exactly is "fine-tuning"?
 # ----------------------------------------------------------------------------
-print("\n5) THREE WAYS TO SPECIALISE, CHEAPEST FIRST")
-print(f"   {'APPROACH':<18}{'TIME':<15}{'HARDWARE':<20}NOTE")
-for name, _what, when, hw, note in SPECIALISATION:
-    print(f"   {name:<18}{when:<15}{hw:<20}{note}")
-print()
-for name, what, *_ in SPECIALISATION:
-    print(f"   {name:<18}{what}")
+print("\n5) THREE WAYS TO SPECIALISE, CHEAPEST FIRST")   # a heading for the three ways to specialise
+print(f"   {'APPROACH':<18}{'TIME':<15}{'HARDWARE':<20}NOTE")   # column headings for the table below
+for name, _what, when, hw, note in SPECIALISATION:   # go through the three approaches, cheapest first
+    print(f"   {name:<18}{when:<15}{hw:<20}{note}")   # print the approach, how long it takes, what hardware, and a note
+print()   # a blank line, to separate the table from the explanations
+for name, what, *_ in SPECIALISATION:   # go through the three approaches again
+    print(f"   {name:<18}{what}")   # print what each one actually does
 
 #  We used the CHEAPEST option and it scored full marks. That is the normal
 #  outcome, and it is why "we need to fine-tune" should always be met with

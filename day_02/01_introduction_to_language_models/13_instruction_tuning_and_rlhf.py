@@ -36,45 +36,45 @@
 #        this file takes a couple of minutes. That is normal.
 # ============================================================================
 
-import os
-os.environ["HF_HUB_DISABLE_PROGRESS_BARS"] = "1"
-os.environ["TRANSFORMERS_VERBOSITY"] = "error"
+import os   # lets us set options before the libraries load
+os.environ["HF_HUB_DISABLE_PROGRESS_BARS"] = "1"   # switch off download progress bars, which clutter a classroom screen
+os.environ["TRANSFORMERS_VERBOSITY"] = "error"   # tell the libraries to print only real errors, not chatty notices
 
-import warnings
-warnings.filterwarnings("ignore")
+import warnings   # lets us silence harmless library warnings
+warnings.filterwarnings("ignore")   # keep the classroom output clean
 
-from transformers.utils import logging as hf_logging
-hf_logging.disable_progress_bar()
-hf_logging.set_verbosity_error()
+from transformers.utils import logging as hf_logging   # Hugging Face's own message controls
+hf_logging.disable_progress_bar()   # switch off its progress bars too
+hf_logging.set_verbosity_error()   # and tell it to print only real errors
 
-import torch
-from transformers import AutoModelForCausalLM, AutoTokenizer
+import torch   # the library the models actually run on
+from transformers import AutoModelForCausalLM, AutoTokenizer   # loads a published model and the tokenizer that belongs to it
 
-from lesson_data import EMI_QUESTION, RLHF_CANDIDATES, RLHF_COSTS
+from lesson_data import EMI_QUESTION, RLHF_CANDIDATES, RLHF_COSTS   # the question, the four candidate replies, and the costs table
 
 BASE = "Qwen/Qwen2.5-0.5B"                 # raw pretrained — step 1 only
 TUNED = "Qwen/Qwen2.5-0.5B-Instruct"       # the SAME model after steps 2 and 3
 
 
-def load(name):
-    tok = AutoTokenizer.from_pretrained(name)
-    mdl = AutoModelForCausalLM.from_pretrained(name, dtype=torch.float32)
+def load(name):   # a small helper that loads a model and its matching tokenizer
+    tok = AutoTokenizer.from_pretrained(name)   # fetch the tokenizer this model was trained with
+    mdl = AutoModelForCausalLM.from_pretrained(name, dtype=torch.float32)   # fetch the model itself, ready to run on the processor
     mdl.eval()                             # answering mode, not learning mode
-    return tok, mdl
+    return tok, mdl   # hand both back together
 
 
-def generate(tok, mdl, prompt, limit=60):
-    ids = tok(prompt, return_tensors="pt")
+def generate(tok, mdl, prompt, limit=60):   # a helper that asks a model to carry on from some text
+    ids = tok(prompt, return_tensors="pt")   # turn the text into the numbers the model reads
     with torch.no_grad():                  # predicting, not learning (file 11)
-        out = mdl.generate(**ids, max_new_tokens=limit, do_sample=False,
+        out = mdl.generate(**ids, max_new_tokens=limit, do_sample=False,   # let the model write its continuation, always taking the likeliest word
                            pad_token_id=tok.eos_token_id)
     new = out[0][ids["input_ids"].shape[1]:]   # keep only what it ADDED
-    return tok.decode(new, skip_special_tokens=True).strip()
+    return tok.decode(new, skip_special_tokens=True).strip()   # turn the added numbers back into readable text
 
 
-print(f"\n   base    : {BASE}")
-print(f"   tuned   : {TUNED}")
-print(f"   question: {EMI_QUESTION}")
+print(f"\n   base    : {BASE}")   # print which raw model we are about to use
+print(f"   tuned   : {TUNED}")   # print which tuned model we will compare it against
+print(f"   question: {EMI_QUESTION}")   # print the banking question we will ask both
 
 #  Same size, same family, same people trained both. The only difference is
 #  instruction tuning, so anything we see is caused by that.
@@ -83,10 +83,10 @@ print(f"   question: {EMI_QUESTION}")
 # ----------------------------------------------------------------------------
 #  PART 1 — The base model continues; it does not answer
 # ----------------------------------------------------------------------------
-print("\n1) THE BASE MODEL (loading...)")
-base_tok, base_mdl = load(BASE)
-for line in generate(base_tok, base_mdl, EMI_QUESTION).splitlines()[:5]:
-    print(f"   {line}")
+print("\n1) THE BASE MODEL (loading...)")   # a heading warning that loading takes a few seconds
+base_tok, base_mdl = load(BASE)   # load the raw pretrained model
+for line in generate(base_tok, base_mdl, EMI_QUESTION).splitlines()[:5]:   # ask it our question and take the first five lines of its reply
+    print(f"   {line}")   # print each of those lines
 
 #  Read that carefully. It did not answer — it produced more text of the kind
 #  that usually FOLLOWS a question on the internet: more questions. It is
@@ -98,11 +98,11 @@ for line in generate(base_tok, base_mdl, EMI_QUESTION).splitlines()[:5]:
 # ----------------------------------------------------------------------------
 #  PART 2 — The tuned model, asked the wrong way
 # ----------------------------------------------------------------------------
-print("\n2) THE TUNED MODEL, ASKED THE WRONG WAY (loading...)")
-tok, mdl = load(TUNED)
-raw_answer = generate(tok, mdl, EMI_QUESTION)
-for line in raw_answer.splitlines()[:4]:
-    print(f"   {line}")
+print("\n2) THE TUNED MODEL, ASKED THE WRONG WAY (loading...)")   # a heading warning that loading takes a few seconds
+tok, mdl = load(TUNED)   # load the instruction-tuned version of the same model
+raw_answer = generate(tok, mdl, EMI_QUESTION)   # ask it exactly as we asked the raw model, with no special wrapper
+for line in raw_answer.splitlines()[:4]:   # take the first four lines of its reply
+    print(f"   {line}")   # print each of those lines
 
 #  Better, but still not clean. Instruction tuning taught it to recognise a
 #  specific CONVERSATION FORMAT, and we did not use it. The training is there;
@@ -112,17 +112,17 @@ for line in raw_answer.splitlines()[:4]:
 # ----------------------------------------------------------------------------
 #  PART 3 — The same model, asked properly
 # ----------------------------------------------------------------------------
-chat = tok.apply_chat_template([{"role": "user", "content": EMI_QUESTION}],
+chat = tok.apply_chat_template([{"role": "user", "content": EMI_QUESTION}],   # wrap our question in the conversation format this model was tuned on
                                tokenize=False, add_generation_prompt=True)
-good_answer = generate(tok, mdl, chat, limit=80)
+good_answer = generate(tok, mdl, chat, limit=80)   # ask again, this time using that wrapper
 
-print("\n3) THE SAME MODEL, ASKED PROPERLY")
-print("   what we actually send now:")
-for line in chat.splitlines():
-    print(f"      {line!r}")
-print("\n   it replies:")
-for line in good_answer.splitlines()[:5]:
-    print(f"   {line}")
+print("\n3) THE SAME MODEL, ASKED PROPERLY")   # a heading for the properly-asked version
+print("   what we actually send now:")   # explain that we are about to show the invisible wrapper
+for line in chat.splitlines():   # go through the wrapper line by line
+    print(f"      {line!r}")   # print each line exactly, so the special markers are visible
+print("\n   it replies:")   # a heading for the reply
+for line in good_answer.splitlines()[:5]:   # take the first five lines of the reply
+    print(f"   {line}")   # print each of those lines
 
 #  THAT is instruction tuning. Same weights as part 2 — the only change is the
 #  wrapper. Those <|im_start|> markers are the format it was tuned on, and
@@ -133,18 +133,18 @@ for line in good_answer.splitlines()[:5]:
 # ----------------------------------------------------------------------------
 #  PART 4 — NOW CHECK WHETHER IT IS TRUE
 # ----------------------------------------------------------------------------
-print("\n4) IS IT TRUE?")
-print("   EMI, in Indian retail banking, is an EQUATED MONTHLY INSTALMENT:")
-print("   the fixed amount paid each month, part interest and part")
-print("   principal, until the loan is repaid.")
-correct = "equated monthly" in good_answer.lower()
-print(f"\n   did the model say that? {'YES' if correct else 'NO'}")
+print("\n4) IS IT TRUE?")   # a heading for the fact-check
+print("   EMI, in Indian retail banking, is an EQUATED MONTHLY INSTALMENT:")   # print the correct definition, first line
+print("   the fixed amount paid each month, part interest and part")   # second line
+print("   principal, until the loan is repaid.")   # third line
+correct = "equated monthly" in good_answer.lower()   # check whether the model's answer contains the right expansion
+print(f"\n   did the model say that? {'YES' if correct else 'NO'}")   # print that verdict plainly
 
-print("\n   the two wrong answers this file just produced:")
-for label, text in [("part 2", raw_answer), ("part 3", good_answer)]:
-    at = text.lower().find("emi")
-    snippet = (text[at:at + 58] if at >= 0 else text[:58]).replace("\n", " ")
-    print(f"      {label}: \"{snippet.strip()}...\"")
+print("\n   the two wrong answers this file just produced:")   # a heading for the two wrong answers
+for label, text in [("part 2", raw_answer), ("part 3", good_answer)]:   # go through the replies from part 2 and part 3
+    at = text.lower().find("emi")   # find where in the reply the term is defined
+    snippet = (text[at:at + 58] if at >= 0 else text[:58]).replace("\n", " ")   # pull out a short quote from that point, on one line
+    print(f"      {label}: \"{snippet.strip()}...\"")   # print which part it came from and what it claimed
 
 #  Two runs of ONE model, two DIFFERENT inventions, both delivered with total
 #  confidence. It is not misremembering a fact — there is no fact in there to
@@ -168,24 +168,24 @@ for label, text in [("part 2", raw_answer), ("part 3", good_answer)]:
 #  a worried customer" there is no single right answer — only better and worse
 #  ones. You cannot write the target, but a human CAN point at the better of
 #  two. That comparison is the signal, and that is the whole idea of RLHF.
-print("\n5) RLHF — THE FOUR STEPS")
-for step, text in [
+print("\n5) RLHF — THE FOUR STEPS")   # a heading for the four steps
+for step, text in [   # the four steps, each with a plain-English description
     ("1 SAMPLE ", "the model writes several replies to one prompt"),
     ("2 RANK   ", "a human puts them in order, best to worst"),
     ("3 REWARD ", "a second model learns to predict those rankings"),
     ("4 IMPROVE", "the first model is nudged towards high-scoring replies"),
 ]:
-    print(f"   {step}  {text}")
+    print(f"   {step}  {text}")   # print the step number and what happens in it
 
 
-def reward(text):
+def reward(text):   # our stand-in for a model trained to predict what humans prefer
     #  our stand-in for a trained reward model, scoring what a human would like
-    score = 0.0
+    score = 0.0   # start the score at zero
     if "equated monthly" in text.lower():          # the correct expansion
-        score += 3.0
-    if "interest" in text.lower() and "principal" in text.lower():
+        score += 3.0   # reward getting the correct expansion of the term
+    if "interest" in text.lower() and "principal" in text.lower():   # check whether the reply explains both halves of a payment
         score += 2.0                               # a complete explanation
-    words = text.lower().split()
+    words = text.lower().split()   # split into words, so we can check for padding and repetition
     if words:
         score += len(set(words)) / len(words) * 2.0   # dislike repetition
     return score - max(0, len(words) - 60) * 0.05     # dislike rambling

@@ -30,7 +30,7 @@
 #  judgement, which is the point — most of this job is not code.
 # ============================================================================
 
-from lesson_data import (FS_FAILURES, RED_LINES, STILL_MISSING,
+from lesson_data import (FS_FAILURES, RED_LINES, STILL_MISSING,   # every table this file needs, from the shared data file
                          TECHNIQUE_ROUTING, USE_CASES)
 
 
@@ -39,10 +39,10 @@ from lesson_data import (FS_FAILURES, RED_LINES, STILL_MISSING,
 # ----------------------------------------------------------------------------
 #  Each scored 0-3 on: messy text input, human still signs, mistake
 #  recoverable. A low total is not "hard" — it is "wrong tool".
-print("\n1) SCORING REAL USE CASES")
-print(f"   {'USE CASE':<38}{'TEXT':>5}{'HUMAN':>7}{'RECOV':>7}{'TOTAL':>7}  BUILD")
-for name, text, human, recoverable, day in USE_CASES:
-    print(f"   {name:<38}{text:>5}{human:>7}{recoverable:>7}"
+print("\n1) SCORING REAL USE CASES")   # a heading for the scoring table
+print(f"   {'USE CASE':<38}{'TEXT':>5}{'HUMAN':>7}{'RECOV':>7}{'TOTAL':>7}  BUILD")   # column headings for the table below
+for name, text, human, recoverable, day in USE_CASES:   # go through the ten banking jobs
+    print(f"   {name:<38}{text:>5}{human:>7}{recoverable:>7}"   # print the job, its three scores, the total, and where we build it
           f"{text + human + recoverable:>7}  {day}")
 
 #  READ THE BOTTOM THREE ROWS. They score zero on "messy text" and zero on
@@ -59,13 +59,13 @@ for name, text, human, recoverable, day in USE_CASES:
 # ----------------------------------------------------------------------------
 #  PART 2 — The cheapest technique that actually works
 # ----------------------------------------------------------------------------
-print("\n2) THE CHEAPEST THING THAT WORKS")
-print(f"   {'JOB':<38}CHEAPEST TOOL")
-for job, tool, _note in TECHNIQUE_ROUTING:
-    print(f"   {job:<38}{tool}")
-print()
-for job, _tool, note in TECHNIQUE_ROUTING:
-    print(f"   {job:<38}{note}")
+print("\n2) THE CHEAPEST THING THAT WORKS")   # a heading for the technique-matching table
+print(f"   {'JOB':<38}CHEAPEST TOOL")   # column headings for the table below
+for job, tool, _note in TECHNIQUE_ROUTING:   # go through the seven jobs
+    print(f"   {job:<38}{tool}")   # print the job and the cheapest tool that actually solves it
+print()   # a blank line, to separate the table from the notes
+for job, _tool, note in TECHNIQUE_ROUTING:   # go through the same seven jobs again
+    print(f"   {job:<38}{note}")   # print the note explaining why that tool is enough
 
 #  THREE OF THESE SEVEN WERE FINISHED ON DAY 1 with scikit-learn. Reach for an
 #  LLM there and you are paying per token, adding latency and giving up
@@ -86,15 +86,15 @@ WORKING_DAYS = 250                         # ASSUMPTION
 MODEL_COST_USD = 112.0                     # MEASURED in file 15
 USD_TO_INR = 88.0                          # ASSUMPTION: moves daily
 
-hours = COMPLAINTS_PER_DAY * MINUTES_SAVED * WORKING_DAYS / 60
-value = hours * HOURLY_COST
-cost = MODEL_COST_USD * 12 * USD_TO_INR
+hours = COMPLAINTS_PER_DAY * MINUTES_SAVED * WORKING_DAYS / 60   # total hours saved in a year, converting minutes to hours
+value = hours * HOURLY_COST   # what those hours are worth at the assumed rate
+cost = MODEL_COST_USD * 12 * USD_TO_INR   # what the model costs for a year, converted into rupees
 
-print("\n3) SIZING COMPLAINT ROUTING")
-print(f"   hours saved per year: {hours:,.0f}")
-print(f"   value of those hours: Rs.{value:,.0f}")
-print(f"   model cost per year : Rs.{cost:,.0f}")
-print(f"   ratio               : {value / cost:,.0f}x")
+print("\n3) SIZING COMPLAINT ROUTING")   # a heading for the business case
+print(f"   hours saved per year: {hours:,.0f}")   # print the hours saved
+print(f"   value of those hours: Rs.{value:,.0f}")   # print what they are worth
+print(f"   model cost per year : Rs.{cost:,.0f}")   # print what the model costs
+print(f"   ratio               : {value / cost:,.0f}x")   # print the ratio between the two
 
 #  The model is not the expensive part. It is nowhere near it. Almost every
 #  failed LLM project failed on integration, change management and data
@@ -109,11 +109,11 @@ print(f"   ratio               : {value / cost:,.0f}x")
 # ----------------------------------------------------------------------------
 #  PART 4 — How these projects fail
 # ----------------------------------------------------------------------------
-print("\n4) HOW THEY FAIL, AND THE CONTROL FOR EACH")
-for name, what, control in FS_FAILURES:
-    print(f"   {name}")
-    print(f"      what : {what}")
-    print(f"      fix  : {control}")
+print("\n4) HOW THEY FAIL, AND THE CONTROL FOR EACH")   # a heading for the failure modes
+for name, what, control in FS_FAILURES:   # go through the four ways these projects fail
+    print(f"   {name}")   # print the name of this failure
+    print(f"      what : {what}")   # print what actually goes wrong
+    print(f"      fix  : {control}")   # print the control that manages it
 
 #  Every one has a control, and every control is a topic later in this course.
 #  None of them is solved by choosing a better model.
@@ -122,17 +122,17 @@ for name, what, control in FS_FAILURES:
 # ----------------------------------------------------------------------------
 #  PART 5 — The red lines
 # ----------------------------------------------------------------------------
-print("\n5) WHERE AN LLM MUST NEVER DECIDE")
-for line in RED_LINES:
-    words, current = line.split(), "   - "
+print("\n5) WHERE AN LLM MUST NEVER DECIDE")   # a heading for the red lines
+for line in RED_LINES:   # go through the four rules
+    words, current = line.split(), "   - "   # split the rule into words, and start the first line with a dash
     for word in words:                     # wrap neatly at the margin
-        if len(current) + len(word) > 74:
-            print(current)
-            current = "     " + word
-        else:
-            current += (" " if current.strip() else "") + word
-    print(current)
-    print()
+        if len(current) + len(word) > 74:   # this word would push the line past the margin
+            print(current)   # so print the line we have built so far
+            current = "     " + word   # and start a fresh, indented line with this word
+        else:   # the word still fits
+            current += (" " if current.strip() else "") + word   # so add it to the line we are building
+    print(current)   # print whatever is left over at the end
+    print()   # a blank line between rules
 
 #  NOTICE THE PATTERN. An LLM may DRAFT, SUMMARISE and EXPLAIN around every
 #  one of these. It just may not DECIDE. That single distinction keeps most FS
@@ -142,14 +142,14 @@ for line in RED_LINES:
 # ----------------------------------------------------------------------------
 #  PART 6 — What you can build now, and what comes next
 # ----------------------------------------------------------------------------
-print("\n6) AFTER TWO DAYS YOU CAN ALREADY:")
-for item in ["classify and route text", "score sentiment", "extract entities",
+print("\n6) AFTER TWO DAYS YOU CAN ALREADY:")   # a heading for what two days already enable
+for item in ["classify and route text", "score sentiment", "extract entities",   # five things the class can now do
              "measure similarity between documents", "predict token cost"]:
-    print(f"   - {item}")
+    print(f"   - {item}")   # print each one as a bullet
 
-print("\n   STILL MISSING, and where it arrives:")
-for gap, day in STILL_MISSING:
-    print(f"   {gap:<42} -> {day}")
+print("\n   STILL MISSING, and where it arrives:")   # a heading for what is still missing
+for gap, day in STILL_MISSING:   # go through the five gaps
+    print(f"   {gap:<42} -> {day}")   # print the gap and which day fills it
 
 #  Tomorrow, Day 3, we make the first real API call and start tracing it. From
 #  that point every LLM call in this course is observable — because a call you
