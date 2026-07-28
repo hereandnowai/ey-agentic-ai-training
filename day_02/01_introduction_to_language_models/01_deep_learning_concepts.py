@@ -33,44 +33,44 @@
 
 import os                                  # set options before TensorFlow starts
 os.environ["TF_CPP_MIN_LOG_LEVEL"] = "3"   # hide TensorFlow's start-up noise
-os.environ["TF_ENABLE_ONEDNN_OPTS"] = "0"
+os.environ["TF_ENABLE_ONEDNN_OPTS"] = "0"   # switch off one more start-up notice from TensorFlow
 
-import warnings
+import warnings   # lets us silence harmless library warnings
 warnings.filterwarnings("ignore")          # keep the classroom output clean
 
-import absl.logging
-absl.logging.set_verbosity(absl.logging.ERROR)
+import absl.logging   # the logger TensorFlow uses underneath
+absl.logging.set_verbosity(absl.logging.ERROR)   # tell that logger to print only real errors
 
-import numpy as np
-import tensorflow as tf
+import numpy as np   # a library for working with lists of numbers
+import tensorflow as tf   # the deep learning library we build the network with
 
-tf.get_logger().setLevel("ERROR")
+tf.get_logger().setLevel("ERROR")   # silence the last chatty logger
 np.random.seed(42)                         # fixed randomness, so your numbers
 tf.random.set_seed(42)                     # match these notes exactly
 
 
-def sigmoid(x):
+def sigmoid(x):   # a helper that squashes any number into the range 0 to 1
     #  squashes any number into the range 0 to 1 — the classic S-curve
-    return 1 / (1 + np.exp(-x))
+    return 1 / (1 + np.exp(-x))   # the S-shaped curve: big numbers approach 1, very negative ones approach 0
 
 
 # ----------------------------------------------------------------------------
 #  PART 1 — One neuron, built by hand
 # ----------------------------------------------------------------------------
 #  A loan application described by three scores, each between 0 and 1.
-FEATURES = ["income", "low debt", "credit history"]
+FEATURES = ["income", "low debt", "credit history"]   # the names of the three things we know about this applicant
 inputs = np.array([0.8, 0.3, 0.9])         # this applicant's three scores
 weights = np.array([0.5, 0.2, 0.3])        # how much the neuron cares about each
 bias = -0.4                                # a constant nudge, here cautious
 
-print("\n1) ONE NEURON, BY HAND")
-for name, value, weight in zip(FEATURES, inputs, weights):
-    print(f"   {name:<16}{value:.1f} x {weight:.1f} = {value * weight:.2f}")
+print("\n1) ONE NEURON, BY HAND")   # a heading for this first part
+for name, value, weight in zip(FEATURES, inputs, weights):   # walk the three names, scores and importances together
+    print(f"   {name:<16}{value:.1f} x {weight:.1f} = {value * weight:.2f}")   # print each score multiplied by how much it counts
 
 total = np.dot(inputs, weights) + bias     # multiply, add up, add the bias
-print(f"   total + bias ({bias})   = {total:.3f}")
-print(f"   after squashing        = {sigmoid(total):.3f}")
-print(f"   >> {sigmoid(total):.0%} chance this loan is good")
+print(f"   total + bias ({bias})   = {total:.3f}")   # print the three contributions added up, plus the constant nudge
+print(f"   after squashing        = {sigmoid(total):.3f}")   # print that total after squashing it into a 0-to-1 range
+print(f"   >> {sigmoid(total):.0%} chance this loan is good")   # read the squashed number as a percentage chance
 
 #  That is a complete neuron. Multiply, add, squash. Nothing else.
 #  The three weights are the only things that will ever change.
@@ -79,13 +79,13 @@ print(f"   >> {sigmoid(total):.0%} chance this loan is good")
 # ----------------------------------------------------------------------------
 #  PART 2 — The activation, and why a network is useless without one
 # ----------------------------------------------------------------------------
-print("\n2) THE SQUASHING STEP")
-print(f"   {'RAW':<9}{'SIGMOID':<11}{'RELU':<9}READING")
-for raw in [-4.0, -1.0, 0.0, 1.0, 4.0]:
-    s = sigmoid(raw)
-    reading = ("confident no" if s < 0.2 else
+print("\n2) THE SQUASHING STEP")   # a heading for the squashing part
+print(f"   {'RAW':<9}{'SIGMOID':<11}{'RELU':<9}READING")   # column headings for the table below
+for raw in [-4.0, -1.0, 0.0, 1.0, 4.0]:   # five raw scores, from very negative to very positive
+    s = sigmoid(raw)   # squash this raw score into the 0-to-1 range
+    reading = ("confident no" if s < 0.2 else   # turn the squashed number into a plain-English reading
                "confident yes" if s > 0.8 else "unsure")
-    print(f"   {raw:<9.1f}{s:<11.3f}{max(0.0, raw):<9.1f}{reading}")
+    print(f"   {raw:<9.1f}{s:<11.3f}{max(0.0, raw):<9.1f}{reading}")   # print the raw score, both squashing methods, and the reading
 
 #  SIGMOID turns a score into a probability — good for a final answer.
 #  RELU just deletes negatives. Fast, and used in hidden layers.
@@ -106,18 +106,18 @@ y = np.array([1, 1, 1, 0, 0, 0])               # 1 = approve, 0 = decline
 w, b = 0.0, 0.0                                # the neuron knows nothing yet
 LEARNING_RATE = 2.0                            # how big a correction to make
 
-print("\n3) WATCHING IT LEARN (starts at w=0.0, b=0.0)")
-print(f"   {'ROUND':<8}{'WEIGHT':<10}{'BIAS':<10}LOSS")
-for step in range(301):
+print("\n3) WATCHING IT LEARN (starts at w=0.0, b=0.0)")   # a heading for the learning part
+print(f"   {'ROUND':<8}{'WEIGHT':<10}{'BIAS':<10}LOSS")   # column headings for the table below
+for step in range(301):   # correct the neuron three hundred times
     predictions = sigmoid(X * w + b)       # the neuron's current guesses
     error = predictions - y                # how far off each guess was
-    if step % 60 == 0:
+    if step % 60 == 0:   # report progress every sixty rounds rather than every single one
         loss = np.mean(error ** 2)         # one number for "how wrong"
-        print(f"   {step:<8}{w:<10.3f}{b:<10.3f}{loss:.4f}")
+        print(f"   {step:<8}{w:<10.3f}{b:<10.3f}{loss:.4f}")   # print the round number, the current weight and bias, and how wrong it is
     w -= LEARNING_RATE * np.mean(error * X)   # nudge each number in the
     b -= LEARNING_RATE * np.mean(error)       # direction that reduces the loss
 
-print(f"   final: a high income now scores {sigmoid(0.9 * w + b):.0%},"
+print(f"   final: a high income now scores {sigmoid(0.9 * w + b):.0%},"   # print what the trained neuron now says about a high and a low income
       f" a low one {sigmoid(0.1 * w + b):.0%}")
 
 #  Nobody told it "high income is good". It started at zero, was wrong 300
@@ -127,20 +127,20 @@ print(f"   final: a high income now scores {sigmoid(0.9 * w + b):.0%},"
 # ----------------------------------------------------------------------------
 #  PART 4 — The same thing, in three lines of Keras
 # ----------------------------------------------------------------------------
-print("\n4) THE SAME NEURON IN KERAS")
-print(f"   {'STEP SIZE':<12}{'ROUNDS':<9}{'HIGH INCOME':<13}LOW INCOME")
+print("\n4) THE SAME NEURON IN KERAS")   # a heading for the library version
+print(f"   {'STEP SIZE':<12}{'ROUNDS':<9}{'HIGH INCOME':<13}LOW INCOME")   # column headings for the table below
 for step_size in [0.001, 0.2]:             # the library default, then ours
     np.random.seed(42)                     # rebuild identically each time
-    tf.random.set_seed(42)
-    model = tf.keras.Sequential([
+    tf.random.set_seed(42)   # fix TensorFlow's randomness too, so both runs start identically
+    model = tf.keras.Sequential([   # build the same one-neuron network, using the library
         tf.keras.layers.Input(shape=(1,)),              # one input: income
         tf.keras.layers.Dense(1, activation="sigmoid"),  # one neuron
     ])
-    model.compile(loss="binary_crossentropy",
+    model.compile(loss="binary_crossentropy",   # tell it how to measure wrongness and how big a correction to make
                   optimizer=tf.keras.optimizers.Adam(learning_rate=step_size))
     model.fit(X, y, epochs=300, verbose=0)   # part 3's loop, done for us
-    high, low = model.predict(np.array([0.9, 0.1]), verbose=0).flatten()
-    print(f"   {step_size:<12}{300:<9}{high:<13.0%}{low:.0%}")
+    high, low = model.predict(np.array([0.9, 0.1]), verbose=0).flatten()   # ask the trained network about a high income and a low one
+    print(f"   {step_size:<12}{300:<9}{high:<13.0%}{low:.0%}")   # print the step size used and both answers
 
 #  Same neuron, same 300 rounds. Only the step size changed, and read what
 #  it did to the answer.

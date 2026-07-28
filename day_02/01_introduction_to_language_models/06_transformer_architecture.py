@@ -29,9 +29,9 @@
 #     honest scorecard against recurrence.
 # ============================================================================
 
-import numpy as np
+import numpy as np   # a library for working with grids of numbers
 
-np.random.seed(42)
+np.random.seed(42)   # fix the randomness so your numbers match these notes
 
 
 # ----------------------------------------------------------------------------
@@ -71,7 +71,7 @@ print("""
 # ----------------------------------------------------------------------------
 #  PART 2 — The problem that "all at once" creates
 # ----------------------------------------------------------------------------
-print("\n2) THE PROBLEM WITH LOOKING ALL AT ONCE")
+print("\n2) THE PROBLEM WITH LOOKING ALL AT ONCE")   # a heading for the problem that reading all at once creates
 
 #  An RNN knows word order for free: it reads left to right, so position is
 #  built into the process. A transformer reads everything simultaneously, so
@@ -81,9 +81,9 @@ print("\n2) THE PROBLEM WITH LOOKING ALL AT ONCE")
 #      "the bank approved the loan"
 #      "loan the approved bank the"
 #  We are straight back to Day 1's bag of words, which is not progress.
-print("   to a transformer with no position information, these are the same:")
-print("      the bank approved the loan")
-print("      loan the approved bank the")
+print("   to a transformer with no position information, these are the same:")   # explain what a transformer sees without position information
+print("      the bank approved the loan")   # the sentence in its proper order
+print("      loan the approved bank the")   # the same words shuffled — indistinguishable, without positions
 
 
 # ----------------------------------------------------------------------------
@@ -92,30 +92,30 @@ print("      loan the approved bank the")
 #  Give every POSITION its own signature of numbers, and add it to the word's
 #  embedding. Now "the" at position 0 and "the" at position 3 arrive at
 #  attention as different things.
-def positional_encoding(position, dims):
+def positional_encoding(position, dims):   # a helper giving every position its own signature of numbers
     #  each pair of slots uses a sine and a cosine at a different frequency
-    encoding = np.zeros(dims)
-    for i in range(0, dims, 2):
-        angle = position / (10000 ** (i / dims))
-        encoding[i] = np.sin(angle)
-        if i + 1 < dims:
-            encoding[i + 1] = np.cos(angle)
-    return encoding
+    encoding = np.zeros(dims)   # start with a row of zeros, one slot per number we need
+    for i in range(0, dims, 2):   # fill the slots two at a time, each pair at a different frequency
+        angle = position / (10000 ** (i / dims))   # work out the angle for this pair of slots
+        encoding[i] = np.sin(angle)   # even slots use a sine wave
+        if i + 1 < dims:   # only if there is an odd slot left to fill
+            encoding[i + 1] = np.cos(angle)   # odd slots use a cosine wave
+    return encoding   # hand back the finished signature for this position
 
 
 WORDS = ["the", "bank", "approved", "the", "loan"]   # note "the" appears twice
-DIMS = 8
+DIMS = 8   # how many numbers each signature holds, kept small so it prints readably
 
-print("\n3) POSITIONAL ENCODING")
-print(f"   {'POS':<6}{'WORD':<11}SIGNATURE (first 6 numbers)")
-for pos, word in enumerate(WORDS):
-    signature = positional_encoding(pos, DIMS)
-    print(f"   {pos:<6}{word:<11}"
+print("\n3) POSITIONAL ENCODING")   # a heading for the position signatures
+print(f"   {'POS':<6}{'WORD':<11}SIGNATURE (first 6 numbers)")   # column headings for the table below
+for pos, word in enumerate(WORDS):   # number the words, so each one knows its position
+    signature = positional_encoding(pos, DIMS)   # work out this position's signature
+    print(f"   {pos:<6}{word:<11}"   # print the position, the word, and the first six of its numbers
           + "  ".join(f"{v:+.2f}" for v in signature[:6]))
 
-gap = np.abs(positional_encoding(0, DIMS)
+gap = np.abs(positional_encoding(0, DIMS)   # measure how far apart the signatures of position 0 and position 3 are
              - positional_encoding(3, DIMS)).sum()
-print(f"\n   the two copies of 'the' differ by {gap:.2f} in total")
+print(f"\n   the two copies of 'the' differ by {gap:.2f} in total")   # print that difference, which is why the two 'the's are tellable apart
 
 #  Same word, different signatures. Once added to the embedding, the model can
 #  tell them apart — it knows one belongs to the subject and one to the object.
@@ -130,15 +130,15 @@ print(f"\n   the two copies of 'the' differ by {gap:.2f} in total")
 # ----------------------------------------------------------------------------
 #  PART 4 — The honest scorecard
 # ----------------------------------------------------------------------------
-print("\n4) TRANSFORMER vs RECURRENCE")
-print(f"   {'PROPERTY':<24}{'RNN / LSTM':<24}TRANSFORMER")
-for prop, rnn, tfm in [
+print("\n4) TRANSFORMER vs RECURRENCE")   # a heading for the scorecard
+print(f"   {'PROPERTY':<24}{'RNN / LSTM':<24}TRANSFORMER")   # column headings for the table below
+for prop, rnn, tfm in [   # four properties, each compared across the two approaches
     ("long distances", "poor — we measured it", "excellent — one hop"),
     ("parallelisable", "no — fatal for scale", "yes — the whole point"),
     ("cost as text grows", "linear but sequential", "quadratic but parallel"),
     ("knows word order", "built in", "added by positional encoding"),
 ]:
-    print(f"   {prop:<24}{rnn:<24}{tfm}")
+    print(f"   {prop:<24}{rnn:<24}{tfm}")   # print the property and how each approach handles it
 
 #  READ THE THIRD ROW CAREFULLY, because it is the transformer's real cost.
 #  Every word looking at every other word means 100 words = 10,000 comparisons,

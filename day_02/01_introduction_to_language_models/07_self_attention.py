@@ -31,34 +31,34 @@
 #     above, solved and inspectable.
 # ============================================================================
 
-import numpy as np
+import numpy as np   # a library for working with grids of numbers
 
-np.random.seed(42)
+np.random.seed(42)   # fix the randomness so your numbers match these notes
 
 
-def softmax(x):
+def softmax(x):   # a helper turning a row of scores into percentages that add up to 100%
     #  turn a row of scores into percentages that add up to 100%
     shifted = x - x.max(axis=-1, keepdims=True)   # keeps the maths stable
-    e = np.exp(shifted)
-    return e / e.sum(axis=-1, keepdims=True)
+    e = np.exp(shifted)   # make every score positive in a way that keeps the ordering
+    return e / e.sum(axis=-1, keepdims=True)   # divide each by the row total, so the row adds up to 1
 
 
 # ----------------------------------------------------------------------------
 #  PART 1 — The sentence as numbers
 # ----------------------------------------------------------------------------
-WORDS = ["the", "bank", "approved", "the", "loan"]
-EMBEDDINGS = np.array([
+WORDS = ["the", "bank", "approved", "the", "loan"]   # the five-word sentence we work through by hand
+EMBEDDINGS = np.array([   # each word as four numbers, written out below
     [0.1, 0.0, 0.1, 0.0],      # "the"      glue word, little meaning
     [0.9, 0.8, 0.1, 0.2],      # "bank"     an institution
     [0.2, 0.1, 0.9, 0.7],      # "approved" an action
     [0.1, 0.0, 0.1, 0.0],      # "the"      the same glue word again
     [0.8, 0.9, 0.2, 0.3],      # "loan"     a product, deliberately near "bank"
 ])
-n, d_model = EMBEDDINGS.shape
+n, d_model = EMBEDDINGS.shape   # find out how many words there are and how many numbers describe each
 
-print("\n1) THE SENTENCE AS NUMBERS")
-for word, vector in zip(WORDS, EMBEDDINGS):
-    print(f"   {word:<11}{vector}")
+print("\n1) THE SENTENCE AS NUMBERS")   # a heading for the starting numbers
+for word, vector in zip(WORDS, EMBEDDINGS):   # walk the words and their numbers together
+    print(f"   {word:<11}{vector}")   # print each word next to its four numbers
 
 #  "bank" and "loan" have similar numbers on purpose — they are related.
 #  Both copies of "the" are identical here: we left positional encoding out
@@ -76,10 +76,10 @@ Q = EMBEDDINGS @ W_query       # every word asks its question
 K = EMBEDDINGS @ W_key         # every word advertises what it offers
 V = EMBEDDINGS @ W_value       # every word carries its content
 
-print("\n2) THREE VIEWS OF EACH WORD")
-print(f"   {'WORD':<11}QUERY (what I am looking for)")
-for word, q in zip(WORDS, Q):
-    print(f"   {word:<11}{np.round(q, 2)}")
+print("\n2) THREE VIEWS OF EACH WORD")   # a heading for the three views
+print(f"   {'WORD':<11}QUERY (what I am looking for)")   # column headings for the table below
+for word, q in zip(WORDS, Q):   # walk the words and their questions together
+    print(f"   {word:<11}{np.round(q, 2)}")   # print each word next to the question it is asking
 
 #  These three weight matrices are exactly what training adjusts. Nothing else
 #  in attention is learned — the rest is fixed arithmetic.
@@ -92,10 +92,10 @@ scores = Q @ K.T               # every query against every key
 scaled = scores / np.sqrt(d_model)   # step 3: keep the numbers manageable
 weights = softmax(scaled)      # step 4: turn them into percentages
 
-print("\n3) WHO LOOKS AT WHOM (as percentages)")
-print(f"   {'':<11}" + "".join(f"{w:>9}" for w in WORDS))
-for i, word in enumerate(WORDS):
-    print(f"   {word:<11}" + "".join(f"{weights[i][j]:>8.0%} " for j in range(n)))
+print("\n3) WHO LOOKS AT WHOM (as percentages)")   # a heading for the attention grid
+print(f"   {'':<11}" + "".join(f"{w:>9}" for w in WORDS))   # print the column headings, one per word
+for i, word in enumerate(WORDS):   # one row of the grid per word
+    print(f"   {word:<11}" + "".join(f"{weights[i][j]:>8.0%} " for j in range(n)))   # print the word, then how much of its attention went to each other word
 
 #  Read a ROW as: "when processing this word, how much does each other word
 #  matter to me?" Every row adds up to 100%.
@@ -110,12 +110,12 @@ for i, word in enumerate(WORDS):
 # ----------------------------------------------------------------------------
 #  PART 4 — Mix the values (step 5)
 # ----------------------------------------------------------------------------
-output = weights @ V
+output = weights @ V   # blend the words' content together, weighted by those percentages
 
-print("\n4) THE RESULT")
-print(f"   {'WORD':<11}{'BEFORE':<26}AFTER")
-for i, word in enumerate(WORDS):
-    print(f"   {word:<11}{str(np.round(EMBEDDINGS[i], 2)):<26}"
+print("\n4) THE RESULT")   # a heading for the result
+print(f"   {'WORD':<11}{'BEFORE':<26}AFTER")   # column headings for the before-and-after table
+for i, word in enumerate(WORDS):   # go through the words one at a time
+    print(f"   {word:<11}{str(np.round(EMBEDDINGS[i], 2)):<26}"   # print the word, its numbers before attention, and after
           f"{np.round(output[i], 2)}")
 
 #  Every word now carries a blend of the words it attended to. The word "loan"
@@ -130,9 +130,9 @@ for i, word in enumerate(WORDS):
 #  The weights above came from RANDOM matrices, so they mean nothing yet. Here
 #  we hand-build embeddings resembling what a TRAINED model would hold, to
 #  show what attention looks like once it works.
-SENTENCE = ["the", "bank", "approved", "loan", "because", "it", "had",
+SENTENCE = ["the", "bank", "approved", "loan", "because", "it", "had",   # a nine-word sentence containing the pronoun we want resolved
             "credit", "history"]
-TRAINED = np.array([
+TRAINED = np.array([   # hand-built numbers resembling what a TRAINED model would hold
     [0.10, 0.10, 0.10, 0.10, 0.10, 0.00],   # the
     [0.90, 0.20, 0.10, 0.80, 0.10, 0.00],   # bank
     [0.10, 0.90, 0.10, 0.10, 0.20, 0.00],   # approved
@@ -145,19 +145,19 @@ TRAINED = np.array([
 ])
 SHARPNESS = 6.0                # trained models are far more confident than random ones
 
-trained_weights = softmax(TRAINED @ TRAINED.T * SHARPNESS
+trained_weights = softmax(TRAINED @ TRAINED.T * SHARPNESS   # run the same attention maths on those trained-looking numbers
                           / np.sqrt(TRAINED.shape[1]))
-it_row = trained_weights[SENTENCE.index("it")]
+it_row = trained_weights[SENTENCE.index("it")]   # pull out just the row showing where the word 'it' looked
 
-print("\n5) WHAT DOES 'it' POINT AT?")
-print("   'the bank approved the loan because IT had a strong credit history'")
-for word, weight in zip(SENTENCE, it_row):
-    mark = "  <- itself" if word == "it" else ""
-    print(f"   {word:<10}{weight:>5.0%}  {'#' * int(weight * 60)}{mark}")
+print("\n5) WHAT DOES 'it' POINT AT?")   # a heading for the pronoun question
+print("   'the bank approved the loan because IT had a strong credit history'")   # show the sentence we are asking about
+for word, weight in zip(SENTENCE, it_row):   # walk every word and how much attention 'it' gave it
+    mark = "  <- itself" if word == "it" else ""   # flag the word 'it' itself, since every word attends to itself somewhat
+    print(f"   {word:<10}{weight:>5.0%}  {'#' * int(weight * 60)}{mark}")   # print the word, its share of attention, and a bar you can eyeball
 
-others = sorted(((w, s) for w, s in zip(SENTENCE, it_row) if w != "it"),
+others = sorted(((w, s) for w, s in zip(SENTENCE, it_row) if w != "it"),   # sort every word except 'it' itself, strongest attention first
                 key=lambda pair: -pair[1])
-print(f"\n   ignoring itself, 'it' points at '{others[0][0]}' "
+print(f"\n   ignoring itself, 'it' points at '{others[0][0]}' "   # print the winner and the runner-up, so the margin is visible
       f"({others[0][1]:.0%}) against '{others[1][0]}' ({others[1][1]:.0%})")
 
 #  Every token attends to itself somewhat — that is normal.

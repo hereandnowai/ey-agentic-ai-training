@@ -34,16 +34,16 @@
 #     then convert tokens into money.
 # ============================================================================
 
-import os
-os.environ["TRANSFORMERS_VERBOSITY"] = "error"
-os.environ["TOKENIZERS_PARALLELISM"] = "false"
-os.environ["HF_HUB_DISABLE_PROGRESS_BARS"] = "1"
+import os   # lets us set options before the libraries load
+os.environ["TRANSFORMERS_VERBOSITY"] = "error"   # tell the libraries to print only real errors, not chatty notices
+os.environ["TOKENIZERS_PARALLELISM"] = "false"   # avoid a noisy threading warning from the tokenizer library
+os.environ["HF_HUB_DISABLE_PROGRESS_BARS"] = "1"   # switch off download progress bars, which clutter a classroom screen
 
-import warnings
-warnings.filterwarnings("ignore")
+import warnings   # lets us silence harmless library warnings
+warnings.filterwarnings("ignore")   # keep the classroom output clean
 
-from collections import Counter
-from transformers import AutoTokenizer
+from collections import Counter   # a handy tool for counting how often things appear
+from transformers import AutoTokenizer   # fetches the exact tokenizer any published model was trained with
 
 from lesson_data import TOKENIZER_SAMPLES   # text in five styles and languages
 
@@ -52,36 +52,36 @@ from lesson_data import TOKENIZER_SAMPLES   # text in five styles and languages
 #  PART 1 — Building BPE by hand
 # ----------------------------------------------------------------------------
 #  A tiny corpus where "loan" is common and its variants are rarer.
-corpus = ["loan"] * 8 + ["loans"] * 5 + ["loaned"] * 3 + ["low"] * 4
+corpus = ["loan"] * 8 + ["loans"] * 5 + ["loaned"] * 3 + ["low"] * 4   # a tiny word list where 'loan' is common and its variants are rarer
 words = [list(w) + ["</w>"] for w in corpus]   # start from characters
 
-print("\n1) BPE BY HAND")
-print(f"   corpus: {dict(Counter(corpus))}")
-print(f"   'loan' starts as: {' '.join(words[0])}")
-print(f"\n   {'MERGE':<7}{'PAIR':<20}{'SEEN':<7}'loan' NOW")
-for step in range(1, 7):
-    pairs = Counter()
+print("\n1) BPE BY HAND")   # a heading for the by-hand version
+print(f"   corpus: {dict(Counter(corpus))}")   # show the word list and how often each word appears
+print(f"   'loan' starts as: {' '.join(words[0])}")   # show 'loan' as it starts out, split into single characters
+print(f"\n   {'MERGE':<7}{'PAIR':<20}{'SEEN':<7}'loan' NOW")   # column headings for the table below
+for step in range(1, 7):   # do six rounds of merging
+    pairs = Counter()   # start a fresh count of every neighbouring pair
     for word in words:                     # count every adjacent pair
-        for i in range(len(word) - 1):
-            pairs[(word[i], word[i + 1])] += 1
-    if not pairs:
-        break
+        for i in range(len(word) - 1):   # look at each neighbouring pair inside this word
+            pairs[(word[i], word[i + 1])] += 1   # record that we saw this pair once more
+    if not pairs:   # nothing left to merge
+        break   # so stop early
     best, count = pairs.most_common(1)[0]  # the most frequent pair wins
-    merged = best[0] + best[1]
+    merged = best[0] + best[1]   # glue the two winning symbols into one new symbol
 
-    rebuilt = []
+    rebuilt = []   # somewhere to rebuild the word list with that pair merged
     for word in words:                     # glue that pair together everywhere
-        new_word, i = [], 0
-        while i < len(word):
-            if i < len(word) - 1 and (word[i], word[i + 1]) == best:
-                new_word.append(merged)
-                i += 2
-            else:
-                new_word.append(word[i])
-                i += 1
-        rebuilt.append(new_word)
-    words = rebuilt
-    print(f"   {step:<7}{str(best):<20}{count:<7}{' '.join(words[0])}")
+        new_word, i = [], 0   # build this word up again, symbol by symbol
+        while i < len(word):   # walk along the word
+            if i < len(word) - 1 and (word[i], word[i + 1]) == best:   # we have found the winning pair right here
+                new_word.append(merged)   # add the merged symbol instead of the two originals
+                i += 2   # and skip past both of them
+            else:   # this is not the winning pair
+                new_word.append(word[i])   # so keep the symbol exactly as it is
+                i += 1   # and move along one
+        rebuilt.append(new_word)   # store the rebuilt word
+    words = rebuilt   # the word list is now one merge further along
+    print(f"   {step:<7}{str(best):<20}{count:<7}{' '.join(words[0])}")   # print the round, the winning pair, its count, and how 'loan' looks now
 
 #  "loan" started as four separate characters and became a SINGLE token,
 #  purely because it appeared often. Nobody added it to a list.
@@ -95,10 +95,10 @@ for step in range(1, 7):
 gpt2 = AutoTokenizer.from_pretrained("gpt2")           # BPE
 bert = AutoTokenizer.from_pretrained("bert-base-uncased")   # WordPiece
 
-print("\n2) GPT-2 (BPE) vs BERT (WordPiece)")
-for label in ["plain English", "rare words"]:
-    text = TOKENIZER_SAMPLES[label]
-    print(f"\n   {label}: {text[:56]}")
+print("\n2) GPT-2 (BPE) vs BERT (WordPiece)")   # a heading for the comparison between two real tokenizers
+for label in ["plain English", "rare words"]:   # two of the sample styles from the shared data file
+    text = TOKENIZER_SAMPLES[label]   # look this sample up
+    print(f"\n   {label}: {text[:56]}")   # print which style it is and the first part of the text
     print(f"      gpt2: {gpt2.tokenize(text)[:10]}")
     print(f"      bert: {bert.tokenize(text)[:10]}")
 

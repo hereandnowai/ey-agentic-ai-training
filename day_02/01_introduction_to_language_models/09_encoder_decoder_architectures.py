@@ -27,30 +27,30 @@
 #     GPT continuing text, and which family to pick for which job.
 # ============================================================================
 
-import os
-os.environ["TRANSFORMERS_VERBOSITY"] = "error"
-os.environ["TOKENIZERS_PARALLELISM"] = "false"
-os.environ["HF_HUB_DISABLE_PROGRESS_BARS"] = "1"
+import os   # lets us set options before the libraries load
+os.environ["TRANSFORMERS_VERBOSITY"] = "error"   # tell the libraries to print only real errors, not chatty notices
+os.environ["TOKENIZERS_PARALLELISM"] = "false"   # avoid a noisy threading warning from the tokenizer library
+os.environ["HF_HUB_DISABLE_PROGRESS_BARS"] = "1"   # switch off download progress bars, which clutter a classroom screen
 
-import warnings
-warnings.filterwarnings("ignore")
+import warnings   # lets us silence harmless library warnings
+warnings.filterwarnings("ignore")   # keep the classroom output clean
 
 from transformers import pipeline          # the easiest way to run a model
 
-WORDS = ["the", "bank", "approved", "the", "loan"]
+WORDS = ["the", "bank", "approved", "the", "loan"]   # the five-word sentence we draw the permission grid for
 
 
 # ----------------------------------------------------------------------------
 #  PART 1 — The mask
 # ----------------------------------------------------------------------------
-print("\n1) WHO MAY LOOK AT WHOM")
-for name, decoder in [("ENCODER (BERT)", False), ("DECODER (GPT)", True)]:
-    print(f"\n   {name}")
-    print(f"   {'':<11}" + "".join(f"{w:>10}" for w in WORDS))
-    for i, word in enumerate(WORDS):
-        cells = ["   HIDDEN" if decoder and j > i else "  allowed"
+print("\n1) WHO MAY LOOK AT WHOM")   # a heading for the permission grids
+for name, decoder in [("ENCODER (BERT)", False), ("DECODER (GPT)", True)]:   # draw the grid twice: once for each family, with different rules
+    print(f"\n   {name}")   # print which family this grid belongs to
+    print(f"   {'':<11}" + "".join(f"{w:>10}" for w in WORDS))   # print the column headings, one per word
+    for i, word in enumerate(WORDS):   # one row of the grid per word
+        cells = ["   HIDDEN" if decoder and j > i else "  allowed"   # for a decoder, hide anything that comes AFTER this word
                  for j in range(len(WORDS))]
-        print(f"   {word:<11}" + "".join(f"{c:>10}" for c in cells))
+        print(f"   {word:<11}" + "".join(f"{c:>10}" for c in cells))   # print the word and its whole row of allowed-or-hidden cells
 
 #  That triangle of HIDDEN cells is the whole difference. Same maths, one
 #  restriction — and it produces two model families with different jobs.
@@ -59,16 +59,16 @@ for name, decoder in [("ENCODER (BERT)", False), ("DECODER (GPT)", True)]:
 # ----------------------------------------------------------------------------
 #  PART 2 — An encoder uses BOTH sides
 # ----------------------------------------------------------------------------
-print("\n2) BERT FILLS IN A BLANK (first run downloads ~250 MB)")
-filler = pipeline("fill-mask", model="bert-base-uncased")
+print("\n2) BERT FILLS IN A BLANK (first run downloads ~250 MB)")   # a heading warning that the first run downloads a model
+filler = pipeline("fill-mask", model="bert-base-uncased")   # load a ready-made blank-filling model, in one line
 
-for sentence in [
+for sentence in [   # two sentences, each with a blank for the model to fill
     "The customer went to the [MASK] to deposit money.",
     "The [MASK] approved the housing loan application.",
 ]:
-    print(f"\n   {sentence}")
-    for guess in filler(sentence, top_k=3):
-        print(f"      {guess['token_str']:<14}{guess['score']:.0%}")
+    print(f"\n   {sentence}")   # show the sentence with its blank
+    for guess in filler(sentence, top_k=3):   # ask for the three words it thinks most likely
+        print(f"      {guess['token_str']:<14}{guess['score']:.0%}")   # print each suggested word and how confident it is
 
 #  It used the words on BOTH sides of the blank. "deposit money" comes AFTER
 #  the gap, and it is the strongest clue for "bank".
@@ -79,15 +79,15 @@ for sentence in [
 # ----------------------------------------------------------------------------
 #  PART 3 — A decoder continues text
 # ----------------------------------------------------------------------------
-print("\n3) GPT CONTINUES TEXT (first run downloads ~350 MB)")
-writer = pipeline("text-generation", model="distilgpt2")
+print("\n3) GPT CONTINUES TEXT (first run downloads ~350 MB)")   # a heading warning that the first run downloads a model
+writer = pipeline("text-generation", model="distilgpt2")   # load a ready-made text-continuing model, in one line
 
-for prompt in ["The bank approved the loan because",
+for prompt in ["The bank approved the loan because",   # two half-finished sentences for the model to carry on
                "To apply for a home loan, the customer must"]:
-    out = writer(prompt, max_new_tokens=14, do_sample=False,
+    out = writer(prompt, max_new_tokens=14, do_sample=False,   # ask it to add fourteen more words, always taking the likeliest
                  pad_token_id=50256)
-    print(f"\n   prompt   : {prompt}")
-    print(f"   continued: {out[0]['generated_text']}")
+    print(f"\n   prompt   : {prompt}")   # show the half-sentence we gave it
+    print(f"   continued: {out[0]['generated_text']}")   # show what it produced
 
 #  This is Day 1 file 15's n-gram idea done properly: predict the next token,
 #  append it, repeat. What changed is that the prediction now comes from
@@ -99,8 +99,8 @@ for prompt in ["The bank approved the loan because",
 # ----------------------------------------------------------------------------
 #  PART 4 — Which family for which job
 # ----------------------------------------------------------------------------
-print("\n4) CHOOSING A FAMILY")
-for family, examples, does, use_for in [
+print("\n4) CHOOSING A FAMILY")   # a heading for the guidance on choosing
+for family, examples, does, use_for in [   # the three families, each with examples and what it is for
     ("ENCODER-ONLY", "BERT, RoBERTa", "understands text",
      "classification, search, embeddings, NER"),
     ("DECODER-ONLY", "GPT, Claude, Llama", "generates text",
@@ -108,10 +108,10 @@ for family, examples, does, use_for in [
     ("ENCODER-DECODER", "T5, BART", "transforms text",
      "translation, summarisation, rewriting"),
 ]:
-    print(f"\n   {family}")
-    print(f"      examples: {examples}")
-    print(f"      it      : {does}")
-    print(f"      use for : {use_for}")
+    print(f"\n   {family}")   # print the family name
+    print(f"      examples: {examples}")   # print some well-known models in this family
+    print(f"      it      : {does}")   # print what it fundamentally does
+    print(f"      use for : {use_for}")   # print the jobs it suits
 
 #  THE PRACTICAL POINT FOR A BANK. If your job is "sort these complaints" or
 #  "find the matching document", an ENCODER is the right tool: smaller,

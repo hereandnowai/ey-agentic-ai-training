@@ -27,7 +27,7 @@
 #     ever wrote any of it, so it can be shared and edited freely.
 # ============================================================================
 
-import numpy as np
+import numpy as np   # a library for working with grids and lists of numbers
 
 
 # ----------------------------------------------------------------------------
@@ -41,7 +41,7 @@ import numpy as np
 #  With 150 the same model behaves much more like a real one, which is why
 #  file 02's accuracy is believable rather than a suspicious 100%.
 # ----------------------------------------------------------------------------
-LOAN_MESSAGES = [
+LOAN_MESSAGES = [   # fifty messages about loans, written out below
     "I want to apply for a home loan",
     "what is the interest rate on a personal loan",
     "my loan application is still pending approval",
@@ -94,7 +94,7 @@ LOAN_MESSAGES = [
     "I need a balance transfer quote from you",
 ]
 
-CARD_MESSAGES = [
+CARD_MESSAGES = [   # fifty messages about cards, written out below
     "my debit card is not working at the ATM",
     "I want to increase my credit card limit",
     "please block my card immediately",
@@ -147,7 +147,7 @@ CARD_MESSAGES = [
     "please confirm my card has been permanently closed",
 ]
 
-FRAUD_MESSAGES = [
+FRAUD_MESSAGES = [   # fifty messages about fraud, written out below
     "someone made an unauthorised transaction on my account",
     "I received a suspicious call asking for my OTP",
     "there are unknown charges on my statement",
@@ -201,12 +201,12 @@ FRAUD_MESSAGES = [
 ]
 
 #  (message, label) pairs, ready to unpack. Files 02 and 12 use this directly.
-COMPLAINTS = ([(m, "loan") for m in LOAN_MESSAGES]
+COMPLAINTS = ([(m, "loan") for m in LOAN_MESSAGES]   # tag every message with the team it belongs to, then join the three lists
               + [(m, "card") for m in CARD_MESSAGES]
               + [(m, "fraud") for m in FRAUD_MESSAGES])
 
 #  A handful the model has never seen, for testing at the end of a lesson.
-UNSEEN_MESSAGES = [
+UNSEEN_MESSAGES = [   # six extra messages the models never train on, kept back for testing
     "my mastercard will not work at the till",
     "seeking finance to purchase a property",
     "a stranger has emptied my savings account",
@@ -219,7 +219,7 @@ UNSEEN_MESSAGES = [
 # ----------------------------------------------------------------------------
 #  ACCOUNT TRANSACTION SEQUENCES — used by files 03 and 04
 # ----------------------------------------------------------------------------
-def make_overdraft_data(n_accounts=3000, n_transactions=6, seed=42):
+def make_overdraft_data(n_accounts=3000, n_transactions=6, seed=42):   # a helper that invents accounts and marks which ones went overdrawn
     """Simulate accounts and label the ones that ever went overdrawn.
 
     Returns (sequences, labels) where sequences is n_accounts x n_transactions
@@ -230,22 +230,22 @@ def make_overdraft_data(n_accounts=3000, n_transactions=6, seed=42):
     ORDER can give a different answer, so a model that ignores order cannot
     do better than guessing. That is the whole point of files 03 and 04.
     """
-    rng = np.random.default_rng(seed)
-    amounts = [-300, -200, -100, 100, 200, 300]
-    sequences = rng.choice(amounts, size=(n_accounts, n_transactions))
-    labels = (np.cumsum(sequences, axis=1).min(axis=1) < 0).astype(int)
-    return sequences, labels
+    rng = np.random.default_rng(seed)   # a random number source, fixed so the same accounts appear every run
+    amounts = [-300, -200, -100, 100, 200, 300]   # the six possible transaction amounts; negative means money going out
+    sequences = rng.choice(amounts, size=(n_accounts, n_transactions))   # pick amounts at random to fill one row per account
+    labels = (np.cumsum(sequences, axis=1).min(axis=1) < 0).astype(int)   # add each row up as you go, and mark 1 if it ever dipped below zero
+    return sequences, labels   # hand back the transactions and their answers
 
 
 # ----------------------------------------------------------------------------
 #  THE RUNNING ATTENTION EXAMPLE — used by files 07 and 08
 # ----------------------------------------------------------------------------
-ATTENTION_WORDS = ["the", "bank", "approved", "the", "loan"]
+ATTENTION_WORDS = ["the", "bank", "approved", "the", "loan"]   # the five-word sentence files 07 and 08 both work on
 
 #  Two sentences where the word "bank" means completely different things.
 #  A fixed embedding (Day 1 file 08) must give both the same vector; attention
 #  is what lets the model tell them apart.
-BANK_SENTENCES = [
+BANK_SENTENCES = [   # two sentences where the word 'bank' means completely different things
     "the bank approved the loan",
     "we sat on the river bank",
 ]
@@ -254,7 +254,7 @@ BANK_SENTENCES = [
 # ----------------------------------------------------------------------------
 #  TOKENIZER SAMPLES — used by file 10
 # ----------------------------------------------------------------------------
-TOKENIZER_SAMPLES = {
+TOKENIZER_SAMPLES = {   # the same kind of text in five styles and languages
     "plain English": "The bank approved the housing loan for the customer.",
     "Indian finance": "Priya paid the EMI of Rs.45,000 on a loan of Rs.85,00,000.",
     "rare words": "unaffordable mortgage prepayment securitisation",
@@ -267,7 +267,7 @@ TOKENIZER_SAMPLES = {
 #  THE MODEL LIFECYCLE — used by file 11
 # ----------------------------------------------------------------------------
 #  (stage, what happens, how often, where it is covered)
-LIFECYCLE = [
+LIFECYCLE = [   # the six stages of a model's life, with how often each one happens
     ("PRETRAINING", "read a large slice of the internet",
      "once, months", "file 12"),
     ("FINE-TUNING", "specialise on your own documents",
@@ -290,7 +290,7 @@ LIFECYCLE = [
 #  in COMPLETELY different words. The vocabulary barely overlaps, on purpose:
 #  that is what separates a model which memorised words from one which
 #  learned meaning.
-FINETUNE_TRAIN = [
+FINETUNE_TRAIN = [   # twelve labelled example messages for the fine-tuning demonstration
     ("my debit card is blocked", "card"),
     ("the atm ate my card", "card"),
     ("card declined at the shop", "card"),
@@ -304,7 +304,7 @@ FINETUNE_TRAIN = [
     ("money was stolen from my account", "fraud"),
     ("I got a phishing email", "fraud"),
 ]
-FINETUNE_TEST = [
+FINETUNE_TEST = [   # six test messages that mean the same things in completely different words
     ("my mastercard will not work at the till", "card"),
     ("cannot withdraw cash from the machine", "card"),
     ("seeking finance to purchase a property", "loan"),
@@ -314,7 +314,7 @@ FINETUNE_TEST = [
 ]
 
 #  Three ways to specialise a pretrained model, cheapest first.
-SPECIALISATION = [
+SPECIALISATION = [   # three ways to specialise a model, cheapest first
     ("FROZEN + HEAD", "train a small classifier on top; the big model never moves",
      "seconds", "any laptop", "keeps all general knowledge"),
     ("LoRA / ADAPTERS", "add small trainable pieces inside the frozen model",
@@ -327,10 +327,10 @@ SPECIALISATION = [
 # ----------------------------------------------------------------------------
 #  RLHF DEMO — used by file 13
 # ----------------------------------------------------------------------------
-EMI_QUESTION = "What is an EMI on a home loan?"
+EMI_QUESTION = "What is an EMI on a home loan?"   # the banking question files 13 asks its models
 
 #  Four replies of clearly different quality, for the best-of-n demonstration.
-RLHF_CANDIDATES = [
+RLHF_CANDIDATES = [   # four replies of clearly different quality, for the reward demonstration
     "EMI is a payment.",
     "An EMI is the fixed amount you pay every month on a loan.",
     "An EMI, or Equated Monthly Instalment, is the fixed amount you pay each "
@@ -339,7 +339,7 @@ RLHF_CANDIDATES = [
 ]
 
 #  The documented side effects of preference training.
-RLHF_COSTS = [
+RLHF_COSTS = [   # the four documented side effects of training on human preferences
     ("SYCOPHANCY",
      "raters preferred agreeable answers, so models learned to agree"),
     ("REWARD HACKING",
@@ -355,7 +355,7 @@ RLHF_COSTS = [
 #  THE MODEL ZOO — used by file 14
 # ----------------------------------------------------------------------------
 #  Public models whose config.json is only a few KB to download.
-HUB_MODELS = [
+HUB_MODELS = [   # five public models whose settings file is only a few kilobytes
     ("Qwen/Qwen2.5-0.5B-Instruct", "SLM · runs on a laptop"),
     ("google/gemma-3-270m", "SLM · runs on a phone"),
     ("distilgpt2", "a 2019 model, for scale"),
@@ -364,19 +364,19 @@ HUB_MODELS = [
 ]
 
 #  (name, bytes per parameter, note)
-PRECISIONS = [
+PRECISIONS = [   # four ways to store each number, and what each one costs
     ("float32", 4, "full precision · used for training"),
     ("float16", 2, "half precision · the normal way to serve"),
     ("int8", 1, "quantised · slight quality loss"),
     ("int4", 0.5, "heavily quantised · noticeable loss"),
 ]
 
-MODEL_SIZES = [("0.5B (Qwen small)", 0.5e9),
+MODEL_SIZES = [("0.5B (Qwen small)", 0.5e9),   # three realistic model sizes, in number of adjustable numbers
                ("7B (Llama/Mistral class)", 7e9),
                ("70B (Llama large)", 70e9)]
 
 #  (family, maker, weights, character)
-MODEL_FAMILIES = [
+MODEL_FAMILIES = [   # eight model families, who makes them, and whether you can download them
     ("GPT", "OpenAI", "closed", "the default commercial choice"),
     ("Claude", "Anthropic", "closed", "long context, careful instructions"),
     ("Gemini", "Google", "closed", "tight Google Cloud integration"),
@@ -393,7 +393,7 @@ MODEL_FAMILIES = [
 # ----------------------------------------------------------------------------
 #  Captured from OpenRouter's public catalogue on 2026-07-28, so the lesson
 #  still teaches when the network is blocked. Dollars per MILLION tokens.
-PRICE_FALLBACK = {
+PRICE_FALLBACK = {   # prices captured on the date below, used if the network is unavailable
     "anthropic/claude-sonnet-4.5": (3.000, 15.000, 1_000_000),
     "anthropic/claude-haiku-4.5": (1.000, 5.000, 200_000),
     "openai/gpt-4o": (2.500, 10.000, 128_000),
@@ -401,22 +401,22 @@ PRICE_FALLBACK = {
     "meta-llama/llama-3.1-8b-instruct": (0.050, 0.080, 131_072),
     "qwen/qwen-2.5-7b-instruct": (0.040, 0.100, 32_768),
 }
-PRICE_DATE = "2026-07-28"
+PRICE_DATE = "2026-07-28"   # the day those prices were true, so nobody mistakes them for current
 
-ROUTING_SYSTEM_PROMPT = (
+ROUTING_SYSTEM_PROMPT = (   # the instructions sent with every single routing request
     "You are a customer service assistant for a retail bank. Read the "
     "complaint below and reply with: (1) the team it should be routed to, "
     "from CARD, LOAN, FRAUD or OTHER; (2) an urgency from 1 to 5; (3) a "
     "one-sentence summary. Be concise and never invent account details."
 )
-ROUTING_EXAMPLE = (
+ROUTING_EXAMPLE = (   # one realistic customer complaint, used to count tokens
     "I have been trying to reach someone for three days. My card was declined "
     "at a petrol station on the 14th even though I had money in the account, "
     "and now I can see two charges of Rs.2,400 that I did not make. Please "
     "block the card and tell me how I get the money back."
 )
 
-SELECTION_STEPS = [
+SELECTION_STEPS = [   # the six steps of choosing a model, in the order they should happen
     ("1 RESIDENCY", "May this data leave our network? If no, you are "
                     "self-hosting. Choose from open-weight models only."),
     ("2 CONTEXT", "Does the longest realistic input fit? Pass or fail, "
@@ -436,7 +436,7 @@ SELECTION_STEPS = [
 #  BUSINESS USES — used by file 16
 # ----------------------------------------------------------------------------
 #  (use case, messy text?, human signs off?, mistake recoverable?, built on)
-USE_CASES = [
+USE_CASES = [   # ten real banking jobs, each scored against three simple tests
     ("Route incoming complaints", 3, 3, 3, "Day 8"),
     ("Summarise a call transcript", 3, 3, 3, "Day 4"),
     ("Answer 'where is my refund?'", 3, 2, 3, "Day 6"),
@@ -450,7 +450,7 @@ USE_CASES = [
 ]
 
 #  (job, cheapest thing that works, note)
-TECHNIQUE_ROUTING = [
+TECHNIQUE_ROUTING = [   # seven jobs and the cheapest technique that actually solves each one
     ("Route complaints to a team", "Day 1 classifier (file 11)",
      "no LLM needed — cents, milliseconds, auditable"),
     ("Find the angriest customers", "Day 1 sentiment (file 12)",
@@ -468,7 +468,7 @@ TECHNIQUE_ROUTING = [
 ]
 
 #  (failure mode, what it is, the control that manages it)
-FS_FAILURES = [
+FS_FAILURES = [   # four ways these projects fail, and the control that manages each
     ("HALLUCINATION",
      "confident, fluent, wrong — file 13 produces it twice on one term",
      "ground every answer in retrieved documents and cite them (Days 5-6)"),
@@ -483,7 +483,7 @@ FS_FAILURES = [
      "pin versions, keep an evaluation set, re-run it on changes (file 15)"),
 ]
 
-RED_LINES = [
+RED_LINES = [   # four places a language model must never be the decision-maker
     "Credit decisions — a customer has a right to an explanation, and 'the "
     "model said so' is not one. An LLM may draft the letter AFTER a human "
     "decides.",
@@ -496,7 +496,7 @@ RED_LINES = [
 ]
 
 #  What Days 1-2 already enable, and what is still missing.
-STILL_MISSING = [
+STILL_MISSING = [   # what Days 1 and 2 cannot yet do, and which day supplies it
     ("the model cannot see your documents", "Days 5-6 — retrieval and RAG"),
     ("the model cannot use tools or act", "Day 8 — agents"),
     ("the model has no memory between turns", "Day 9 — memory"),
@@ -508,12 +508,12 @@ STILL_MISSING = [
 # ----------------------------------------------------------------------------
 #  A quick self-check, so you can run this file on its own
 # ----------------------------------------------------------------------------
-if __name__ == "__main__":
-    print(f"  complaints      : {len(COMPLAINTS)}")
-    for team in ("loan", "card", "fraud"):
-        print(f"     {team:<8}      {sum(1 for _, t in COMPLAINTS if t == team)}")
-    seqs, labels = make_overdraft_data()
-    print(f"  overdraft rows  : {len(seqs)}  overdrawn {labels.mean():.0%}")
-    print(f"  hub models      : {len(HUB_MODELS)}")
-    print(f"  model families  : {len(MODEL_FAMILIES)}")
-    print(f"  use cases       : {len(USE_CASES)}")
+if __name__ == "__main__":   # this block runs only if you run THIS file directly, not when importing it
+    print(f"  complaints      : {len(COMPLAINTS)}")   # print how many complaint messages we hold in total
+    for team in ("loan", "card", "fraud"):   # go through the three teams
+        print(f"     {team:<8}      {sum(1 for _, t in COMPLAINTS if t == team)}")   # count and print how many messages belong to this team
+    seqs, labels = make_overdraft_data()   # build a sample batch of accounts, to check the helper works
+    print(f"  overdraft rows  : {len(seqs)}  overdrawn {labels.mean():.0%}")   # print how many accounts were made and what share went overdrawn
+    print(f"  hub models      : {len(HUB_MODELS)}")   # print how many models are listed for inspection
+    print(f"  model families  : {len(MODEL_FAMILIES)}")   # print how many model families are listed
+    print(f"  use cases       : {len(USE_CASES)}")   # print how many business use cases are listed
