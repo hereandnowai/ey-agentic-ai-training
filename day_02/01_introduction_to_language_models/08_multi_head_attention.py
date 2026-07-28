@@ -124,13 +124,13 @@ print(f"   identical? {one_head == four_heads}")   # check whether those two tot
 # ----------------------------------------------------------------------------
 print("\n5) HEADS IN REAL MODELS")   # a heading for the real-model table
 print(f"   {'MODEL':<16}{'WIDTH':<9}{'HEADS':<8}{'PER HEAD':<11}LAYERS")   # column headings for the table below
-for name, width, n_heads, layers in [
+for name, width, n_heads, layers in [   # four published models and their real configurations
     ("BERT base", 768, 12, 12),
     ("BERT large", 1024, 16, 24),
     ("GPT-2 small", 768, 12, 12),
     ("GPT-2 large", 1280, 20, 36),
 ]:
-    print(f"   {name:<16}{width:<9}{n_heads:<8}{width // n_heads:<11}{layers}")
+    print(f"   {name:<16}{width:<9}{n_heads:<8}{width // n_heads:<11}{layers}")   # print the model, its width, its head count, the split, and its depth
 
 #  Notice "per head" stays around 64 in every row. That is not a coincidence —
 #  it is a rule of thumb the field settled on. Bigger models add more heads

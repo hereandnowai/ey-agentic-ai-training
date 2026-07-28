@@ -186,15 +186,15 @@ def reward(text):   # our stand-in for a model trained to predict what humans pr
     if "interest" in text.lower() and "principal" in text.lower():   # check whether the reply explains both halves of a payment
         score += 2.0                               # a complete explanation
     words = text.lower().split()   # split into words, so we can check for padding and repetition
-    if words:
+    if words:   # only if the reply actually contains words, so we never divide by zero
         score += len(set(words)) / len(words) * 2.0   # dislike repetition
     return score - max(0, len(words) - 60) * 0.05     # dislike rambling
 
 
-print("\n   A RUNNABLE MINIATURE — 'best of n'")
-scored = sorted(((reward(c), c) for c in RLHF_CANDIDATES), reverse=True)
-for s, c in scored:
-    print(f"   {s:>6.2f}  {c if len(c) <= 58 else c[:55] + '...'}")
+print("\n   A RUNNABLE MINIATURE — 'best of n'")   # a heading for the runnable miniature
+scored = sorted(((reward(c), c) for c in RLHF_CANDIDATES), reverse=True)   # score all four candidate replies and sort the best to the top
+for s, c in scored:   # go through them in that order
+    print(f"   {s:>6.2f}  {c if len(c) <= 58 else c[:55] + '...'}")   # print the score and the reply, trimmed if it is long
 
 #  No weights were updated — we generated several replies and kept the best.
 #  Real RLHF folds that preference back INTO the weights, so the model
@@ -206,10 +206,10 @@ for s, c in scored:
 # ----------------------------------------------------------------------------
 #  PART 6 — What RLHF breaks
 # ----------------------------------------------------------------------------
-print("\n6) THE COSTS")
-for name, what in RLHF_COSTS:
-    print(f"   {name}")
-    print(f"      {what}")
+print("\n6) THE COSTS")   # a heading for the side effects
+for name, what in RLHF_COSTS:   # go through the four documented costs
+    print(f"   {name}")   # print the name of this side effect
+    print(f"      {what}")   # print the explanation underneath it
 
 #  None of these is a bug. Each is the model correctly optimising the
 #  objective it was given. That is why "what did you actually optimise for?"

@@ -101,7 +101,7 @@ for t in nlp(TEXT):                      # spaCy reads the whole sentence first
 # ----------------------------------------------------------------------------
 print("\n4) STEMMING vs LEMMATIZATION")   # a heading for the side-by-side comparison
 print(f"   {'WORD':<14} {'STEM (chopped)':<16} LEMMA (looked up)")   # column headings for the comparison table
-for w in ["business", "policies", "studies", "better", "was", "universities"]:
+for w in ["business", "policies", "studies", "better", "was", "universities"]:   # six words chosen to show the gap between the two methods
     print(f"   {w:<14} {stemmer.stem(w):<16} {nlp(w)[0].lemma_}")   # print the word, the chopped stub, and the looked-up dictionary form
 
 #  Middle column: "busi", "polici", "studi" — none are real words.

@@ -69,7 +69,7 @@ print("\n3) THE SAME WORD, TWO MODELS")   # a heading for the part about ID numb
 gpt2_id = gpt2.encode(WORD)[0]   # ask GPT-2 for the ID number it gives this word
 bert_id = bert.encode("loan", add_special_tokens=False)[0]   # ask BERT for the ID number IT gives the same word
 print(f"   gpt2 calls it {gpt2_id}, bert calls it {bert_id}")   # print both numbers side by side — they are different
-print(f"   gpt2 id {gpt2_id} decoded by BERT = {bert.decode([gpt2_id])!r}")
+print(f"   gpt2 id {gpt2_id} decoded by BERT = {bert.decode([gpt2_id])!r}")   # feed GPT-2's number to BERT and print the different word it reads
 
 #  Feed GPT-2's numbers to BERT and you get a different word entirely. The
 #  model does not error — it simply reads something else. This is why
@@ -79,22 +79,22 @@ print(f"   gpt2 id {gpt2_id} decoded by BERT = {bert.decode([gpt2_id])!r}")
 # ----------------------------------------------------------------------------
 #  PART 4 — Counting tokens for cost and for context limits
 # ----------------------------------------------------------------------------
-DOC = ("Dear customer, your housing loan application has been approved. "
+DOC = ("Dear customer, your housing loan application has been approved. "   # one realistic customer letter, written across two lines
        "The EMI of Rs.45,000 will be debited on the 5th of each month.")
-count = len(gpt2.encode(DOC))
+count = len(gpt2.encode(DOC))   # count how many pieces that letter costs
 PRICE = 3.00                              # dollars per million tokens, as an example
 
-print("\n4) COST AND CONTEXT")
-print(f"   this document = {count} tokens")
-for volume in [1_000, 100_000, 1_000_000]:
-    total = count * volume
-    print(f"   {volume:>9,} documents = {total:>12,} tokens"
+print("\n4) COST AND CONTEXT")   # a heading for the cost and context part
+print(f"   this document = {count} tokens")   # print the piece count for one letter
+for volume in [1_000, 100_000, 1_000_000]:   # three increasing volumes of letters
+    total = count * volume   # total pieces at this volume
+    print(f"   {volume:>9,} documents = {total:>12,} tokens"   # print the volume, the total pieces, and what they would cost
           f" = ${total / 1_000_000 * PRICE:,.2f}")
 
-print(f"\n   this model reads at most {gpt2.model_max_length:,} tokens at once")
-for copies in [1, 5, 10, 20]:
-    total = len(gpt2.encode(DOC * copies))
-    print(f"   {copies:>3} copies = {total:>6,} tokens  "
+print(f"\n   this model reads at most {gpt2.model_max_length:,} tokens at once")   # print the largest amount of text this model can read in one go
+for copies in [1, 5, 10, 20]:   # four increasing amounts of text
+    total = len(gpt2.encode(DOC * copies))   # count the pieces in that many copies of the letter
+    print(f"   {copies:>3} copies = {total:>6,} tokens  "   # print how many copies, how many pieces, and whether it still fits
           f"{'fits' if total <= 1024 else 'TOO LONG'}")
 
 #  IMPORTANT: that cost is an ESTIMATE using GPT-2's tokenizer. If your model

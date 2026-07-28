@@ -45,23 +45,23 @@ hf_logging.set_verbosity_error()   # and tell it to print only real errors
 
 from collections import Counter   # a handy tool for counting how often things appear
 from sentence_transformers import SentenceTransformer   # loads a model somebody else already trained on a lot of English
-from sklearn.feature_extraction.text import CountVectorizer
-from sklearn.linear_model import LogisticRegression
+from sklearn.feature_extraction.text import CountVectorizer   # the plain word-counting tool from Day 1
+from sklearn.linear_model import LogisticRegression   # the simple classifier, used identically by both approaches
 
-from lesson_data import FINETUNE_TEST, FINETUNE_TRAIN, SPECIALISATION
+from lesson_data import FINETUNE_TEST, FINETUNE_TRAIN, SPECIALISATION   # the twelve training examples, six test messages, and the three options
 
-train_x = [t for t, _ in FINETUNE_TRAIN]
-train_y = [l for _, l in FINETUNE_TRAIN]
-test_x = [t for t, _ in FINETUNE_TEST]
-test_y = [l for _, l in FINETUNE_TEST]
+train_x = [t for t, _ in FINETUNE_TRAIN]   # just the text of the training examples
+train_y = [l for _, l in FINETUNE_TRAIN]   # just the correct team for each of them
+test_x = [t for t, _ in FINETUNE_TEST]   # just the text of the test messages
+test_y = [l for _, l in FINETUNE_TEST]   # just the correct team for each of those
 
 
 # ----------------------------------------------------------------------------
 #  PART 1 — How hard is this test?
 # ----------------------------------------------------------------------------
-train_words = {w for t in train_x for w in t.lower().split()}
-test_words = {w for t in test_x for w in t.lower().split()}
-shared = train_words & test_words
+train_words = {w for t in train_x for w in t.lower().split()}   # every different word that appears anywhere in the training examples
+test_words = {w for t in test_x for w in t.lower().split()}   # every different word that appears anywhere in the test messages
+shared = train_words & test_words   # the words that appear in both sets
 
 print("\n1) HOW HARD IS THIS TEST?")   # a heading for how hard the test is
 print(f"   {len(train_x)} training examples, {len(test_x)} test messages")   # print how many examples we learn from and how many we test on

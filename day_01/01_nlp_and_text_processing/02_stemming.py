@@ -69,7 +69,7 @@ print("   after :", " ".join(porter.stem(t) for t in tokens))   # chop the endin
 #  PART 3 — The ugly side: where chopping goes wrong
 # ----------------------------------------------------------------------------
 print("\n3) WHERE STEMMING LOOKS SILLY")   # a heading for the part where chopping goes wrong
-for w in ["business", "policy", "policies", "analysis", "universe", "university"]:
+for w in ["business", "policy", "policies", "analysis", "universe", "university"]:   # six awkward words that chop badly
     print(f"   {w:<12} -> {porter.stem(w)}")   # show each awkward word next to the stub the chopper produced
 
 #  "business" -> "busi" and "policy" -> "polici" are not real words, which is

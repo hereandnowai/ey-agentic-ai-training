@@ -99,8 +99,8 @@ print("\n2) GPT-2 (BPE) vs BERT (WordPiece)")   # a heading for the comparison b
 for label in ["plain English", "rare words"]:   # two of the sample styles from the shared data file
     text = TOKENIZER_SAMPLES[label]   # look this sample up
     print(f"\n   {label}: {text[:56]}")   # print which style it is and the first part of the text
-    print(f"      gpt2: {gpt2.tokenize(text)[:10]}")
-    print(f"      bert: {bert.tokenize(text)[:10]}")
+    print(f"      gpt2: {gpt2.tokenize(text)[:10]}")   # show the first ten pieces GPT-2 cut this text into
+    print(f"      bert: {bert.tokenize(text)[:10]}")   # show the first ten pieces BERT cut the same text into
 
 #  BERT marks continuations with "##"; GPT-2 marks word starts with a leading
 #  space. Different conventions, identical idea.
@@ -111,12 +111,12 @@ for label in ["plain English", "rare words"]:   # two of the sample styles from 
 # ----------------------------------------------------------------------------
 #  PART 3 — Token count is your bill
 # ----------------------------------------------------------------------------
-print("\n3) WHAT DIFFERENT TEXT COSTS")
-print(f"   {'STYLE':<17}{'WORDS':<8}{'TOKENS':<9}TOKENS PER WORD")
-for label, text in TOKENIZER_SAMPLES.items():
-    n_words = max(1, len(text.split()))
-    n_tokens = len(gpt2.encode(text))
-    print(f"   {label:<17}{n_words:<8}{n_tokens:<9}{n_tokens / n_words:.1f}")
+print("\n3) WHAT DIFFERENT TEXT COSTS")   # a heading for the cost-per-style table
+print(f"   {'STYLE':<17}{'WORDS':<8}{'TOKENS':<9}TOKENS PER WORD")   # column headings for the table below
+for label, text in TOKENIZER_SAMPLES.items():   # go through all five styles and languages
+    n_words = max(1, len(text.split()))   # count the words, with a floor so we never divide by zero
+    n_tokens = len(gpt2.encode(text))   # count the pieces GPT-2 would charge for
+    print(f"   {label:<17}{n_words:<8}{n_tokens:<9}{n_tokens / n_words:.1f}")   # print the style, both counts, and the pieces used per word
 
 #  READ THE LAST COLUMN. Plain English costs a little over one token per word.
 #  Code costs more. Hindi costs FAR more, because GPT-2's vocabulary was built
@@ -131,16 +131,16 @@ for label, text in TOKENIZER_SAMPLES.items():
 # ----------------------------------------------------------------------------
 #  PART 4 — Turning tokens into money
 # ----------------------------------------------------------------------------
-COMPLAINT = ("Dear customer, your housing loan application has been approved. "
+COMPLAINT = ("Dear customer, your housing loan application has been approved. "   # one realistic customer letter, written across two lines
              "The EMI of Rs.45,000 will be debited on the 5th of each month.")
-tokens = len(gpt2.encode(COMPLAINT))
+tokens = len(gpt2.encode(COMPLAINT))   # count how many pieces that letter costs
 PRICE = 3.00                               # dollars per million tokens, example
 
-print("\n4) TOKENS INTO MONEY")
-print(f"   one message = {tokens} tokens")
-for volume in [1_000, 100_000, 1_000_000]:
-    total = tokens * volume
-    print(f"   {volume:>9,} messages = {total:>12,} tokens"
+print("\n4) TOKENS INTO MONEY")   # a heading for the money part
+print(f"   one message = {tokens} tokens")   # print the piece count for one letter
+for volume in [1_000, 100_000, 1_000_000]:   # three increasing volumes of letters
+    total = tokens * volume   # total pieces at this volume
+    print(f"   {volume:>9,} messages = {total:>12,} tokens"   # print the volume, the total pieces, and what they would cost
           f" = ${total / 1_000_000 * PRICE:,.2f}")
 
 #  That is an ESTIMATE using GPT-2's tokenizer. If your model is not GPT-2 the
