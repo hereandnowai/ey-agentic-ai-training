@@ -41,7 +41,8 @@ uv run python scripts/count_lines.py
 | `16_huggingface_tokenizers.py` | 84 | 71 | 155 |
 | `17_tiktoken.py` | 106 | 78 | 184 |
 | `18_sentencepiece.py` | 137 | 88 | 225 |
-| **18 files** | **1,563** | **1,345** | **2,916** |
+| `19_all_concepts_in_one_file.py` | 162 | 77 | 239 |
+| **19 files** | **1,725** | **1,422** | **3,155** |
 
 ### Data Ingestion and Processing
 
@@ -81,9 +82,9 @@ uv run python scripts/count_lines.py
 
 | Day | Files | Lines of code |
 |---|---:|---:|
-| Day 1 | 22 | 1,997 |
+| Day 1 | 23 | 2,159 |
 | Day 2 | 16 | 2,097 |
-| **Total** | **38** | **4,094** |
+| **Total** | **39** | **4,256** |
 
 ## Supporting code (not lessons)
 
