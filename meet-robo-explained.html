@@ -1,0 +1,1172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Meet Robo — 31 Ideas, One Story</title>
+<style>
+:root{
+  --bg:#0c1016; --bg-2:#131922;
+  --card:#181f2a; --card-2:#202936;
+  --ink:#f0f4fa; --ink-mid:#9fabbd; --ink-low:#66728a;
+  --line:#ffffff18;
+  --accent:#ffb347; --accent-2:#4ecdc4; --accent-3:#ff6b6b;
+  --font-display:"Trebuchet MS","Segoe UI",system-ui,sans-serif;
+  --font-body:system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:ui-monospace,"SF Mono",Menlo,monospace;
+  --ease:cubic-bezier(.25,.6,.3,1);
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);
+  font-family:var(--font-body);-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul{margin:0} ul{padding:0;list-style:none}
+button{font-family:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+.deck{position:absolute;inset:0}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;
+  padding:clamp(24px,4vw,52px) clamp(30px,5vw,80px) 64px;
+  opacity:0;pointer-events:none;z-index:1;
+  transform:translateY(2%) scale(.985);
+  transition:opacity .5s var(--ease), transform .5s var(--ease)}
+.slide.is-active{opacity:1;pointer-events:auto;transform:none;z-index:5}
+.slide.is-leaving{opacity:0;transform:translateY(-2%) scale(.985);z-index:4}
+
+.kicker{font:600 11px/1 var(--font-mono);letter-spacing:.16em;text-transform:uppercase;
+  color:var(--accent);margin-bottom:10px}
+.slide h2{font-family:var(--font-display);font-size:clamp(25px,3.4vw,40px);
+  font-weight:700;line-height:1.12;text-wrap:balance}
+.slide .sub{color:var(--ink-mid);margin-top:9px;font-size:clamp(13px,1.5vw,16px);max-width:74ch}
+.slide .body{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:18px 0}
+
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px 18px}
+.note{color:var(--ink-mid);font-size:13.5px;line-height:1.6}
+.mono{font-family:var(--font-mono)}
+.chip{display:inline-block;background:var(--card-2);border:1px solid var(--line);
+  border-radius:7px;padding:5px 10px;font:600 13.5px/1 var(--font-mono)}
+.chip.good{border-color:#4ecdc466;color:#a8f0e8}
+.chip.bad{border-color:#ff6b6b66;color:#ffb3b3}
+.chip.key{border-color:#ffb34777;color:#ffd9a0}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center;justify-content:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:100%}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;width:100%}
+.verdict{display:inline-flex;align-items:center;gap:6px;font:600 12px/1 var(--font-mono);
+  padding:6px 10px;border-radius:6px}
+.verdict.works{background:#4ecdc41f;color:#a8f0e8}
+.verdict.breaks{background:#ff6b6b1f;color:#ffb3b3}
+.lbl{font:600 10.5px/1 var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-low)}
+.big{font-family:var(--font-display);font-size:clamp(26px,3.6vw,42px);font-weight:700;line-height:1}
+svg{display:block;max-width:100%}
+
+.presenter{position:absolute;left:clamp(30px,5vw,80px);bottom:18px;z-index:25;
+  display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;
+  font:500 12px/1.4 var(--font-mono);color:var(--ink-low);pointer-events:none}
+.presenter b{font-family:var(--font-display);font-weight:600;font-size:13px;color:var(--ink-mid)}
+.presenter .sep{opacity:.4}
+.presenter a{color:var(--accent);text-decoration:none;pointer-events:auto}
+@media(max-width:760px){ .presenter{font-size:10.5px;gap:6px} }
+
+.progress-rail{position:absolute;top:0;left:0;right:0;height:3px;background:#ffffff12;z-index:30}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));
+  transition:width .5s var(--ease)}
+.hud{position:absolute;right:18px;bottom:16px;z-index:30;display:flex;align-items:center;gap:8px;
+  background:#ffffff0d;border:1px solid var(--line);backdrop-filter:blur(6px);
+  padding:7px 10px;border-radius:999px}
+.hud button{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);
+  background:transparent;color:var(--ink);font-size:15px;display:grid;place-items:center;
+  transition:background .15s,transform .15s}
+.hud button:hover{background:var(--accent);color:#12161d;transform:translateY(-2px)}
+.counter{font:700 13px/1 var(--font-mono);color:var(--accent);min-width:56px;text-align:center;
+  font-variant-numeric:tabular-nums}
+
+.overlay{position:absolute;inset:0;z-index:40;background:#000000d0;backdrop-filter:blur(8px);
+  display:none;align-items:center;justify-content:center;padding:40px}
+.overlay.is-open{display:flex}
+.grid-board{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;
+  max-width:1000px;width:100%;max-height:80vh;overflow-y:auto}
+.grid-card{text-align:left;padding:12px;border-radius:10px;border:1px solid var(--line);
+  background:var(--card);color:var(--ink);display:flex;flex-direction:column;gap:4px;
+  transition:transform .2s var(--ease),border-color .2s}
+.grid-card:hover{transform:translateY(-3px);border-color:var(--accent)}
+.grid-card span{font:600 10px/1 var(--font-mono);color:var(--ink-low);letter-spacing:.1em}
+.grid-card b{font-family:var(--font-display);font-size:13.5px}
+
+.animate-in{opacity:0;transform:translateY(16px)}
+.slide.is-active .animate-in{opacity:1;transform:none;
+  transition:opacity .55s var(--ease),transform .55s var(--ease)}
+.slide.is-active .animate-in:nth-child(1){transition-delay:.05s}
+.slide.is-active .animate-in:nth-child(2){transition-delay:.14s}
+.slide.is-active .animate-in:nth-child(3){transition-delay:.23s}
+.slide.is-active .animate-in:nth-child(4){transition-delay:.32s}
+
+/*  Ten of the slide scripts jump straight to their end state when motion is
+    reduced. The rest reveal with staggered timers; killing the durations
+    globally covers every slide at once and is safe for both kinds.  */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition-duration:.001ms!important;animation-duration:.001ms!important;
+    animation-iteration-count:1!important}
+  .animate-in{opacity:1!important;transform:none!important}
+}
+</style>
+</head>
+<body>
+
+<div class="progress-rail"><div class="progress-fill" id="progressFill"></div></div>
+<div class="deck" id="deck">
+
+<!-- 1 COVER -->
+<section class="slide" data-title="Meet Robo">
+  <div class="kicker animate-in">Days 1 &amp; 2 · 31 ideas, one story</div>
+  <div class="body">
+    <div style="width:100%;max-width:1000px">
+      <h2 class="animate-in" style="font-size:clamp(30px,5vw,58px)">Meet Robo.</h2>
+      <p class="animate-in sub" style="font-size:clamp(14px,1.8vw,19px)">
+        He has just been switched on. He has never read a book, never met a person.
+        He is not stupid — he is <em>empty</em>. This is how you teach him.
+      </p>
+      <div class="animate-in" style="margin-top:24px">
+        <svg viewBox="0 0 900 80" style="width:100%;height:80px">
+          <g id="coverSmear" font-family="ui-monospace,monospace" font-size="19" fill="#66728a"></g>
+          <g id="coverWords" font-family="ui-monospace,monospace" font-size="19" fill="#ffb347"></g>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 THE JOB -->
+<section class="slide" data-title="Robo's job">
+  <div class="kicker animate-in">00 · The job</div>
+  <h2 class="animate-in">Thousands of letters. Nobody to read them.</h2>
+  <div class="body">
+    <div style="width:100%;max-width:960px">
+      <svg viewBox="0 0 900 210" style="width:100%;height:auto" id="postSvg"></svg>
+      <p class="note" style="text-align:center;margin-top:8px">
+        Every day people write to the bank. <span class="mono">“My card doesn't work.”</span>
+        <span class="mono">“Where is my money?”</span> Far too many for people to read.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- 3 TOKENIZATION -->
+<section class="slide" data-title="1 · Cutting it up">
+  <div class="kicker animate-in">Chapter 1 · Cutting the sentence up</div>
+  <h2 class="animate-in">To Robo it is one long smear of letters.</h2>
+  <div class="body">
+    <div style="width:100%;max-width:940px">
+      <div class="panel" style="text-align:center;padding:22px">
+        <div class="lbl">What Robo sees</div>
+        <div class="mono" id="smearLine" style="font-size:clamp(16px,2.4vw,26px);margin-top:10px;
+             letter-spacing:.06em;color:var(--ink-mid)">mycarddoesnotwork</div>
+        <div class="row" id="cutRow" style="margin-top:18px"></div>
+      </div>
+      <div class="panel animate-in" style="margin-top:14px;border-color:#ff6b6b44">
+        <div class="verdict breaks">✕ but cutting on spaces alone breaks</div>
+        <p class="note" style="margin-top:8px">
+          <span class="mono">“Priya didn't pay”</span> → <span class="chip bad">didn't</span>
+          stays in one lump, and the word <b>not</b> is hidden inside it.
+          Robo has just lost the complaint.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 STEMMING vs LEMMA -->
+<section class="slide" data-title="2–3 · Chop or look up">
+  <div class="kicker animate-in">Chapters 2 &amp; 3 · Chop, or look it up</div>
+  <h2 class="animate-in">Two ways to see that words belong together.</h2>
+  <div class="body">
+    <div class="grid2" style="max-width:1000px">
+      <div class="panel">
+        <div class="lbl" style="color:var(--accent-3)">Chop the ends off</div>
+        <div id="stemRows" style="margin-top:10px"></div>
+        <div class="verdict breaks" style="margin-top:10px">✕ two ideas silently merged</div>
+      </div>
+      <div class="panel">
+        <div class="lbl" style="color:var(--accent-2)">Look it up in a dictionary</div>
+        <div id="lemmaRows" style="margin-top:10px"></div>
+        <div class="verdict works" style="margin-top:10px">✓ always a real word</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 STOP WORDS -->
+<section class="slide" data-title="4 · The word we deleted">
+  <div class="kicker animate-in">Chapter 4 · Throwing away the boring words</div>
+  <h2 class="animate-in">A complaint just turned into a compliment.</h2>
+  <div class="body">
+    <div style="width:100%;max-width:960px">
+      <div class="panel" style="text-align:center;padding:24px">
+        <div class="lbl">An angry customer wrote</div>
+        <div class="mono" id="negLine" style="font-size:clamp(14px,1.9vw,21px);line-height:2.3;
+             margin-top:12px"></div>
+      </div>
+      <p class="note animate-in" style="text-align:center;margin-top:14px;max-width:76ch;margin-inline:auto">
+        <b>not</b> was on the list of boring words. Robo deleted it — twice. Nothing beeped,
+        no red light came on. He quietly deleted the meaning.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 STRUCTURE -->
+<section class="slide" data-title="5 · Who did what">
+  <div class="kicker animate-in">Chapter 5 · Who did what to whom</div>
+  <h2 class="animate-in">Same five words. Opposite meaning.</h2>
+  <div class="body">
+    <div style="width:100%;max-width:1000px">
+      <svg viewBox="0 0 960 240" style="width:100%;height:auto" id="depSvg"
+           preserveAspectRatio="xMidYMid meet"></svg>
+      <p class="note animate-in" style="text-align:center;margin-top:6px">
+        One is a bank saying no to a person. The other is a person walking away from a bank.
+        They go to different teams in different buildings.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- 7 THE WALL -->
+<section class="slide" data-title="6 · The wall">
+  <div class="kicker animate-in">Chapter 6 · The wall Robo cannot climb</div>
+  <h2 class="animate-in">The perfect match scored nothing. The wrong answer won.</h2>
+  <div class="body">
+    <div style="width:100%;max-width:1000px">
+      <div class="grid2" style="gap:14px">
+        <div class="panel"><div class="lbl">A customer types</div>
+          <div class="mono" style="font-size:15px;margin-top:7px">“I want to apply for a
+            <b style="color:var(--accent)">home loan</b>”</div></div>
+        <div class="panel"><div class="lbl">The help page says</div>
+          <div class="mono" style="font-size:15px;margin-top:7px">“I need to request a
+            <b style="color:var(--accent)">housing mortgage</b>”</div></div>
+      </div>
+      <div class="panel animate-in" style="margin-top:12px;border-color:#ff6b6b44">
+        <div class="lbl" style="color:var(--accent-3)">And something completely unrelated</div>
+        <div class="mono" style="font-size:15px;margin-top:7px">“I
+          <b style="color:var(--accent-3)">want</b> to close my savings account”</div>
+      </div>
+      <div class="row" id="wallStats" style="margin-top:16px;gap:20px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 NUMBERS -->
+<section class="slide" data-title="7 · Words to numbers">
+  <div class="kicker animate-in">Chapter 7 · Turning words into numbers</div>
+  <h2 class="animate-in">Robo can only do arithmetic. So words must become numbers.</h2>
+  <div class="body">
+    <div style="width:100%;max-width:980px">
+      <svg viewBox="0 0 960 200" style="width:100%;height:auto" id="bowSvg"></svg>
+      <div class="panel animate-in" style="margin-top:10px;border-color:#ff6b6b44">
+        <div class="verdict breaks">✕ and the word order fell out</div>
+        <p class="note" style="margin-top:8px">
+          Both sentences produce <b style="color:var(--accent-3)">identical rows</b>.
+          He climbed one step and fell off another. The name is honest — it is a
+          <b>bag</b> of words. You tip them in and shake.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 THE MAP -->
+<section class="slide" data-title="8 · A map of meaning">
+  <div class="kicker animate-in">Chapter 8 · A map of meaning</div>
+  <h2 class="animate-in">Stop thinking of a word as letters. It is a place on a map.</h2>
+  <div class="body">
+    <div style="width:100%;max-width:1020px;display:grid;grid-template-columns:1.2fr .9fr;
+         gap:20px;align-items:center">
+      <svg viewBox="0 0 540 320" style="width:100%;height:auto" id="mapSvg"></svg>
+      <div>
+        <div class="panel" style="border-color:#4ecdc444">
+          <div class="verdict works">✓ the wall, cleared</div>
+          <p class="note" style="margin-top:9px">
+            <span class="mono">“my card got blocked”</span> finds
+            <span class="mono">“Steps to unblock your debit card”</span> —
+            sharing <b>almost no words</b>, but standing right next to each other on the map.
+          </p>
+        </div>
+        <p class="note" style="margin-top:12px">
+          “How similar are these two ideas?” has become “how far apart are these two places?”
+          — and distance is just subtraction.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 WORD2VEC -->
+<section class="slide" data-title="9 · Nobody drew the map">
+  <div class="kicker animate-in">Chapter 9 · Robo draws it himself</div>
+  <h2 class="animate-in">Who drew that map? Nobody did.</h2>
+  <p class="animate-in sub">Cover up a word. Guess it from its neighbours. Be wrong. Adjust. Repeat a few million times.</p>
+  <div class="body">
+    <div style="width:100%;max-width:1000px">
+      <div class="panel" style="padding:18px 20px">
+        <div class="lbl">A window slides over a mountain of old newspapers</div>
+        <div class="mono" id="w2vLine" style="font-size:clamp(13px,1.6vw,18px);line-height:2.4;
+             text-align:center;margin-top:10px"></div>
+      </div>
+      <div class="grid3" style="margin-top:14px">
+        <div class="panel"><div class="lbl">nearest to “oil”</div>
+          <div class="mono" style="margin-top:8px;font-size:13.5px;color:var(--accent)">
+            crude · gas · petroleum</div></div>
+        <div class="panel"><div class="lbl">nearest to “dollar”</div>
+          <div class="mono" style="margin-top:8px;font-size:13.5px;color:var(--accent)">
+            yen · currencies · sterling</div></div>
+        <div class="panel" style="border-color:#ffb34744"><div class="lbl">and sums with meaning</div>
+          <div class="mono" style="margin-top:8px;font-size:13.5px;line-height:1.8">
+            japan + dollar<br>− america<br><b style="color:var(--accent)">= tokyo · yen</b></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 THREE JOBS -->
+<section class="slide" data-title="11–13 · Three real jobs">
+  <div class="kicker animate-in">Chapters 11–13 · Three real jobs</div>
+  <h2 class="animate-in">Sort the post. Find the angriest. Pull out the facts.</h2>
+  <div class="body">
+    <div class="grid3" style="max-width:1060px">
+      <div class="panel"><div class="lbl" style="color:var(--accent)">Sorting the post</div>
+        <div id="clsBars" style="margin-top:10px"></div>
+        <p class="note" style="margin-top:9px;font-size:12.5px">Nobody wrote the rules.
+          He found the clues himself.</p></div>
+      <div class="panel"><div class="lbl" style="color:var(--accent)">Who is cross?</div>
+        <div id="sentRows" style="margin-top:10px"></div>
+        <p class="note" style="margin-top:9px;font-size:12.5px">The furious customer ranked
+          <b>third</b> — “help” and “money” are nice words.</p></div>
+      <div class="panel" style="border-color:#ff6b6b44">
+        <div class="lbl" style="color:var(--accent-3)">Hiding private details</div>
+        <div class="mono" id="redactLine" style="margin-top:10px;font-size:12.5px;line-height:1.9"></div>
+        <p class="note" style="margin-top:9px;font-size:12.5px">It <em>looks</em> hidden.
+          The town and the amount are still there.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 N-GRAMS -->
+<section class="slide" data-title="15 · Robo writes">
+  <div class="kicker animate-in">Chapter 15 · Robo writes something</div>
+  <h2 class="animate-in">He has a memory of two words.</h2>
+  <div class="body">
+    <div style="width:100%;max-width:1000px">
+      <div class="panel">
+        <div class="lbl">Watch the window he can see</div>
+        <div class="mono" id="driftLine" style="margin-top:12px;font-size:13.5px;line-height:2.1;
+             color:var(--ink-mid);min-height:5.5em"></div>
+      </div>
+      <p class="note animate-in" style="text-align:center;margin-top:12px;max-width:78ch;margin-inline:auto">
+        Every phrase sounds right. The whole thing is nonsense — it starts on a gas company and
+        ends somewhere else entirely. <b style="color:var(--accent)">Picking word 40, he can see
+        words 38 and 39. That is all.</b>
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- 13 THE NEURON -->
+<section class="slide" data-title="16–17 · The guessing machine">
+  <div class="kicker animate-in">Part two · Chapters 16–17</div>
+  <h2 class="animate-in">Guess. Be told you are wrong. Shift a little. Repeat.</h2>
+  <div class="body">
+    <div style="width:100%;max-width:1000px">
+      <svg viewBox="0 0 960 190" style="width:100%;height:auto" id="lossSvg"></svg>
+      <div class="grid2" style="margin-top:12px;gap:14px">
+        <div class="panel" style="border-color:#4ecdc444">
+          <div class="verdict works">✓ that is the whole idea</div>
+          <p class="note" style="margin-top:8px">Nobody gave it a rule. It was corrected three
+            hundred times until it stopped being wrong.</p></div>
+        <div class="panel" style="border-color:#ff6b6b44">
+          <div class="verdict breaks">✕ but it memorised the answers</div>
+          <p class="note" style="margin-top:8px">On letters it had seen: <b>100%</b>.
+            On new ones: <b>69%</b>. Only the second number was ever real.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 14 ORDER -->
+<section class="slide" data-title="18–19 · Reading in order">
+  <div class="kicker animate-in">Chapters 18–19 · Reading in order</div>
+  <h2 class="animate-in">Same six amounts. Opposite answers.</h2>
+  <div class="body">
+    <div style="width:100%;max-width:1000px">
+      <svg viewBox="0 0 960 220" style="width:100%;height:auto" id="orderSvg"></svg>
+      <p class="note animate-in" style="text-align:center;margin-top:8px;max-width:78ch;margin-inline:auto">
+        No machine that ignores order can <em>ever</em> tell those apart. Not a bigger one, not a
+        better-trained one. <b>It is impossible, not difficult.</b> So Robo learns to read one
+        thing at a time, remembering as he goes.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- 15 TRANSFORMER -->
+<section class="slide" data-title="21 · Everybody looks">
+  <div class="kicker animate-in">Chapter 21 · The invention that changed everything</div>
+  <h2 class="animate-in">Stop passing the message along a line.</h2>
+  <div class="body">
+    <div style="width:100%;max-width:1000px">
+      <svg viewBox="0 0 960 250" style="width:100%;height:auto" id="tfmSvg"></svg>
+      <p class="note animate-in" style="text-align:center;margin-top:6px;max-width:80ch;margin-inline:auto">
+        Word two cannot start until word one has finished — a thousand words means a thousand steps,
+        in order. Let <b style="color:var(--accent-2)">every word look at every other word at once</b>
+        and nothing is forgotten, because nothing has to travel.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- 16 ATTENTION -->
+<section class="slide" data-title="22 · The library">
+  <div class="kicker animate-in">Chapter 22 · Looking things up in a library</div>
+  <h2 class="animate-in">“The bank approved the loan because <em>it</em> had a strong credit history.”</h2>
+  <p class="animate-in sub">Does <b>it</b> mean the bank, or the loan? You knew instantly — by glancing back and deciding which words mattered.</p>
+  <div class="body">
+    <div style="width:100%;max-width:960px">
+      <div id="attnRows"></div>
+      <p class="note animate-in" style="text-align:center;margin-top:12px">
+        And you can <b>read</b> this. When it gets something wrong, it is one of the very few
+        windows into why.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- 17 TRAINED TO SOUND RIGHT -->
+<section class="slide" data-title="27–28 · Sounds right">
+  <div class="kicker animate-in">Chapters 27–28 · School, then being liked</div>
+  <h2 class="animate-in">Nobody ever trained it to be true.</h2>
+  <div class="body">
+    <div style="width:100%;max-width:1000px">
+      <div class="row" id="pipeRow" style="margin-bottom:16px;gap:12px"></div>
+      <div class="panel" style="border-color:#ff6b6b44;padding:18px 20px">
+        <div class="lbl">We asked one machine, twice, what an EMI is</div>
+        <div class="mono" id="emiLine" style="margin-top:12px;font-size:14px;line-height:2.1;
+             min-height:4.4em"></div>
+      </div>
+      <p class="note animate-in" style="text-align:center;margin-top:12px;max-width:80ch;margin-inline:auto">
+        It means <b style="color:var(--accent-2)">Equated Monthly Instalment</b>. Two different
+        inventions, one machine, one run, both delivered with total confidence. It is not
+        misremembering — <b>there is no fact in there to misremember.</b>
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- 18 RECAP -->
+<section class="slide" data-title="Recap · Three ideas">
+  <div class="kicker animate-in">Chapter 31 · The end of the beginning</div>
+  <h2 class="animate-in">Thirty-one chapters. Three ideas.</h2>
+  <div class="body">
+    <div style="width:100%;max-width:1000px">
+      <div id="recapRow" class="row" style="gap:14px"></div>
+      <div class="grid2" style="margin-top:20px;gap:16px">
+        <div class="panel" style="border-color:#4ecdc444">
+          <div class="lbl" style="color:var(--accent-2)">Robo may</div>
+          <p class="note" style="margin-top:8px">draft · summarise · sort · explain</p></div>
+        <div class="panel" style="border-color:#ff6b6b44">
+          <div class="lbl" style="color:var(--accent-3)">Robo may never</div>
+          <p class="note" style="margin-top:8px">decide a loan · publish a number ·
+            be the investigator</p></div>
+      </div>
+      <p class="note animate-in" style="text-align:center;margin-top:16px">
+        He cannot see your documents. He cannot pick up a tool. He cannot remember yesterday.
+        <b style="color:var(--accent)">Those gaps are the rest of the course.</b>
+      </p>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div class="presenter">
+  <b>Ruthran Raghavan</b><span class="sep">·</span><span>Chief AI Scientist</span>
+  <span class="sep">·</span>
+  <a href="https://ruthranraghavan.com" target="_blank" rel="noopener">ruthranraghavan.com</a>
+</div>
+
+<div class="hud">
+  <button id="overviewBtn" title="Overview (G)">⊞</button>
+  <button id="prevBtn" title="Previous (←)">‹</button>
+  <span class="counter" id="counter">01 / 01</span>
+  <button id="nextBtn" title="Next (→)">›</button>
+  <button id="fullscreenBtn" title="Fullscreen (F)">⛶</button>
+</div>
+
+<div class="overlay" id="overviewOverlay"><div class="grid-board" id="gridBoard"></div></div>
+
+<script>
+(function(){
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var counter = document.getElementById('counter');
+  var progressFill = document.getElementById('progressFill');
+  var overviewOverlay = document.getElementById('overviewOverlay');
+  var total = slides.length, current = 0;
+  var enterHooks = {}, leaveHooks = {};
+  window.onSlideEnter = function(i,fn){ (enterHooks[i]=enterHooks[i]||[]).push(fn); };
+  window.onSlideLeave = function(i,fn){ (leaveHooks[i]=leaveHooks[i]||[]).push(fn); };
+  function runHooks(m,i){ (m[i]||[]).forEach(function(f){ try{f();}catch(e){console.error(e);} }); }
+  window.reduced = function(){
+    return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; };
+
+  function go(i){
+    if(i<0||i>=total||i===current) return;
+    var prev = slides[current];
+    prev.classList.remove('is-active'); prev.classList.add('is-leaving');
+    setTimeout(function(){ prev.classList.remove('is-leaving'); },560);
+    runHooks(leaveHooks,current);
+    current = i;
+    slides[current].classList.add('is-active');
+    runHooks(enterHooks,current);
+    counter.textContent = String(current+1).padStart(2,'0')+' / '+String(total).padStart(2,'0');
+    progressFill.style.width = ((current+1)/total*100)+'%';
+  }
+  window.go = go;
+
+  document.getElementById('prevBtn').addEventListener('click',function(){go(current-1);});
+  document.getElementById('nextBtn').addEventListener('click',function(){go(current+1);});
+  document.addEventListener('keydown',function(e){
+    if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')) return;
+    if(e.key==='ArrowRight'||e.key===' '){ e.preventDefault(); go(current+1); }
+    else if(e.key==='ArrowLeft'){ e.preventDefault(); go(current-1); }
+    else if(e.key==='Home'){ go(0); } else if(e.key==='End'){ go(total-1); }
+    else if(e.key==='f'||e.key==='F'){ toggleFullscreen(); }
+    else if(e.key==='g'||e.key==='G'){ overviewOverlay.classList.toggle('is-open'); }
+    else if(e.key==='Escape'){ overviewOverlay.classList.remove('is-open'); }
+  });
+  document.addEventListener('click',function(e){
+    if(e.target.closest('.hud, .overlay, button, a, input, [data-no-advance]')) return;
+    go(current+1);
+  });
+  var tsx=null;
+  document.addEventListener('touchstart',function(e){tsx=e.touches[0].clientX;},{passive:true});
+  document.addEventListener('touchend',function(e){
+    if(tsx===null) return;
+    var dx=e.changedTouches[0].clientX-tsx;
+    if(Math.abs(dx)>60){ dx<0?go(current+1):go(current-1); } tsx=null;
+  },{passive:true});
+  function toggleFullscreen(){
+    if(!document.fullscreenElement){ document.documentElement.requestFullscreen &&
+      document.documentElement.requestFullscreen(); }
+    else { document.exitFullscreen && document.exitFullscreen(); }
+  }
+  document.getElementById('fullscreenBtn').addEventListener('click',toggleFullscreen);
+  document.getElementById('overviewBtn').addEventListener('click',function(){
+    overviewOverlay.classList.toggle('is-open'); });
+  overviewOverlay.addEventListener('click',function(e){
+    if(e.target===overviewOverlay) overviewOverlay.classList.remove('is-open'); });
+
+  var gridBoard = document.getElementById('gridBoard');
+  slides.forEach(function(s,idx){
+    var c = document.createElement('button'); c.className='grid-card';
+    c.innerHTML = '<span>'+String(idx+1).padStart(2,'0')+'</span><b>'+
+                  (s.dataset.title||'Slide '+(idx+1))+'</b>';
+    c.addEventListener('click',function(){ overviewOverlay.classList.remove('is-open'); go(idx); });
+    gridBoard.appendChild(c);
+  });
+
+  window.__init = function(){
+    slides[0].classList.add('is-active');
+    runHooks(enterHooks,0);
+    counter.textContent = '01 / '+String(total).padStart(2,'0');
+    progressFill.style.width = (1/total*100)+'%';
+  };
+})();
+</script>
+
+<script>
+/* ================= per-slide animation ================= */
+var NS='http://www.w3.org/2000/svg';
+function el(t,a,txt){ var n=document.createElementNS(NS,t);
+  for(var k in a) n.setAttribute(k,a[k]); if(txt!=null) n.textContent=txt; return n; }
+function h(tag,cls,html){ var n=document.createElement(tag); if(cls)n.className=cls;
+  if(html!=null)n.innerHTML=html; return n; }
+
+/* ---------- 1 · cover: a smear resolving into words ---------- */
+(function(){
+  var smear=document.getElementById('coverSmear'), words=document.getElementById('coverWords');
+  var TEXT='thebankapprovedthehousingloanforthecustomer';
+  var WORDS='the bank approved the housing loan for the customer';
+  for(var i=0;i<TEXT.length;i++)
+    smear.appendChild(el('text',{x:14+i*19,y:30,opacity:'0'},TEXT[i]));
+  for(var j=0;j<WORDS.length;j++)
+    words.appendChild(el('text',{x:14+j*19,y:64,opacity:'0'},WORDS[j]));
+  var t=null;
+  function start(){
+    var a=smear.children,b=words.children,i=0;
+    //  the two rows are DIFFERENT lengths — the spaced version is longer — so
+    //  loop to the longer of them or the last word never appears at all
+    var n=Math.max(a.length,b.length);
+    if(window.reduced()){ for(var k=0;k<a.length;k++)a[k].setAttribute('opacity','.55');
+      for(var m=0;m<b.length;m++)b[m].setAttribute('opacity','.95'); return; }
+    t=setInterval(function(){
+      if(i>=n){ clearInterval(t); t=null; return; }
+      if(a[i]) a[i].setAttribute('opacity','.55');
+      (function(k){ setTimeout(function(){ if(b[k]) b[k].setAttribute('opacity','.95'); },420); })(i);
+      i++;
+    },26);
+  }
+  function stop(){ if(t){clearInterval(t);t=null;}
+    [smear,words].forEach(function(g){ for(var k=0;k<g.children.length;k++)
+      g.children[k].setAttribute('opacity','0'); }); }
+  onSlideEnter(0,start); onSlideLeave(0,stop);
+})();
+
+/* ---------- 2 · letters piling up ---------- */
+(function(){
+  var svg=document.getElementById('postSvg');
+  var NOTES=['My card doesn’t work','Where is my money?','Please help',
+             'EMI debited twice','Card blocked at ATM','Money vanished',
+             'Loan still pending','Unknown charge'];
+  NOTES.forEach(function(txt,i){
+    var x=40+(i%4)*220, y=30+Math.floor(i/4)*88;
+    var g=el('g',{'class':'note'+i,opacity:'0'});
+    g.appendChild(el('rect',{x:x,y:y,width:196,height:62,rx:9,fill:'#181f2a',stroke:'#ffffff18'}));
+    g.appendChild(el('text',{x:x+14,y:y+37,'font-family':'ui-monospace,monospace',
+      'font-size':'13',fill:'#9fabbd'},txt));
+    svg.appendChild(g);
+  });
+  var tos=[];
+  function start(){
+    var gs=svg.querySelectorAll('g');
+    if(window.reduced()){ gs.forEach(function(g){g.setAttribute('opacity','1');}); return; }
+    gs.forEach(function(g,i){ tos.push(setTimeout(function(){
+      g.setAttribute('opacity','1'); },120+i*130)); });
+  }
+  function stop(){ tos.forEach(clearTimeout); tos=[];
+    svg.querySelectorAll('g').forEach(function(g){g.setAttribute('opacity','0');}); }
+  onSlideEnter(1,start); onSlideLeave(1,stop);
+})();
+
+/* ---------- 3 · the smear being cut ---------- */
+(function(){
+  var row=document.getElementById('cutRow'), line=document.getElementById('smearLine');
+  ['my','card','does','not','work'].forEach(function(w){
+    var c=h('span','chip key',w);
+    c.style.cssText+=';opacity:0;transform:scale(.7);transition:opacity .3s,transform .3s';
+    row.appendChild(c);
+  });
+  var tos=[];
+  function start(){
+    var chips=row.querySelectorAll('.chip');
+    if(window.reduced()){ chips.forEach(function(c){c.style.opacity='1';c.style.transform='none';});
+      line.style.opacity='.3'; return; }
+    tos.push(setTimeout(function(){ line.style.transition='opacity .6s'; line.style.opacity='.3'; },700));
+    chips.forEach(function(c,i){ tos.push(setTimeout(function(){
+      c.style.opacity='1'; c.style.transform='none'; },900+i*180)); });
+  }
+  function stop(){ tos.forEach(clearTimeout); tos=[]; line.style.opacity='1';
+    row.querySelectorAll('.chip').forEach(function(c){c.style.opacity='0';c.style.transform='scale(.7)';}); }
+  onSlideEnter(2,start); onSlideLeave(2,stop);
+})();
+
+/* ---------- 4 · chop vs look up ---------- */
+(function(){
+  var S=[['business','busi',1],['universe','univers',2],['university','univers',2]];
+  var L=[['was','be',0],['policies','policy',0],['banking','bank / banking',0]];
+  function fill(node,data){
+    data.forEach(function(p){
+      var colour = p[2]===2 ? '#ffb3b3' : p[2]===1 ? '#ffd9a0' : '#a8f0e8';
+      var r=h('div','r','<span class="mono" style="color:var(--ink-mid);font-size:13px">'+p[0]+
+        '</span><span style="color:var(--ink-low);margin:0 8px">→</span>'+
+        '<span class="mono" style="font-size:13px;color:'+colour+'">'+p[1]+'</span>');
+      r.style.cssText='padding:6px 0;opacity:0;transform:translateX(-10px);'+
+        'transition:opacity .4s var(--ease),transform .4s var(--ease)';
+      node.appendChild(r);
+    });
+  }
+  var a=document.getElementById('stemRows'), b=document.getElementById('lemmaRows');
+  fill(a,S); fill(b,L);
+  var tos=[];
+  function start(){
+    [a,b].forEach(function(n,k){ n.querySelectorAll('.r').forEach(function(r,i){
+      tos.push(setTimeout(function(){ r.style.opacity='1'; r.style.transform='none'; },
+        120+k*110+i*150)); }); });
+  }
+  function stop(){ tos.forEach(clearTimeout); tos=[];
+    [a,b].forEach(function(n){ n.querySelectorAll('.r').forEach(function(r){
+      r.style.opacity='0'; r.style.transform='translateX(-10px)'; }); }); }
+  onSlideEnter(3,start); onSlideLeave(3,stop);
+})();
+
+/* ---------- 5 · the negation trap ---------- */
+(function(){
+  var WORDS=['I','did','not','receive','my','refund','and','I','am','not','happy','with','this','service'];
+  var GLUE={'I':1,'did':1,'my':1,'and':1,'am':1,'with':1,'this':1};
+  var NEG={2:1,9:1};
+  var line=document.getElementById('negLine');
+  WORDS.forEach(function(w,i){
+    var s=h('span','w',w);
+    s.style.cssText='display:inline-block;margin:0 5px;padding:2px 5px;border-radius:5px;'+
+      'transition:opacity .5s,color .5s,background .5s';
+    if(NEG[i]) s.dataset.neg='1';
+    if(GLUE[w]) s.dataset.glue='1';
+    line.appendChild(s);
+  });
+  var tos=[];
+  function start(){
+    var ws=line.querySelectorAll('.w');
+    ws.forEach(function(s){ s.style.opacity='1'; s.style.color='var(--ink)';
+      s.style.background='transparent'; });
+    if(window.reduced()){ ws.forEach(function(s){ if(s.dataset.glue)s.style.opacity='.16';
+      if(s.dataset.neg){s.style.color='#ffb3b3';s.style.background='#ff6b6b26';} }); return; }
+    tos.push(setTimeout(function(){ ws.forEach(function(s,i){ if(s.dataset.glue)
+      tos.push(setTimeout(function(){ s.style.opacity='.16'; },i*55)); }); },700));
+    tos.push(setTimeout(function(){ ws.forEach(function(s){ if(s.dataset.neg){
+      s.style.color='#ffb3b3'; s.style.background='#ff6b6b26'; } }); },2000));
+    tos.push(setTimeout(function(){ ws.forEach(function(s){ if(s.dataset.neg){
+      s.style.opacity='.16'; s.style.background='transparent'; } }); },3300));
+  }
+  function stop(){ tos.forEach(clearTimeout); tos=[];
+    line.querySelectorAll('.w').forEach(function(s){ s.style.opacity='1';
+      s.style.color='var(--ink)'; s.style.background='transparent'; }); }
+  onSlideEnter(4,start); onSlideLeave(4,stop);
+})();
+
+/* ---------- 6 · dependency arcs ---------- */
+(function(){
+  var svg=document.getElementById('depSvg');
+  var PAIRS=[
+    {y:92, words:['The','bank','rejected','the','customer'],a:1,b:4,c:'#ffb347',lab:'bank → customer'},
+    {y:196,words:['The','customer','rejected','the','bank'],a:1,b:4,c:'#4ecdc4',lab:'customer → bank'}
+  ];
+  PAIRS.forEach(function(p,pi){
+    var x=50;
+    p.words.forEach(function(w,i){
+      var wd=w.length*12+24;
+      svg.appendChild(el('rect',{x:x,y:p.y-24,width:wd,height:34,rx:7,fill:'#161b25',stroke:'#ffffff18'}));
+      svg.appendChild(el('text',{x:x+wd/2,y:p.y-1,'text-anchor':'middle',
+        'font-family':'ui-monospace,monospace','font-size':'14',fill:'#f0f4fa'},w));
+      p['x'+i]=x+wd/2; x+=wd+14;
+    });
+    var s=p['x'+p.a], e=p['x'+p.b], m=(s+e)/2;
+    svg.appendChild(el('path',{d:'M'+s+','+(p.y-30)+' Q'+m+','+(p.y-80)+' '+e+','+(p.y-30),
+      fill:'none',stroke:p.c,'stroke-width':'2.4','class':'arc'+pi,opacity:'0'}));
+    svg.appendChild(el('text',{x:x+12,y:p.y-2,'font-family':'ui-monospace,monospace',
+      'font-size':'12.5',fill:p.c,'class':'lab'+pi,opacity:'0'},p.lab));
+  });
+  var tos=[];
+  function start(){
+    [0,1].forEach(function(pi){
+      var arc=svg.querySelector('.arc'+pi), lab=svg.querySelector('.lab'+pi);
+      if(window.reduced()){ arc.setAttribute('opacity','1'); lab.setAttribute('opacity','1'); return; }
+      var len=arc.getTotalLength();
+      arc.setAttribute('stroke-dasharray',len); arc.setAttribute('stroke-dashoffset',len);
+      arc.style.transition='stroke-dashoffset 1s var(--ease)';
+      tos.push(setTimeout(function(){ arc.setAttribute('opacity','1');
+        arc.setAttribute('stroke-dashoffset','0'); },300+pi*700));
+      tos.push(setTimeout(function(){ lab.setAttribute('opacity','1'); },1300+pi*700));
+    });
+  }
+  function stop(){ tos.forEach(clearTimeout); tos=[];
+    svg.querySelectorAll('path,[class^=lab]').forEach(function(n){ n.setAttribute('opacity','0'); }); }
+  onSlideEnter(5,start); onSlideLeave(5,stop);
+})();
+
+/* ---------- 7 · the wall ---------- */
+(function(){
+  var node=document.getElementById('wallStats');
+  node.innerHTML =
+    '<div class="panel" style="text-align:center;min-width:230px"><div class="lbl">Same meaning</div>'+
+    '<div class="big" style="color:var(--accent-3);margin-top:6px">0.00</div>'+
+    '<div class="note mono" style="font-size:11.5px;margin-top:4px">no shared words</div></div>'+
+    '<div class="panel" style="text-align:center;min-width:230px;border-color:#ff6b6b66">'+
+    '<div class="lbl" style="color:var(--accent-3)">Unrelated</div>'+
+    '<div class="big" style="color:var(--accent-3);margin-top:6px">0.14</div>'+
+    '<div class="note mono" style="font-size:11.5px;margin-top:4px">shares “want”</div></div>'+
+    '<div class="panel" style="text-align:center;min-width:230px;border-color:#4ecdc444">'+
+    '<div class="lbl">A human would say</div>'+
+    '<div class="big" style="color:var(--accent-2);margin-top:6px">reversed</div>'+
+    '<div class="note mono" style="font-size:11.5px;margin-top:4px">ranked backwards</div></div>';
+  node.querySelectorAll('.panel').forEach(function(p){
+    p.style.opacity='0'; p.style.transform='translateY(14px)';
+    p.style.transition='opacity .5s var(--ease),transform .5s var(--ease)'; });
+  onSlideEnter(6,function(){ node.querySelectorAll('.panel').forEach(function(p,i){
+    setTimeout(function(){ p.style.opacity='1'; p.style.transform='none'; },200+i*260); }); });
+  onSlideLeave(6,function(){ node.querySelectorAll('.panel').forEach(function(p){
+    p.style.opacity='0'; p.style.transform='translateY(14px)'; }); });
+})();
+
+/* ---------- 8 · bag of words grid ---------- */
+(function(){
+  var svg=document.getElementById('bowSvg');
+  var COLS=['bank','customer','rejected','the'];
+  var ROWS=[['the bank rejected the customer',[1,1,1,2]],
+            ['the customer rejected the bank',[1,1,1,2]]];
+  COLS.forEach(function(c,i){
+    svg.appendChild(el('text',{x:485+i*112,y:30,'text-anchor':'middle',
+      'font-family':'ui-monospace,monospace','font-size':'13',fill:'#66728a'},c)); });
+  ROWS.forEach(function(r,ri){
+    var y=64+ri*62;
+    svg.appendChild(el('text',{x:14,y:y+26,'font-family':'ui-monospace,monospace',
+      'font-size':'13.5',fill:'#9fabbd'},r[0]));
+    r[1].forEach(function(v,ci){
+      svg.appendChild(el('rect',{x:435+ci*112,y:y,width:92,height:40,rx:7,fill:'#1b212b',
+        stroke:'#ffffff18','class':'cell',opacity:'0'}));
+      svg.appendChild(el('text',{x:481+ci*112,y:y+27,'text-anchor':'middle',
+        'font-family':'ui-monospace,monospace','font-size':'16',fill:'#ffb347',
+        'class':'cell',opacity:'0'},v));
+    });
+  });
+  svg.appendChild(el('rect',{x:427,y:56,width:472,height:118,rx:11,fill:'none',stroke:'#ff6b6b',
+    'stroke-width':'2.4','stroke-dasharray':'7 5','class':'ring',opacity:'0'}));
+  var tos=[];
+  function start(){
+    var cells=svg.querySelectorAll('.cell'), ring=svg.querySelector('.ring');
+    if(window.reduced()){ cells.forEach(function(c){c.setAttribute('opacity','1');});
+      ring.setAttribute('opacity','1'); return; }
+    cells.forEach(function(c,i){ tos.push(setTimeout(function(){
+      c.setAttribute('opacity','1'); },60+i*70)); });
+    tos.push(setTimeout(function(){ ring.setAttribute('opacity','1'); },60+cells.length*70+250));
+  }
+  function stop(){ tos.forEach(clearTimeout); tos=[];
+    svg.querySelectorAll('.cell,.ring').forEach(function(n){ n.setAttribute('opacity','0'); }); }
+  onSlideEnter(7,start); onSlideLeave(7,stop);
+})();
+
+/* ---------- 9 · the meaning map ---------- */
+(function(){
+  var svg=document.getElementById('mapSvg');
+  var PTS=[['loan',150,120,'#ffb347'],['mortgage',252,96,'#ffb347'],['credit',122,186,'#ffb347'],
+           ['banana',396,236,'#4ecdc4'],['mango',446,200,'#4ecdc4'],['apple',352,192,'#4ecdc4']];
+  svg.appendChild(el('text',{x:104,y:56,'font-family':'ui-monospace,monospace','font-size':'12',
+    fill:'#ffb34799'},'finance district'));
+  svg.appendChild(el('text',{x:330,y:290,'font-family':'ui-monospace,monospace','font-size':'12',
+    fill:'#4ecdc499'},'fruit district'));
+  svg.appendChild(el('line',{x1:150,y1:120,x2:252,y2:96,stroke:'#ffb347','stroke-width':'2.4',
+    'class':'near',opacity:'0'}));
+  svg.appendChild(el('text',{x:170,y:96,'font-family':'ui-monospace,monospace','font-size':'12',
+    fill:'#ffb347','class':'near',opacity:'0'},'close'));
+  svg.appendChild(el('line',{x1:150,y1:120,x2:396,y2:236,stroke:'#ff6b6b','stroke-width':'2',
+    'stroke-dasharray':'6 5','class':'far',opacity:'0'}));
+  svg.appendChild(el('text',{x:232,y:196,'font-family':'ui-monospace,monospace','font-size':'12',
+    fill:'#ff6b6b','class':'far',opacity:'0'},'far apart'));
+  PTS.forEach(function(p,i){
+    svg.appendChild(el('circle',{cx:p[1],cy:p[2],r:'8',fill:p[3],'class':'pt p'+i,opacity:'0'}));
+    svg.appendChild(el('text',{x:p[1]+15,y:p[2]+5,'font-family':'ui-monospace,monospace',
+      'font-size':'13',fill:'#f0f4fa','class':'pt p'+i,opacity:'0'},p[0]));
+  });
+  var tos=[];
+  function start(){
+    var pts=svg.querySelectorAll('.pt');
+    if(window.reduced()){ svg.querySelectorAll('.pt,.near,.far').forEach(function(n){
+      n.setAttribute('opacity','1'); }); return; }
+    pts.forEach(function(n,i){ tos.push(setTimeout(function(){
+      n.setAttribute('opacity','1'); },100+Math.floor(i/2)*160)); });
+    tos.push(setTimeout(function(){ svg.querySelectorAll('.near').forEach(function(n){
+      n.setAttribute('opacity','1'); }); },1200));
+    tos.push(setTimeout(function(){ svg.querySelectorAll('.far').forEach(function(n){
+      n.setAttribute('opacity','1'); }); },1800));
+  }
+  function stop(){ tos.forEach(clearTimeout); tos=[];
+    svg.querySelectorAll('.pt,.near,.far').forEach(function(n){ n.setAttribute('opacity','0'); }); }
+  onSlideEnter(8,start); onSlideLeave(8,stop);
+})();
+
+/* ---------- 10 · the sliding window ---------- */
+(function(){
+  var WORDS='the price of crude oil rose sharply in asian trading'.split(' ');
+  var line=document.getElementById('w2vLine');
+  WORDS.forEach(function(w){
+    var s=h('span','ww',w);
+    s.style.cssText='display:inline-block;margin:0 6px;padding:4px 8px;border-radius:6px;'+
+      'transition:background .35s,color .35s';
+    line.appendChild(s);
+  });
+  var iv=null,i=0;
+  function paint(c){
+    line.querySelectorAll('.ww').forEach(function(s,k){
+      var d=Math.abs(k-c);
+      s.style.background = d===0 ? '#ffb347' : d<=2 ? '#ffb34726' : 'transparent';
+      s.style.color = d===0 ? '#12161d' : d<=2 ? '#ffd9a0' : 'var(--ink-mid)';
+    });
+  }
+  function start(){ if(window.reduced()){ paint(4); return; } i=0; paint(0);
+    iv=setInterval(function(){ i=(i+1)%WORDS.length; paint(i); },620); }
+  function stop(){ if(iv){clearInterval(iv);iv=null;}
+    line.querySelectorAll('.ww').forEach(function(s){ s.style.background='transparent';
+      s.style.color='var(--ink-mid)'; }); }
+  onSlideEnter(9,start); onSlideLeave(9,stop);
+})();
+
+/* ---------- 11 · three jobs ---------- */
+(function(){
+  function bar(label,pct,colour){
+    return '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">'+
+      '<span class="mono" style="flex:0 0 46px;font-size:11.5px;color:var(--ink-mid);'+
+      'text-align:right">'+label+'</span>'+
+      '<span style="flex:1;height:13px;background:#ffffff0d;border-radius:4px;overflow:hidden">'+
+      '<i class="grow" data-w="'+pct+'" style="display:block;height:100%;width:0;background:'+
+      colour+';border-radius:4px;transition:width .8s var(--ease)"></i></span>'+
+      '<span class="mono" style="flex:0 0 34px;font-size:11.5px">'+pct+'%</span></div>';
+  }
+  document.getElementById('clsBars').innerHTML =
+    bar('card',70,'#4ecdc4')+bar('loan',59,'#ffb347')+bar('fraud',60,'#ffb347');
+  document.getElementById('sentRows').innerHTML =
+    '<div class="mono" style="font-size:12px;line-height:2">'+
+    '<span style="color:#ff6b6b">−0.79</span> payment failed again<br>'+
+    '<span style="color:#ff6b6b">−0.49</span> waited 40 minutes<br>'+
+    '<span style="color:#ffb347">−0.22</span> money has vanished</div>';
+  var RED=document.getElementById('redactLine');
+  RED.innerHTML = 'Please contact <span class="chip key" style="padding:2px 6px">[PERSON]</span> '+
+    'at the <span class="rd">Chennai</span> branch about '+
+    '<span class="rd">Rs.12,500</span> due on '+
+    '<span class="chip key" style="padding:2px 6px">[DATE]</span>.';
+  var iv=null;
+  function start(){
+    document.querySelectorAll('#clsBars .grow').forEach(function(b,i){
+      setTimeout(function(){ b.style.width=b.dataset.w+'%'; },120+i*110); });
+    if(window.reduced()){ RED.querySelectorAll('.rd').forEach(function(s){
+      s.style.color='#ff6b6b'; }); return; }
+    var on=false;
+    iv=setInterval(function(){ on=!on;
+      RED.querySelectorAll('.rd').forEach(function(s){
+        s.style.transition='color .5s,text-shadow .5s';
+        s.style.color = on ? '#ff6b6b' : '#f0f4fa';
+        s.style.textShadow = on ? '0 0 14px #ff6b6b88' : 'none'; }); },900);
+  }
+  function stop(){ if(iv){clearInterval(iv);iv=null;}
+    document.querySelectorAll('#clsBars .grow').forEach(function(b){ b.style.width='0'; });
+    RED.querySelectorAll('.rd').forEach(function(s){ s.style.color='#f0f4fa';
+      s.style.textShadow='none'; }); }
+  onSlideEnter(10,start); onSlideLeave(10,stop);
+})();
+
+/* ---------- 12 · the drift, with a 2-word window ---------- */
+(function(){
+  var TEXT=('brooklyn union gas co qtr feb net shr cts . donald houston administrator of usda '+
+            'inspection functions voids the law . justin silverton equity economist at morgan '+
+            'grenfell said the lower dollar . boeing').split(' ');
+  var out=document.getElementById('driftLine');
+  var iv=null,i=0;
+  function render(n){
+    out.innerHTML='';
+    TEXT.slice(0,n).forEach(function(w,k){
+      var s=h('span',null,w+' ');
+      //  the two words immediately before the newest one are all it can see
+      if(k>=n-3 && k<n-1){ s.style.cssText='background:#ffb34733;color:#ffd9a0;'+
+        'padding:2px 4px;border-radius:4px'; }
+      else if(k===n-1){ s.style.cssText='color:#ffb347;font-weight:700'; }
+      out.appendChild(s);
+    });
+  }
+  function start(){
+    if(window.reduced()){ render(TEXT.length); return; }
+    i=3; render(i);
+    iv=setInterval(function(){ i++; if(i>TEXT.length){ clearInterval(iv); iv=null; return; }
+      render(i); },140);
+  }
+  function stop(){ if(iv){clearInterval(iv);iv=null;} out.innerHTML=''; }
+  onSlideEnter(11,start); onSlideLeave(11,stop);
+})();
+
+/* ---------- 13 · the loss falling ---------- */
+(function(){
+  var svg=document.getElementById('lossSvg');
+  var LOSS=[0.69,0.55,0.41,0.29,0.20,0.13,0.08,0.05,0.03,0.02];
+  svg.appendChild(el('text',{x:14,y:22,'font-family':'ui-monospace,monospace','font-size':'12',
+    fill:'#66728a'},'how wrong it is, over 300 corrections'));
+  LOSS.forEach(function(v,i){
+    var x=60+i*88, hgt=v*180;
+    svg.appendChild(el('rect',{x:x,y:170-hgt,width:52,height:hgt,rx:5,
+      fill:i<3?'#ff6b6b':i<6?'#ffb347':'#4ecdc4','class':'lb l'+i,opacity:'0'}));
+  });
+  var tos=[];
+  function start(){
+    var bars=svg.querySelectorAll('.lb');
+    if(window.reduced()){ bars.forEach(function(b){b.setAttribute('opacity','1');}); return; }
+    bars.forEach(function(b,i){ tos.push(setTimeout(function(){
+      b.setAttribute('opacity','1'); },150+i*130)); });
+  }
+  function stop(){ tos.forEach(clearTimeout); tos=[];
+    svg.querySelectorAll('.lb').forEach(function(b){ b.setAttribute('opacity','0'); }); }
+  onSlideEnter(12,start); onSlideLeave(12,stop);
+})();
+
+/* ---------- 14 · order matters ---------- */
+(function(){
+  var svg=document.getElementById('orderSvg');
+  var ROWS=[
+    {y:70, label:'money out first', seq:[-300,-200,-100,100,200,300], bad:true},
+    {y:170,label:'money in first',  seq:[300,200,100,-100,-200,-300], bad:false}
+  ];
+  ROWS.forEach(function(r,ri){
+    svg.appendChild(el('text',{x:14,y:r.y+6,'font-family':'ui-monospace,monospace',
+      'font-size':'12.5',fill:'#66728a'},r.label));
+    var run=0;
+    r.seq.forEach(function(v,i){
+      run+=v;
+      var x=190+i*106;
+      svg.appendChild(el('rect',{x:x,y:r.y-20,width:88,height:36,rx:7,fill:'#181f2a',
+        stroke:'#ffffff18','class':'ob r'+ri,opacity:'0'}));
+      svg.appendChild(el('text',{x:x+44,y:r.y+4,'text-anchor':'middle',
+        'font-family':'ui-monospace,monospace','font-size':'13',
+        fill:v<0?'#ff9e9e':'#8fe6dd','class':'ob r'+ri,opacity:'0'},(v>0?'+':'')+v));
+      svg.appendChild(el('text',{x:x+44,y:r.y+34,'text-anchor':'middle',
+        'font-family':'ui-monospace,monospace','font-size':'11.5',
+        fill:run<0?'#ff6b6b':'#66728a','class':'ob r'+ri,opacity:'0'},run));
+    });
+    svg.appendChild(el('text',{x:830,y:r.y+6,'font-family':'ui-monospace,monospace',
+      'font-size':'13',fill:r.bad?'#ff6b6b':'#4ecdc4','class':'ov o'+ri,opacity:'0'},
+      r.bad?'OVERDRAWN':'never once'));
+  });
+  var tos=[];
+  function start(){
+    if(window.reduced()){ svg.querySelectorAll('.ob,.ov').forEach(function(n){
+      n.setAttribute('opacity','1'); }); return; }
+    [0,1].forEach(function(ri){
+      svg.querySelectorAll('.r'+ri).forEach(function(n,i){
+        tos.push(setTimeout(function(){ n.setAttribute('opacity','1'); },
+          200+ri*900+Math.floor(i/3)*140)); });
+      tos.push(setTimeout(function(){ svg.querySelector('.o'+ri).setAttribute('opacity','1');
+        },200+ri*900+500));
+    });
+  }
+  function stop(){ tos.forEach(clearTimeout); tos=[];
+    svg.querySelectorAll('.ob,.ov').forEach(function(n){ n.setAttribute('opacity','0'); }); }
+  onSlideEnter(13,start); onSlideLeave(13,stop);
+})();
+
+/* ---------- 15 · relay race vs everyone-connects ---------- */
+(function(){
+  var svg=document.getElementById('tfmSvg');
+  var W=['word 1','word 2','word 3','word 4'];
+  //  top row: the relay
+  W.forEach(function(w,i){
+    var x=180+i*160;
+    svg.appendChild(el('rect',{x:x,y:36,width:112,height:36,rx:8,fill:'#181f2a',stroke:'#ffffff18'}));
+    svg.appendChild(el('text',{x:x+56,y:60,'text-anchor':'middle',
+      'font-family':'ui-monospace,monospace','font-size':'13',fill:'#9fabbd'},w));
+    if(i<3) svg.appendChild(el('path',{d:'M'+(x+112)+',54 L'+(x+160)+',54',stroke:'#ff6b6b',
+      'stroke-width':'2.4','marker-end':'','class':'relay r'+i,opacity:'0'}));
+  });
+  svg.appendChild(el('text',{x:14,y:60,'font-family':'ui-monospace,monospace','font-size':'12',
+    fill:'#ff6b6b'},'a relay'));
+  //  bottom row: everyone to everyone
+  W.forEach(function(w,i){
+    var x=180+i*160;
+    svg.appendChild(el('rect',{x:x,y:186,width:112,height:36,rx:8,fill:'#181f2a',stroke:'#ffffff18'}));
+    svg.appendChild(el('text',{x:x+56,y:210,'text-anchor':'middle',
+      'font-family':'ui-monospace,monospace','font-size':'13',fill:'#f0f4fa'},w));
+  });
+  svg.appendChild(el('text',{x:14,y:210,'font-family':'ui-monospace,monospace','font-size':'12',
+    fill:'#4ecdc4'},'all at once'));
+  for(var a=0;a<4;a++) for(var b=0;b<4;b++) if(a!==b)
+    svg.appendChild(el('path',{d:'M'+(236+a*160)+',186 Q'+((236+a*160+236+b*160)/2)+',140 '+
+      (236+b*160)+',186',fill:'none',stroke:'#4ecdc4','stroke-width':'1.4',
+      'class':'mesh',opacity:'0'}));
+  var tos=[];
+  function start(){
+    if(window.reduced()){ svg.querySelectorAll('.relay,.mesh').forEach(function(n){
+      n.setAttribute('opacity','1'); }); return; }
+    [0,1,2].forEach(function(i){ tos.push(setTimeout(function(){
+      svg.querySelector('.r'+i).setAttribute('opacity','1'); },300+i*450)); });
+    tos.push(setTimeout(function(){ svg.querySelectorAll('.mesh').forEach(function(n,i){
+      tos.push(setTimeout(function(){ n.setAttribute('opacity','.55'); },i*60)); }); },1900));
+  }
+  function stop(){ tos.forEach(clearTimeout); tos=[];
+    svg.querySelectorAll('.relay,.mesh').forEach(function(n){ n.setAttribute('opacity','0'); }); }
+  onSlideEnter(14,start); onSlideLeave(14,stop);
+})();
+
+/* ---------- 16 · what "it" points at ---------- */
+(function(){
+  var ROWS=[['the',1],['bank',2],['approved',1],['loan',45],['because',1],
+            ['it',43],['had',1],['credit',3],['history',2]];
+  var node=document.getElementById('attnRows');
+  ROWS.forEach(function(r){
+    var d=h('div','ar','<span class="mono" style="flex:0 0 96px;font-size:13px;'+
+      'color:var(--ink-mid);text-align:right">'+r[0]+'</span>'+
+      '<span style="flex:1;height:17px;background:#ffffff0d;border-radius:5px;overflow:hidden">'+
+      '<i class="grow" data-w="'+r[1]+'" style="display:block;height:100%;width:0;background:'+
+      (r[0]==='loan'?'#ffb347':r[0]==='it'?'#4ecdc4':'#66728a')+
+      ';border-radius:5px;transition:width .9s var(--ease)"></i></span>'+
+      '<span class="mono" style="flex:0 0 52px;font-size:12.5px">'+r[1]+'%</span>'+
+      (r[0]==='it'?'<span class="mono" style="font-size:11.5px;color:var(--ink-low)">'+
+       '&nbsp;← itself</span>':''));
+    d.style.cssText='display:flex;align-items:center;gap:10px;margin-bottom:7px';
+    node.appendChild(d);
+  });
+  var tos=[];
+  function start(){ node.querySelectorAll('.grow').forEach(function(b,i){
+    tos.push(setTimeout(function(){ b.style.width=b.dataset.w+'%'; },150+i*90)); }); }
+  function stop(){ tos.forEach(clearTimeout); tos=[];
+    node.querySelectorAll('.grow').forEach(function(b){ b.style.width='0'; }); }
+  onSlideEnter(15,start); onSlideLeave(15,stop);
+})();
+
+/* ---------- 17 · school -> job -> liked, then the invention ---------- */
+(function(){
+  var STEPS=[['school','reads a mountain of text'],['job training','learns YOUR work'],
+             ['being liked','learns what people prefer']];
+  var row=document.getElementById('pipeRow');
+  STEPS.forEach(function(s,i){
+    var c=h('div','panel','<div class="lbl">'+s[0]+'</div>'+
+      '<div class="note" style="margin-top:5px;font-size:12.5px">'+s[1]+'</div>');
+    c.style.cssText+=';min-width:210px;opacity:0;transform:translateY(12px);'+
+      'transition:opacity .5s var(--ease),transform .5s var(--ease)';
+    row.appendChild(c);
+    if(i<2){ var arrow=h('span',null,'→');
+      arrow.style.cssText='color:var(--ink-low);font-size:20px'; row.appendChild(arrow); }
+  });
+  var LINES=['asked once  →  “EMI stands for Equity Mobilization Mortgage”',
+             'asked again →  “EMI (Equity Minimum Payment) on a home loan…”'];
+  var out=document.getElementById('emiLine');
+  var tos=[],iv=null;
+  function start(){
+    row.querySelectorAll('.panel').forEach(function(p,i){
+      tos.push(setTimeout(function(){ p.style.opacity='1'; p.style.transform='none'; },150+i*260)); });
+    if(window.reduced()){ out.innerHTML=LINES.map(function(l){
+      return '<div style="color:#ffb3b3">'+l+'</div>'; }).join(''); return; }
+    out.innerHTML='';
+    var li=0;
+    function typeLine(){
+      if(li>=LINES.length) return;
+      var div=h('div',null,''); div.style.color='#ffb3b3'; out.appendChild(div);
+      var text=LINES[li], ci=0;
+      iv=setInterval(function(){
+        ci++; div.textContent=text.slice(0,ci);
+        if(ci>=text.length){ clearInterval(iv); iv=null; li++;
+          tos.push(setTimeout(typeLine,600)); }
+      },22);
+    }
+    tos.push(setTimeout(typeLine,1100));
+  }
+  function stop(){ tos.forEach(clearTimeout); tos=[]; if(iv){clearInterval(iv);iv=null;}
+    out.innerHTML='';
+    row.querySelectorAll('.panel').forEach(function(p){ p.style.opacity='0';
+      p.style.transform='translateY(12px)'; }); }
+  onSlideEnter(16,start); onSlideLeave(16,stop);
+})();
+
+/* ---------- 18 · the three ideas ---------- */
+(function(){
+  var IDEAS=[['Cut the text','into pieces','ch. 1'],
+             ['Turn the pieces','into places on a map','ch. 8'],
+             ['Guess the next piece','then repeat','ch. 15']];
+  var row=document.getElementById('recapRow');
+  IDEAS.forEach(function(t,i){
+    var c=h('div','panel','<div class="lbl" style="color:var(--accent)">'+t[2]+'</div>'+
+      '<div style="font-family:var(--font-display);font-size:17px;font-weight:700;'+
+      'margin-top:7px">'+t[0]+'</div>'+
+      '<div class="note" style="margin-top:3px;font-size:13px">'+t[1]+'</div>');
+    c.style.cssText+=';flex:1;min-width:230px;opacity:0;transform:translateY(16px) scale(.96);'+
+      'transition:opacity .6s var(--ease),transform .6s var(--ease)';
+    row.appendChild(c);
+  });
+  onSlideEnter(17,function(){ row.querySelectorAll('.panel').forEach(function(p,i){
+    setTimeout(function(){ p.style.opacity='1'; p.style.transform='none'; },200+i*300); }); });
+  onSlideLeave(17,function(){ row.querySelectorAll('.panel').forEach(function(p){
+    p.style.opacity='0'; p.style.transform='translateY(16px) scale(.96)'; }); });
+})();
+
+window.__init();
+</script>
+
+</body>
+</html>
