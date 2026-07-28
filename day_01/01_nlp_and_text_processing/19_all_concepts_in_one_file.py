@@ -50,6 +50,7 @@ from nltk.corpus import reuters, stopwords          # financial news, and the li
 from nltk.sentiment import SentimentIntensityAnalyzer  # the rule-based sentiment scorer
 from nltk.stem import PorterStemmer                  # the "chop the ending off" tool
 from nltk.tokenize import word_tokenize              # the proper word splitter
+from scipy.sparse import csr_matrix                  # the concrete sparse type our matrices really are
 from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer   # text -> numbers
 from sklearn.linear_model import LogisticRegression  # the simple classifier
 from transformers import AutoTokenizer               # loads any published tokenizer
@@ -139,7 +140,7 @@ show("06", "SEMANTIC SIMILARITY", {"same meaning A~B": round(shared(a, b), 2), "
 #  RUNG THREE — NUMBERS (files 07 and 10)
 # ------------------------------------------------------------------------------
 pair = ["the bank rejected the customer", "the customer rejected the bank"]   # two opposite sentences
-grid = CountVectorizer().fit_transform(pair).toarray()   # turn them into rows of word counts
+grid = csr_matrix(CountVectorizer().fit_transform(pair)).toarray()   # turn them into rows of word counts
 show("07", "VECTORIZATION", grid.tolist(),
      "text becomes a grid of numbers, so mathematics becomes possible",
      "the two rows are IDENTICAL — bag of words throws word order away")
