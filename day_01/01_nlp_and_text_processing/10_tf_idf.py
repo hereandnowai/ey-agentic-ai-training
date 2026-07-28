@@ -1,50 +1,33 @@
-# ==============================================================================
+# ============================================================================
 #  DAY 1 · NLP & TEXT PROCESSING · 10 — TF-IDF
-# ==============================================================================
+# ============================================================================
 #
-#  THE PROBLEM WE ARE FIXING
-#     In file 07 we counted words. But plain counting has a stupid flaw:
-#     the word "the" appears in EVERY document, so it always gets the biggest
-#     count — while telling you absolutely nothing about what a document is about.
-#     Meanwhile "fraud" might appear just twice, in only one document, and that
-#     is the single most informative word in the whole collection.
-#     Counting rewards the useless words and ignores the useful ones.
+#  THE PROBLEM WITH COUNTING
+#     File 07 turned documents into word counts. But if you just count, the
+#     winner is always "the" — your most important feature is a word that
+#     means nothing.
 #
-#  THE IDEA BEHIND TF-IDF
-#     A word is important to a document if it appears OFTEN IN THAT DOCUMENT but
-#     RARELY IN THE OTHERS. That is the entire idea, and TF-IDF is just those two
-#     halves multiplied together:
+#  THE FIX, IN ONE SENTENCE
+#     Weight every word by how RARE it is across all your documents.
+#     TF  (term frequency)          how often the word appears in THIS document
+#     IDF (inverse document freq.)  how rare it is across ALL documents
+#     Multiply them. Common words are crushed; rare words are lifted.
 #
-#       TF  (Term Frequency)          "how often does this word appear HERE?"
-#                                     appears a lot in this document -> score up
-#
-#       IDF (Inverse Document Frequency)  "how rare is this word ACROSS ALL documents?"
-#                                     appears in every document -> score crushed
-#                                     appears in only one        -> score boosted
-#
-#       TF-IDF = TF x IDF
-#
-#     So "the" gets a high TF but a near-zero IDF, and the multiplication kills it.
-#     "fraud" gets a modest TF and a high IDF, and the multiplication lifts it.
-#     The maths automatically finds the words that make a document distinctive.
-#
-#  WHY "INVERSE"?
-#     Because we flip the document count upside down: the MORE documents a word
-#     appears in, the LOWER its score. Rare equals valuable.
+#  WHY DOES A BANK CARE?
+#     "Fraud" appearing once tells you far more than "the" appearing nine
+#     times. And nobody has to write the list of important words — the maths
+#     works it out from your own documents. Point it at insurance claims and
+#     it discovers the important words in insurance claims, unchanged.
 #
 #  ABOUT THIS FILE
-#     We take five customer complaints, score them with plain counting and then
-#     with TF-IDF, and put the two side by side so the difference is obvious. We
-#     look inside the IDF numbers to see which words got crushed, pull out the
-#     top keywords of each complaint, and finish with a small search engine.
-# ==============================================================================
+#     Plain counting disappointing us, the rarity score, the two methods side
+#     by side, and the standard combination with stop word removal.
+# ============================================================================
 
-from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer   # the counting tool and the TF-IDF tool
-from sklearn.metrics.pairwise import cosine_similarity   # measures how similar two rows of numbers are
-import numpy as np                                   # a library for working with grids of numbers
-from scipy.sparse import csr_matrix                 # the concrete sparse type our matrices really are
+from scipy.sparse import csr_matrix       # the sparse type sklearn returns
+from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
 
-documents = [                                        # five short customer complaints
+DOCS = [
     "the loan payment failed and the loan was not processed",
     "the loan application is stuck and the loan officer is unavailable",
     "the card was blocked by the bank without any warning",
@@ -52,152 +35,105 @@ documents = [                                        # five short customer compl
     "the branch staff were helpful and the service was excellent",
 ]
 
-print("\n0) OUR FIVE DOCUMENTS")                     # heading
-for i, d in enumerate(documents):                    # go through the complaints
-    print(f"   doc {i}: {d}")                        # print each with its number
+print("\n0) FIVE COMPLAINTS")
+for i, d in enumerate(DOCS):
+    print(f"   doc {i}: {d}")
 
 
-# ------------------------------------------------------------------------------
+# ----------------------------------------------------------------------------
 #  PART 1 — Plain counting, and why it disappoints
-# ------------------------------------------------------------------------------
-print("\n1) PLAIN COUNTING (from file 07)")          # heading
+# ----------------------------------------------------------------------------
+counter = CountVectorizer()
+count_matrix = counter.fit_transform(DOCS)
+count_vocab = counter.get_feature_names_out()
+totals = csr_matrix(count_matrix).toarray().sum(axis=0)
 
-counter = CountVectorizer()                          # the simple word-counting tool
-count_matrix = counter.fit_transform(documents)      # learn the vocabulary and count the words
-count_vocab = counter.get_feature_names_out()        # the words that became columns
-count_totals = csr_matrix(count_matrix).toarray().sum(axis=0)   # add up each word's count across all five documents
+print("\n1) PLAIN COUNTING (file 07)")
+for word, total in sorted(zip(count_vocab, totals), key=lambda x: -x[1])[:5]:
+    print(f"   {word:<12} appears {total} times")
 
-ranked = sorted(zip(count_vocab, count_totals), key=lambda x: -x[1])   # sort words by total count, biggest first
-print("   the most frequent words across all documents:")   # heading
-for word, total in ranked[:6]:                       # show the top 6
-    print(f"      {word:<14} appears {total} times")  # print the word and its count
-print("   >> The winner is 'the'. Useless. It tells us nothing about any document.")   # the problem in one line
+#  The winner is "the". Useless — it tells us nothing about any document.
 
 
-# ------------------------------------------------------------------------------
-#  PART 2 — The IDF part: how rare is each word?
-# ------------------------------------------------------------------------------
-print("\n2) THE IDF SCORE — rarity is what makes a word valuable")   # heading
+# ----------------------------------------------------------------------------
+#  PART 2 — The IDF score: how rare is each word?
+# ----------------------------------------------------------------------------
+tfidf = TfidfVectorizer()
+tfidf_matrix = tfidf.fit_transform(DOCS)
+vocab = tfidf.get_feature_names_out()
+idf = dict(zip(vocab, tfidf.idf_))        # word -> its rarity score
 
-tfidf = TfidfVectorizer()                            # the TF-IDF tool
-tfidf_matrix = tfidf.fit_transform(documents)        # work out TF and IDF, and combine them
-vocab = tfidf.get_feature_names_out()                # the words that became columns
-idf_scores = tfidf.idf_                              # the rarity score worked out for each word
+print("\n2) RARITY (IDF)")
+print(f"   {'WORD':<12}{'IN DOCS':<10}{'IDF':<7}")
+for word in ["the", "was", "loan", "card", "fraud", "stolen"]:
+    in_docs = sum(1 for d in DOCS if word in d.split())
+    print(f"   {word:<12}{in_docs} of 5{'':<4}{idf[word]:<7.2f}"
+          f"{'#' * int(idf[word] * 8)}")
 
-idf_lookup = dict(zip(vocab, idf_scores))            # a handy word -> rarity-score dictionary
-
-watch_list = ["the", "was", "and", "loan", "card", "fraud", "stolen", "excellent"]   # words worth watching, common first
-
-print(f"   {'WORD':<14}{'IN HOW MANY DOCS':<19}{'IDF (RARITY)':<15}")   # column titles
-print("   " + "-" * 52)                              # a divider line
-for word in watch_list:                              # walk through our chosen words
-    docs_with_word = sum(1 for d in documents if word in d.split())   # count how many documents contain it
-    score = idf_lookup[word]                         # look up its rarity score
-    bar = "#" * int(score * 8)                       # a bar so the score is easy to feel
-    print(f"   {word:<14}{docs_with_word} of 5{'':<12}{score:<7.2f}{bar}")   # print the word, spread and score
-
-print("\n   >> Read it top to bottom: the more documents a word appears in,")   # the pattern to notice
-print("      the LOWER its rarity score. That is the 'inverse' in IDF.")        # explaining the name
-print("   >> 'the' is in all 5 documents and scores the lowest possible 1.00.")  # the glue word
-print("   >> 'fraud', 'stolen' and 'excellent' are each in 1 document only,")    # the rare words
-print("      so they score the highest. Rare equals informative.")               # why that matters
+#  Read it top to bottom: the more documents a word appears in, the LOWER its
+#  score. That is the "inverse" in IDF.
+#  "the" is in all 5 and scores the lowest possible 1.00. "fraud" and "stolen"
+#  are in 1 document each and score highest. Rare equals informative — with no
+#  rules written by anyone.
 
 
-# ------------------------------------------------------------------------------
-#  PART 3 — Counting vs TF-IDF, side by side
-# ------------------------------------------------------------------------------
-print("\n3) THE SAME DOCUMENT, SCORED BOTH WAYS")    # heading
+# ----------------------------------------------------------------------------
+#  PART 3 — The same document, scored both ways
+# ----------------------------------------------------------------------------
+i = 3                                     # the fraud complaint
+counts = csr_matrix(count_matrix).toarray()[i]
+scores = csr_matrix(tfidf_matrix).toarray()[i]
 
-doc_index = 3                                        # let us examine document 3, the fraud complaint
-print(f"   document {doc_index}: {documents[doc_index]}")   # remind ourselves what it says
+print(f"\n3) DOCUMENT {i}: {DOCS[i]}")
+print(f"   {'BY COUNTING':<26}BY TF-IDF")
+top_count = sorted(zip(count_vocab, counts), key=lambda x: -x[1])[:5]
+top_tfidf = sorted(zip(vocab, scores), key=lambda x: -x[1])[:5]
+for (w1, c1), (w2, s2) in zip(top_count, top_tfidf):
+    print(f"   {w1:<12}{c1:<14}{w2:<12}{s2:.2f}")
 
-count_row = csr_matrix(count_matrix).toarray()[doc_index]        # this document's plain word counts
-tfidf_row = csr_matrix(tfidf_matrix).toarray()[doc_index]        # this document's TF-IDF scores
-
-count_top = sorted(zip(count_vocab, count_row), key=lambda x: -x[1])[:5]   # its top 5 words by plain count
-tfidf_top = sorted(zip(vocab, tfidf_row), key=lambda x: -x[1])[:5]         # its top 5 words by TF-IDF
-
-print(f"\n   {'BY PLAIN COUNTING':<28}{'BY TF-IDF'}")   # column titles
-print("   " + "-" * 52)                              # a divider line
-for (w1, c1), (w2, s2) in zip(count_top, tfidf_top):  # walk both top-5 lists together
-    print(f"   {w1:<14} {c1:<13}{w2:<14} {s2:.2f}")  # print the two rankings next to each other
-
-print("\n   >> Plain counting says this document is about 'the' and 'was'. Useless.")   # what plain counting concluded
-print("   >> TF-IDF lifts 'fraud', 'money' and 'stolen' into the top five.")           # the clear improvement
-print("   >> But notice 'was' still sneaks in at the top, because it happens")         # be honest about the limit
-print("      to appear twice here. TF-IDF weakens glue words; it does not")            # what TF-IDF does and does not do
-print("      delete them. Part 4 shows the standard fix.")                             # point at the remedy
+#  Counting says this document is about "the" and "was". TF-IDF lifts "fraud",
+#  "money" and "stolen" into the top five.
+#  BE HONEST ABOUT THE LIMIT: "was" still sneaks in, because it happens to
+#  appear twice here. TF-IDF weakens glue words; it does not delete them.
 
 
-# ------------------------------------------------------------------------------
-#  PART 4 — The practical combination: TF-IDF *plus* stop word removal
-# ------------------------------------------------------------------------------
-#  TF-IDF pushed the glue words down but could not remove them entirely. The
-#  standard fix is to combine it with the technique from file 04 — just add
-#  stop_words="english" and the glue words never enter the vocabulary at all.
-# ------------------------------------------------------------------------------
-print("\n4) TOP KEYWORDS OF EACH DOCUMENT (found automatically)")   # heading
+# ----------------------------------------------------------------------------
+#  PART 4 — The standard combination: TF-IDF plus stop word removal
+# ----------------------------------------------------------------------------
+clean = TfidfVectorizer(stop_words="english")   # tell it to drop glue words
+clean_matrix = clean.fit_transform(DOCS)
+clean_vocab = clean.get_feature_names_out()
+messy_rows = csr_matrix(tfidf_matrix).toarray()
+clean_rows = csr_matrix(clean_matrix).toarray()
 
-clean_tfidf = TfidfVectorizer(stop_words="english")  # the same tool, but told to ignore English glue words
-clean_matrix = clean_tfidf.fit_transform(documents)  # score the documents again with the cleaner vocabulary
-clean_vocab = clean_tfidf.get_feature_names_out()    # the words that survived
+print("\n4) KEYWORDS PER DOCUMENT, FOUND AUTOMATICALLY")
+print(f"   vocabulary: {len(vocab)} words -> {len(clean_vocab)} without glue")
+print(f"\n   {'DOC':<5}{'WITH GLUE WORDS':<30}WITHOUT THEM")
+for i in range(len(DOCS)):
+    before = ", ".join(w for w, _ in
+                       sorted(zip(vocab, messy_rows[i]), key=lambda x: -x[1])[:3])
+    after = ", ".join(w for w, _ in
+                      sorted(zip(clean_vocab, clean_rows[i]), key=lambda x: -x[1])[:3])
+    print(f"   {i:<5}{before:<30}{after}")
 
-print("   vocabulary size before removing glue words:", len(vocab))       # how many columns we had
-print("   vocabulary size after  removing glue words:", len(clean_vocab))  # how many we have now
-
-print(f"\n   {'DOC':<6}{'KEYWORDS WITH GLUE WORDS':<34}{'KEYWORDS WITHOUT THEM'}")   # column titles
-print("   " + "-" * 72)                              # a divider line
-messy = csr_matrix(tfidf_matrix).toarray()           # the original scores, glue words included
-clean = csr_matrix(clean_matrix).toarray()           # the new scores, glue words excluded
-for i in range(len(documents)):                      # go through each document
-    top_messy = sorted(zip(vocab, messy[i]), key=lambda x: -x[1])[:3]          # its top 3 words before
-    top_clean = sorted(zip(clean_vocab, clean[i]), key=lambda x: -x[1])[:3]    # its top 3 words after
-    before = ", ".join(w for w, s in top_messy)      # join the "before" keywords into text
-    after = ", ".join(w for w, s in top_clean)       # join the "after" keywords into text
-    print(f"   {i:<6}{before:<34}{after}")           # print both side by side
-
-print("\n   >> The right-hand column is a genuinely useful summary of each complaint.")   # the result
-print("   >> Nobody wrote rules for this. The maths found each document's topic.")        # the takeaway
-print("   >> Notice again how techniques STACK: file 04 plus this file beat either alone.")   # the recurring lesson
+#  The right-hand column is a usable summary of each complaint, produced with
+#  no rules and no labels. Two techniques stacked again: file 04 plus this one.
 
 
-# ------------------------------------------------------------------------------
-#  PART 5 — A small search engine built on TF-IDF
-# ------------------------------------------------------------------------------
-print("\n5) SEARCHING WITH TF-IDF")                  # heading
-
-query = "fraud on my card"                           # what a user types into the search box
-query_vector = tfidf.transform([query])              # score the query using the SAME vocabulary and IDF values
-scores = cosine_similarity(query_vector, tfidf_matrix)[0]   # compare the query against every document
-
-print(f"   the search query: '{query}'")             # show the query
-print("   results, best match first:")               # heading
-for i in np.argsort(-scores):                        # go through document numbers from best score to worst
-    bar = "#" * int(scores[i] * 40)                  # a bar so the score is easy to feel
-    print(f"      {scores[i]:.2f}  doc {i}  {bar}")  # print the score, the document number and the bar
-
-best = int(np.argmax(scores))                        # find the document with the highest score
-print(f"\n   best match is doc {best}: {documents[best]}")   # show the winning document
-print("   >> This is genuinely how search engines worked for decades,")   # its place in history
-print("      and TF-IDF is still used inside modern search today.")       # and its place now
-
-
-# ==============================================================================
+# ============================================================================
 #  KEY TAKEAWAY
-#     TF-IDF scores a word by: how often it appears HERE, divided by how common
-#     it is EVERYWHERE. Common words get crushed; distinctive words get lifted.
-#     It needs no training, no model and no GPU — it is just arithmetic.
-#     WHAT IT IS STILL GREAT FOR
-#       keyword extraction, document ranking, and the "BM25" keyword half of the
-#       HYBRID SEARCH we build on Day 6.
-#     WHAT IT STILL CANNOT DO
-#       It matches SPELLING, not meaning. Search "car loan" and a document saying
-#       "vehicle finance" scores zero. Embeddings (files 08 and 09) solve that.
-#     Modern systems use BOTH: TF-IDF for exact terms, embeddings for meaning.
-#     That combination is exactly what "hybrid retrieval" means on Day 6.
-# ==============================================================================
+#     TF-IDF = how often a word appears here, weighted by how rare it is
+#     everywhere. It finds the important words in YOUR documents without you
+#     writing a list.
+#     THE LIMIT: it is still counting, so it still matches SPELLING. "car loan"
+#     and "vehicle finance" score zero against each other. The wall from file
+#     06 is still standing — embeddings are what clear it.
+#     WHERE IT RETURNS: Day 6, as the keyword half of hybrid search. Pure
+#     vector search alone is measurably worse.
+# ============================================================================
 
-# -> plain counting ranks "the" as the most important word (useless)
-# -> "the" gets the lowest idf score; "fraud" and "stolen" get the highest
-# -> TF-IDF correctly summarises the fraud complaint as fraud/stolen/money
-# -> searching "fraud on my card" returns the fraud document first
+# -> plain counting says the most important word is "the"
+# -> "the" is in 5 of 5 docs and scores 1.00; "fraud" is in 1 and scores 2.10
+# -> TF-IDF lifts fraud/money/stolen, but "was" still sneaks in — it weakens
+#    glue words rather than removing them
+# -> adding stop_words="english" gives a clean keyword summary per document

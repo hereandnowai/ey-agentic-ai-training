@@ -1,101 +1,93 @@
-# ==============================================================================
+# ============================================================================
 #  DAY 1 · NLP & TEXT PROCESSING · 02 — STEMMING
-# ==============================================================================
+# ============================================================================
 #
-#  WHAT IS STEMMING?
-#     Think of the words "invest", "investing", "invested", "investment" and
-#     "investments". To a human these are obviously the same idea wearing
-#     different clothes. To a computer they are five totally unrelated words.
-#     Stemming is the quick fix: chop the endings off so they all collapse into
-#     one common stub — here, "invest".
-#     It is a bit like trimming the branches off a plant to get back to the stem.
-#     That is literally where the name comes from.
+#  WHAT IS IT?
+#     "invest", "investing", "invested", "investment" are obviously one idea
+#     to a human, and four unrelated words to a computer.
+#     Stemming is the quick fix: chop the endings off so they collapse into
+#     one stub — "invest". Like trimming a plant back to its stem, which is
+#     exactly where the name comes from.
 #
-#  WHY WOULD WE WANT THAT?
-#     If a customer searches for "loan repayment", we also want to find documents
-#     that say "loans repaid" and "repaying the loan". Collapsing all those forms
-#     into one stub means the search matches. It also shrinks our vocabulary,
-#     which makes later steps faster and less confused.
+#  WHY WOULD A BANK WANT THAT?
+#     A customer searching "loan repayment" should also find "loans repaid"
+#     and "repaying the loan". Collapsing the forms makes the search match,
+#     and shrinks the vocabulary so every later step is faster.
 #
-#  THE CATCH (important!)
-#     Stemming is crude. It follows blind chopping rules and does NOT understand
-#     meaning. So "business" becomes "busi" and "policy" becomes "polici" —
-#     stubs that are not real English words at all. That is acceptable, because
-#     the computer only needs them to MATCH each other consistently, not to be
-#     readable. When you do need real words, use LEMMATIZATION (the next file).
+#  THE CATCH
+#     Stemming is blind chopping. It does not understand meaning, so
+#     "business" becomes "busi". That is acceptable — the computer only needs
+#     stubs that MATCH consistently, not stubs you can read. When you do need
+#     real words, use lemmatization (file 03).
 #
 #  ABOUT THIS FILE
-#     We run a list of banking words through two different stemmers and print a
-#     before/after table so the chopping is visible. Then we stem a whole
-#     sentence, and finally we show the ugly side — cases where stemming
-#     produces nonsense or wrongly merges two different words.
-# ==============================================================================
+#     A before/after table, then a whole sentence, then the ugly side: where
+#     chopping produces nonsense and merges two words that should stay apart.
+# ============================================================================
 
-import nltk                                          # the classic Python toolkit for working with text
-from nltk.stem import PorterStemmer, SnowballStemmer  # two ready-made "ending choppers"
-from nltk.tokenize import word_tokenize              # the word cutter we learned about in file 01
+import nltk                              # the classic toolkit for text
+from nltk.stem import PorterStemmer, SnowballStemmer   # two ending-choppers
+from nltk.tokenize import word_tokenize  # the word cutter from file 01
 
-nltk.download("punkt", quiet=True)                   # rules file that helps NLTK find word edges
-nltk.download("punkt_tab", quiet=True)               # newer name for the same rules file
+nltk.download("punkt_tab", quiet=True)   # rules that help NLTK find word edges
 
-porter = PorterStemmer()                             # the original, most famous stemmer (from 1980)
-snowball = SnowballStemmer("english")                # a newer, slightly gentler and smarter version
+porter = PorterStemmer()                 # the original stemmer, from 1980
+snowball = SnowballStemmer("english")    # a newer, slightly gentler version
 
 
-# ------------------------------------------------------------------------------
-#  PART 1 — Watch the endings get chopped off
-# ------------------------------------------------------------------------------
-words = [                                            # a list of everyday banking words in different forms
-    "invest", "investing", "invested", "investment", "investments",
-    "banking", "banks", "banked",
-    "payment", "paying", "paid",
-    "approval", "approved", "approving",
-]
+# ----------------------------------------------------------------------------
+#  PART 1 — Watch the endings get chopped
+# ----------------------------------------------------------------------------
+WORDS = ["invest", "investing", "invested", "investment",
+         "banking", "banks", "payment", "paying", "paid",
+         "approval", "approved", "approving"]
 
-print("\n1) STEMMING WORD BY WORD")                  # heading so the output is easy to read
-print(f"{'ORIGINAL WORD':<15} {'PORTER STEM':<15} {'SNOWBALL STEM'}")   # column titles
-print("-" * 45)                                      # a divider line made of 45 dashes
-for w in words:                                      # go through each word one at a time
-    print(f"{w:<15} {porter.stem(w):<15} {snowball.stem(w)}")   # print the word, then its two stemmed versions
-# Look at the "invest" family: five different words all collapse to "invest".
-# That is the whole point — five things the computer saw as unrelated are now one.
+print("\n1) WORD BY WORD")
+print(f"   {'ORIGINAL':<14} {'PORTER':<14} SNOWBALL")
+for w in WORDS:                          # stem each word with both tools
+    print(f"   {w:<14} {porter.stem(w):<14} {snowball.stem(w)}")
+
+#  The whole "invest" family collapses to one stub. That is the entire point:
+#  four things the computer saw as unrelated are now a single searchable term.
 
 
-# ------------------------------------------------------------------------------
+# ----------------------------------------------------------------------------
 #  PART 2 — Stemming a whole sentence
-# ------------------------------------------------------------------------------
-sentence = "The bank approved several loans after reviewing the applicants earnings and existing repayments."   # a normal banking sentence
+# ----------------------------------------------------------------------------
+TEXT = "The bank approved several loans after reviewing the applicants earnings."
 
-print("\n2) STEMMING A FULL SENTENCE")               # heading
-tokens = word_tokenize(sentence)                     # first cut the sentence into words (always tokenize first!)
-stemmed = [porter.stem(t) for t in tokens]           # chop the ending off every single token
-print("   before:", " ".join(tokens))                # glue the original tokens back together and show them
-print("   after :", " ".join(stemmed))               # glue the stemmed tokens back together and show them
-# Notice the result is not proper English any more. It does not need to be.
+print("\n2) A FULL SENTENCE")
+tokens = word_tokenize(TEXT)             # always tokenize first (file 01)
+print("   before:", " ".join(tokens))
+print("   after :", " ".join(porter.stem(t) for t in tokens))
 
-
-# ------------------------------------------------------------------------------
-#  PART 3 — The ugly side: when stemming goes wrong
-# ------------------------------------------------------------------------------
-print("\n3) WHERE STEMMING LOOKS SILLY")             # heading
-tricky = ["business", "policy", "policies", "analysis", "finally", "generous", "university", "universe"]   # words that stem badly
-for w in tricky:                                     # walk through the tricky words
-    print(f"   {w:<12} -> {porter.stem(w)}")         # show what the chopper turns each one into
-# "business" -> "busi"      : not a real word
-# "policy"   -> "polici"    : not a real word
-# "universe" and "university" both -> "univers" : two DIFFERENT ideas wrongly merged!
-# That last one is called "over-stemming", and it is the main risk of this method.
+#  The result is not English any more. It does not need to be — no human will
+#  read it. It only has to be consistent.
 
 
-# ==============================================================================
+# ----------------------------------------------------------------------------
+#  PART 3 — The ugly side: where chopping goes wrong
+# ----------------------------------------------------------------------------
+print("\n3) WHERE STEMMING LOOKS SILLY")
+for w in ["business", "policy", "policies", "analysis", "universe", "university"]:
+    print(f"   {w:<12} -> {porter.stem(w)}")
+
+#  "business" -> "busi" and "policy" -> "polici" are not real words, which is
+#  ugly but harmless. The last two rows are the real problem: "universe" and
+#  "university" BOTH become "univers", so two different ideas are silently
+#  merged. That is called over-stemming, and it is the main risk here.
+#  Imagine it happening to two of your product names.
+
+
+# ============================================================================
 #  KEY TAKEAWAY
-#     Stemming = fast, blind chopping of word endings so related forms match.
-#     Pros : very fast, no dictionary needed, shrinks the vocabulary.
-#     Cons : produces non-words, and sometimes merges words that should stay apart.
-#     Use it when speed matters more than readability (e.g. a search index).
-#     When you need REAL words, use lemmatization — that is the next file.
-# ==============================================================================
+#     Stemming = fast, blind chopping so related forms match.
+#     Pros : very fast, no dictionary, shrinks the vocabulary.
+#     Cons : produces non-words, and can merge words that should stay apart.
+#     Use it when nobody reads the output (a search index). When you need real
+#     words, use lemmatization — the next file.
+# ============================================================================
 
 # -> the whole "invest" family collapses to the single stub "invest"
 # -> a stemmed sentence is no longer readable English, and that is fine
-# -> "universe" and "university" both become "univers" (an over-stemming mistake)
+# -> "universe" and "university" both become "univers" — over-stemming

@@ -145,21 +145,34 @@ result = do_something(data)                          # what this line does, in s
 
 ### Writing rules
 
-1. **Every line of code gets an end-of-line comment.** Plain language, no jargon.
-   Not `# instantiate the vectorizer` but `# create the counting tool`.
-2. **Header sections** are: *what is it* (analogy) → *why it matters* (FS framing)
+1. **Hard limit of 88 characters per line.** A classroom projector and a split
+   editor pane both cut off around there, and a line the class has to scroll
+   sideways to read is a line they do not read. This rule wins over rule 2.
+2. **Comment every step, but put the comment where it fits.** Short code takes a
+   trailing comment; anything longer takes a comment block *above* it. Plain
+   language, no jargon — not `# instantiate the vectorizer` but
+   `# create the counting tool`.
+   Use `print()` for RESULTS and comments for EXPLANATION. Long runs of
+   `print(">> ...")` narration belong in a comment block: the instructor reads
+   them aloud, the terminal does not need them, and they make a file look twice
+   as long as it is.
+   *(These two rules replaced "every line gets an end-of-line comment", which
+   pushed lines past 130 characters. Day 1 went from 1,734 lines of code with a
+   154-character worst case to 1,029 lines with none over 88, and lost no
+   teaching content.)*
+3. **Header sections** are: *what is it* (analogy) → *why it matters* (FS framing)
    → *about this file*. Then `KEY TAKEAWAY` and a `# ->` output summary at the end.
-3. **Build a ladder.** Where possible show the naive approach failing first, then
+4. **Build a ladder.** Where possible show the naive approach failing first, then
    the fix. Learners remember the failure.
-4. **Show the limits honestly.** Every file should demonstrate where the technique
+5. **Show the limits honestly.** Every file should demonstrate where the technique
    breaks, not just where it shines. Several Day 1 files deliberately produce a
    *wrong* result and then explain it — that is the highest-value teaching moment.
-5. **Cross-reference by file number**: "remember file 04", "this is fixed in file 08",
+6. **Cross-reference by file number**: "remember file 04", "this is fixed in file 08",
    "we use this again on Day 5". The course is one continuous argument.
-6. **Numbered `PART` sections** with `print("\n1) ...")` headings so the terminal
+7. **Numbered `PART` sections** with `print("\n1) ...")` headings so the terminal
    output is navigable while teaching.
-7. **British spelling** in prose, to match the existing material.
-8. Prefer **plain stdlib output** (`print`, f-strings, `#` bar charts) over plotting
+8. **British spelling** in prose, to match the existing material.
+9. Prefer **plain stdlib output** (`print`, f-strings, `#` bar charts) over plotting
    libraries — it runs anywhere and is visible in a shared terminal.
 
 ---

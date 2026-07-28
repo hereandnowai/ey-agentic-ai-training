@@ -23,26 +23,26 @@ uv run python scripts/count_lines.py
 
 | File | Lines of code | Comment / markdown lines | Total non-blank |
 |---|---:|---:|---:|
-| `01_tokenization.py` | 33 | 60 | 93 |
-| `02_stemming.py` | 28 | 59 | 87 |
-| `03_lemmatization.py` | 56 | 79 | 135 |
-| `04_stop_word_removal.py` | 49 | 64 | 113 |
-| `05_linguistic_analysis.py` | 44 | 68 | 112 |
-| `06_semantic_similarities.py` | 82 | 64 | 154 |
-| `07_vectorization.py` | 71 | 63 | 134 |
-| `08_embeddings.py` | 98 | 69 | 167 |
-| `09_Word2Vec.py` | 121 | 93 | 214 |
-| `10_tf_idf.py` | 91 | 77 | 168 |
-| `11_nlp_tasks_classification.py` | 133 | 82 | 215 |
-| `12_sentiment_analysis.py` | 110 | 75 | 185 |
-| `13_ner.py` | 95 | 82 | 177 |
-| `14_pos_tagging.py` | 78 | 82 | 160 |
-| `15_text_generation_using_n_grams.py` | 147 | 91 | 238 |
-| `16_huggingface_tokenizers.py` | 84 | 71 | 155 |
-| `17_tiktoken.py` | 106 | 78 | 184 |
-| `18_sentencepiece.py` | 137 | 88 | 225 |
-| `19_all_concepts_in_one_file.py` | 162 | 77 | 239 |
-| **19 files** | **1,725** | **1,422** | **3,155** |
+| `01_tokenization.py` | 25 | 53 | 78 |
+| `02_stemming.py` | 21 | 55 | 76 |
+| `03_lemmatization.py` | 33 | 82 | 115 |
+| `04_stop_word_removal.py` | 35 | 59 | 94 |
+| `05_linguistic_analysis.py` | 30 | 55 | 85 |
+| `06_semantic_similarities.py` | 51 | 72 | 123 |
+| `07_vectorization.py` | 36 | 67 | 103 |
+| `08_embeddings.py` | 46 | 75 | 121 |
+| `09_Word2Vec.py` | 58 | 81 | 139 |
+| `10_tf_idf.py` | 52 | 65 | 117 |
+| `11_nlp_tasks_classification.py` | 80 | 73 | 153 |
+| `12_sentiment_analysis.py` | 60 | 78 | 138 |
+| `13_ner.py` | 46 | 78 | 124 |
+| `14_pos_tagging.py` | 40 | 56 | 96 |
+| `15_text_generation_using_n_grams.py` | 83 | 82 | 165 |
+| `16_huggingface_tokenizers.py` | 40 | 60 | 100 |
+| `17_tiktoken.py` | 48 | 80 | 128 |
+| `18_sentencepiece.py` | 68 | 80 | 148 |
+| `19_all_concepts_in_one_file.py` | 178 | 116 | 294 |
+| **19 files** | **1,030** | **1,367** | **2,397** |
 
 ### Data Ingestion and Processing
 
@@ -82,9 +82,9 @@ uv run python scripts/count_lines.py
 
 | Day | Files | Lines of code |
 |---|---:|---:|
-| Day 1 | 23 | 2,159 |
+| Day 1 | 23 | 1,464 |
 | Day 2 | 16 | 2,097 |
-| **Total** | **39** | **4,256** |
+| **Total** | **39** | **3,561** |
 
 ## Supporting code (not lessons)
 

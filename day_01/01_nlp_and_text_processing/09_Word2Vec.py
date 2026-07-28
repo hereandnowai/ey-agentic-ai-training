@@ -1,249 +1,166 @@
-# ==============================================================================
+# ============================================================================
 #  DAY 1 · NLP & TEXT PROCESSING · 09 — WORD2VEC
-# ==============================================================================
+# ============================================================================
 #
-#  WHERE WE LEFT OFF
-#     File 08 used embeddings that somebody else had already trained for us. We
-#     treated them as magic coordinates on a map of meaning.
-#     This file removes the magic. We train our OWN embeddings from scratch and
-#     watch the map build itself out of nothing but example sentences.
+#  WHO MADE THE MAP IN FILE 08?
+#     Nobody. That is the beautiful part, and this file proves it by building
+#     one from scratch on real financial news.
 #
-#  WHAT IS WORD2VEC?
-#     Word2Vec is the famous 2013 method (from Google) that first made this
-#     practical. Its central idea is one sentence long, and it is beautiful:
+#  THE IDEA, FROM A LINGUIST IN 1957
+#     J.R. Firth: "You shall know a word by the company it keeps."
+#     A word's meaning is decided by the words that appear around it. Word2Vec
+#     turns that claim into an algorithm: slide a window along the text, hide
+#     the middle word, try to guess it from its neighbours, and nudge the
+#     numbers when you are wrong. Repeat a few million times.
 #
-#         "You shall know a word by the company it keeps."
-#
-#     In plain terms: words that appear in the SAME SURROUNDINGS probably MEAN
-#     something similar. If your data keeps saying "the price of oil rose" and
-#     "the price of crude rose", then oil and crude keep the same company — so
-#     they must be related. Nobody tells the model what oil is. It works that out
-#     purely from the neighbours.
-#
-#  HOW DOES THE TRAINING ACTUALLY WORK?
-#     The model plays a fill-in-the-blank game, millions of times over:
-#       SKIP-GRAM : given the word "oil", guess the words around it
-#       CBOW      : given the words around a gap, guess the missing word
-#     Every guess nudges the numbers to be slightly less wrong. After enough
-#     rounds, words used in similar contexts drift together on the map.
-#     The embeddings are a SIDE EFFECT of getting good at the guessing game.
-#
-#  WHAT WE TRAIN ON
-#     Word2Vec needs a lot of reading material — a handful of sentences will not
-#     do. So we use the REUTERS news corpus that ships with NLTK: about 10,000
-#     genuine financial news articles, roughly 1.7 million words. Perfect for a
-#     banking course, and it still trains in a few seconds.
+#  WHY DOES A BANK CARE?
+#     No labels are needed. Nobody annotates anything — the text is its own
+#     answer key. So you can train on your own documents, and the model picks
+#     up jargon no general model has ever seen.
 #
 #  ABOUT THIS FILE
-#     We load the Reuters financial news, clean it, train a Word2Vec model on it,
-#     inspect the vectors it invented, ask it which words are related, try the
-#     famous word-arithmetic trick, and finally compare it against the general
-#     English model from file 08 to show what specialised training buys you.
-# ==============================================================================
+#     Train on Reuters financial news, look at what it invented, ask it which
+#     words are related, do arithmetic with words, and finish by comparing our
+#     specialist against a general English model — fairly.
+# ============================================================================
 
-import time                                          # so we can measure how long training takes
-import nltk                                          # the classic Python toolkit for working with text
-from nltk.corpus import reuters, stopwords           # the financial news corpus, and the glue-word list
-from gensim.models import Word2Vec                   # the library that trains Word2Vec models
+import time                               # so we can measure the training
+import nltk                               # the classic toolkit for text
+from gensim.models import Word2Vec        # trains Word2Vec models
+from nltk.corpus import reuters, stopwords   # financial news, and glue words
 
-nltk.download("reuters", quiet=True)                 # download the Reuters financial news corpus (about 10,000 articles)
-nltk.download("stopwords", quiet=True)               # download the glue-word lists
+nltk.download("reuters", quiet=True)      # ~10,000 financial news articles
+nltk.download("stopwords", quiet=True)    # the glue-word lists
 
-stops = set(stopwords.words("english"))              # keep the glue words handy so we can drop them
-
-
-# ------------------------------------------------------------------------------
-#  PART 1 — Loading and cleaning real financial news
-# ------------------------------------------------------------------------------
-print("\n1) LOADING REAL FINANCIAL NEWS (Reuters)")   # heading
-
-raw_sentences = reuters.sents()                      # every sentence from every article, already split into words
-print("   articles in the corpus :", len(reuters.fileids()))   # how many news articles we have
-print("   sentences in the corpus:", len(raw_sentences))       # how many sentences that gives us
-print("   a real sentence from the data:")            # heading for the sample
-print("     ", " ".join(raw_sentences[0][:20]), "...")   # show the first 20 words of the first sentence
-
-sentences = []                                       # this will hold our cleaned sentences
-for sent in raw_sentences:                           # go through every sentence in the corpus
-    cleaned = [                                      # build a tidied-up version of it
-        word.lower()                                 # make everything lowercase so "Bank" and "bank" match
-        for word in sent                             # look at each word in the sentence
-        if word.isalpha()                            # keep only real words (drops numbers and punctuation)
-        and word.lower() not in stops                # drop the glue words (remember file 04)
-        and len(word) > 2                            # drop very short leftovers like "mr" and "us"
-    ]
-    if len(cleaned) > 3:                             # only keep sentences with something left in them
-        sentences.append(cleaned)                    # add it to our training data
-
-print("\n   after cleaning:")                        # heading
-print("   usable sentences:", len(sentences))        # how many sentences survived
-print("   the first one, cleaned:", sentences[0][:12], "...")   # show what the model will actually read
-# Word2Vec needs a LIST OF LISTS: each inner list is one sentence, already tokenized.
+STOPS = set(stopwords.words("english"))
 
 
-# ------------------------------------------------------------------------------
-#  PART 2 — Training the model
-# ------------------------------------------------------------------------------
-print("\n2) TRAINING THE MODEL")                     # heading
-print("   training on", len(sentences), "sentences... please wait a few seconds")   # set expectations
+# ----------------------------------------------------------------------------
+#  PART 1 — Load and clean real financial news
+# ----------------------------------------------------------------------------
+print("\n1) LOADING REUTERS FINANCIAL NEWS")
+raw = reuters.sents()                     # every sentence, already split into words
+print("   articles :", len(reuters.fileids()))
+print("   sentences:", len(raw))
 
-start = time.time()                                  # note the time before we start
+#  Word2Vec needs a LIST OF LISTS — each inner list is one tokenized sentence.
+sentences = [[w.lower() for w in sent
+              if w.isalpha() and w.lower() not in STOPS and len(w) > 2]
+             for sent in raw]
+sentences = [s for s in sentences if len(s) > 3]   # drop sentences left empty
 
-model = Word2Vec(                                    # build and train the model in one step
-    sentences=sentences,                             # our cleaned, tokenized sentences
-    vector_size=100,                                 # how many numbers describe each word (its map coordinates)
-    window=5,                                        # how many words either side count as "the company it keeps"
-    min_count=5,                                     # ignore words appearing fewer than 5 times (too rare to learn)
-    sg=1,                                            # 1 = use skip-gram; 0 would use CBOW
-    epochs=5,                                        # how many times to read the whole corpus
-    seed=42,                                         # a fixed starting point so your results match these notes
-    workers=4,                                       # use 4 CPU cores to speed the training up
+print("   usable after cleaning:", len(sentences))
+print("   the first one:", sentences[0][:10], "...")
+
+
+# ----------------------------------------------------------------------------
+#  PART 2 — Train it
+# ----------------------------------------------------------------------------
+print("\n2) TRAINING")
+start = time.time()
+model = Word2Vec(
+    sentences=sentences,                  # our cleaned sentences
+    vector_size=100,                      # how many numbers describe each word
+    window=5,                             # how many neighbours count as "company"
+    min_count=5,                          # ignore words seen fewer than 5 times
+    sg=1,                                 # 1 = skip-gram, 0 = CBOW
+    epochs=5,                             # how many times to read the corpus
+    seed=42,                              # so your numbers match these notes
+    workers=4,                            # use 4 CPU cores
 )
+print(f"   done in {time.time() - start:.1f}s")
+print("   words learned:", len(model.wv.index_to_key))
+print("   most common  :", model.wv.index_to_key[:8])
 
-print(f"   done in {time.time() - start:.1f} seconds")   # how long the training took
-print("   words the model learned:", len(model.wv.index_to_key))   # the size of its vocabulary
-print("   numbers describing each word:", model.wv.vector_size)    # the length of each embedding
-print("   the 10 most common words it saw:", model.wv.index_to_key[:10])   # a peek at the vocabulary
-
-
-# ------------------------------------------------------------------------------
-#  PART 3 — The embeddings it invented
-# ------------------------------------------------------------------------------
-print("\n3) THE EMBEDDING IT CREATED FOR 'bank'")    # heading
-bank_vector = model.wv["bank"]                       # look up the embedding the model built for "bank"
-print("   how many numbers:", len(bank_vector))      # confirm the size
-print("   the first 8 of them:", [round(float(n), 3) for n in bank_vector[:8]])   # show a few, rounded
-print("   These numbers did not exist a few seconds ago.")   # emphasise that the model made them
-print("   The model invented them by playing fill-in-the-blank on the news.")   # how they came about
+#  Those embeddings did not exist a few seconds ago. The model invented them
+#  by playing fill-in-the-blank on financial news, with no labels at all.
 
 
-# ------------------------------------------------------------------------------
-#  PART 4 — Which words did it decide are related?
-# ------------------------------------------------------------------------------
-print("\n4) WHICH WORDS ARE RELATED? (the model's own opinion)")   # heading
+# ----------------------------------------------------------------------------
+#  PART 3 — Which words did it decide are related?
+# ----------------------------------------------------------------------------
+print("\n3) THE MODEL'S OWN OPINION")
+for target in ["oil", "bank", "dollar"]:
+    near = model.wv.most_similar(target, topn=4)
+    print(f"   {target:<8} ->", ", ".join(f"{w} {s:.2f}" for w, s in near))
 
-for target in ["oil", "bank", "loan", "dollar"]:     # ask about four financial words
-    print(f"\n   words most similar to '{target}':")  # heading for this word
-    for word, score in model.wv.most_similar(target, topn=5):   # get its 5 nearest neighbours on the map
-        bar = "#" * int(score * 30)                  # a bar so the score is easy to feel
-        print(f"      {word:<14} {score:.2f}  {bar}")   # print the neighbour and how close it is
-
-print("\n   Look at 'oil': crude, petroleum and gas should appear near the top.")   # what to expect
-print("   Nobody wrote a rule saying oil and crude are the same commodity.")   # the important part
-print("   The model worked it out because they appear in the same sentences.")   # the Word2Vec idea in action
+#  Look at "oil": crude, gas and petroleum sit near the top. Nobody wrote a
+#  rule saying oil and crude are the same commodity. It was inferred purely
+#  from the fact that they appear in the same sentences.
 
 
-# ------------------------------------------------------------------------------
-#  PART 5 — Direct comparisons
-# ------------------------------------------------------------------------------
-print("\n5) COMPARING PAIRS OF WORDS")               # heading
-pairs = [                                            # pairs we expect to score high, then low
-    ("dollar", "yen"),
-    ("oil", "crude"),
-    ("bank", "banking"),
-    ("trade", "exports"),
-    ("loan", "oil"),
-    ("bank", "wheat"),
-]
-print(f"   {'WORD 1':<10}{'WORD 2':<12}{'CLOSENESS'}")   # column titles
-print("   " + "-" * 45)                              # a divider line
-for w1, w2 in pairs:                                 # go through each pair
-    score = model.wv.similarity(w1, w2)              # ask the model how close they are
-    bar = "#" * int(max(score, 0) * 30)              # a bar for the score
-    print(f"   {w1:<10}{w2:<12}{score:>5.2f}  {bar}")   # print the pair and its score
-print("\n   >> Currencies score together. Commodities score together.")   # the pattern
-print("   >> Words from different corners of finance score low.")        # the contrast
+# ----------------------------------------------------------------------------
+#  PART 4 — Comparing pairs directly
+# ----------------------------------------------------------------------------
+print("\n4) PAIRS")
+for w1, w2 in [("dollar", "yen"), ("oil", "crude"), ("bank", "banking"),
+               ("loan", "oil"), ("bank", "wheat")]:
+    score = model.wv.similarity(w1, w2)
+    print(f"   {w1:<8}{w2:<10}{score:>5.2f}  {'#' * int(max(score, 0) * 30)}")
+
+#  Currencies score together. Commodities score together. Words from
+#  different corners of finance score low.
 
 
-# ------------------------------------------------------------------------------
-#  PART 6 — THE FAMOUS TRICK: doing arithmetic with words
-# ------------------------------------------------------------------------------
-#  The result that made Word2Vec famous in 2013:
-#       king - man + woman = queen
-#  Directions on the meaning map turn out to carry meaning of their own, so you
-#  can literally add and subtract words. Let us try it on finance.
-# ------------------------------------------------------------------------------
-print("\n6) WORD ARITHMETIC")                        # heading
+# ----------------------------------------------------------------------------
+#  PART 5 — THE FAMOUS TRICK: arithmetic with words
+# ----------------------------------------------------------------------------
+#  The 2013 result that made Word2Vec famous: king - man + woman = queen.
+#  Directions on the map carry meaning of their own, so you can add and
+#  subtract words. Let us try it on finance.
+print("\n5) WORD ARITHMETIC — japan + dollar - america = ?")
+for word, score in model.wv.most_similar(positive=["japan", "dollar"],
+                                         negative=["america"], topn=3):
+    print(f"   {word:<12}{score:.2f}")
 
-sums = [                                             # each entry is: words to add, words to subtract, and a description
-    (["japan", "dollar"], ["america"], "japan + dollar - america = ?"),
-    (["oil", "mining"], ["drilling"], "oil + mining - drilling = ?"),
-]
-
-for positive, negative, description in sums:         # work through each sum
-    print(f"\n   asking: {description}")             # show what we are asking
-    try:                                             # the words might not all be in the vocabulary
-        for word, score in model.wv.most_similar(positive=positive, negative=negative, topn=3):   # do the arithmetic
-            print(f"      {word:<14} {score:.2f}")   # print each candidate answer
-    except KeyError as e:                            # runs if one of the words was never learned
-        print("      (a word in this sum is not in the vocabulary:", e, ")")   # explain why it failed
-
-print("\n   The answers are suggestive rather than perfect — 1.7 million words")   # be honest about quality
-print("   is a small corpus. Real models read billions and do this far better.")   # what more scale buys
+#  Sit with that. With no supervision at all, the model separated "country"
+#  from "that country's capital and currency" cleanly enough that you can
+#  subtract one and add the other.
+#  The answers are suggestive rather than perfect — 1.7 million words is a
+#  SMALL corpus. Real models read billions and do this far better.
 
 
-# ------------------------------------------------------------------------------
-#  PART 7 — Our specialist model vs a general English model
-# ------------------------------------------------------------------------------
+# ----------------------------------------------------------------------------
+#  PART 6 — Our specialist vs a general English model
+# ----------------------------------------------------------------------------
 #  It is tempting to put the two models' similarity scores side by side and
-#  declare a winner. That would be misleading: they read different material and
-#  their scores are on different scales, so the numbers are not comparable.
-#  The fair and far more useful question is: WHICH WORDS DOES EACH ONE KNOW?
-# ------------------------------------------------------------------------------
-print("\n7) OUR FINANCE MODEL vs A GENERAL ENGLISH MODEL")   # heading
-try:                                                 # the general model may not be installed, so guard it
-    import spacy                                     # the library holding the pre-trained embeddings
-    general = spacy.load("en_core_web_md")           # the general English model we used back in file 08
+#  declare a winner. That would be misleading — they read different material,
+#  so their scores are on different scales and are not comparable.
+#  The fair question is: WHICH WORDS DOES EACH ONE KNOW?
+print("\n6) SPECIALIST vs GENERAL")
+import spacy                              # holds the general pre-trained model
 
-    print("\n   7a) SPECIALIST FINANCE JARGON")      # sub-heading
-    print(f"      {'WORD':<14}{'OUR MODEL':<15}{'GENERAL ENGLISH MODEL'}")   # column titles
-    print("      " + "-" * 50)                       # a divider line
-    for w in ["fhlbb", "offtake", "chargeoffs", "debentures"]:   # words that only appear in financial writing
-        ours = "knows it" if w in model.wv else "never saw it"   # did our finance model learn this word?
-        theirs = "never saw it" if general.vocab[w].is_oov else "knows it"   # does the general model know it?
-        print(f"      {w:<14}{ours:<15}{theirs}")    # show both verdicts side by side
+general = spacy.load("en_core_web_md")    # the general model from file 08
+print(f"   {'WORD':<13}{'OUR MODEL':<15}GENERAL ENGLISH")
+for w in ["fhlbb", "offtake", "debentures", "elephant", "guitar"]:
+    ours = "knows it" if w in model.wv else "never saw it"
+    theirs = "never saw it" if general.vocab[w].is_oov else "knows it"
+    print(f"   {w:<13}{ours:<15}{theirs}")
 
-    print("\n   7b) EVERYDAY WORDS FROM OUTSIDE FINANCE")   # sub-heading
-    print(f"      {'WORD':<14}{'OUR MODEL':<15}{'GENERAL ENGLISH MODEL'}")   # column titles
-    print("      " + "-" * 50)                       # a divider line
-    for w in ["elephant", "guitar", "football"]:     # ordinary words that financial news never discusses
-        ours = "knows it" if w in model.wv else "never saw it"   # our model almost certainly missed these
-        theirs = "never saw it" if general.vocab[w].is_oov else "knows it"   # the general model should know them
-        print(f"      {w:<14}{ours:<15}{theirs}")    # show both verdicts side by side
+print("\n   what ours learned about the jargon:")
+for w in ["debentures", "chargeoffs"]:
+    if w in model.wv:
+        near = [x for x, _ in model.wv.most_similar(w, topn=3)]
+        print(f"   {w} sits near {near}")
 
-    print("\n   7c) WHAT OUR MODEL LEARNED ABOUT THE JARGON")   # sub-heading
-    for w in ["debentures", "chargeoffs"]:           # two pieces of genuine banking vocabulary
-        if w in model.wv:                            # only ask if the model actually learned the word
-            near = [x for x, _ in model.wv.most_similar(w, topn=3)]   # its three nearest neighbours
-            print(f"      '{w}' sits near: {near}")  # show the company it keeps
-
-    print("\n   Ours read only financial news. It picked up specialist terms the")   # our model's strength
-    print("   general model never met — but it has never heard of a guitar.")        # and its blind spot
-    print("   The general model knows a little about everything, and the deep")      # their strength
-    print("   jargon of nothing.")                                                    # and their blind spot
-    print("   >> THE LESSON: train your own when your field has its own private")     # the practical takeaway
-    print("      language. Otherwise start from a pre-trained model.")                # the other half of the rule
-except OSError:                                      # runs only if the md model is missing
-    print("   (skipped: run 'python -m spacy download en_core_web_md' to see this)")   # how to enable it
+#  Ours read only financial news, so it picked up specialist terms the general
+#  model never met — and it has never heard of a guitar. The general model
+#  knows a little about everything and the deep jargon of nothing.
+#  THE LESSON: train your own when your field has its own private language.
+#  Otherwise start from a pre-trained model.
 
 
-# ==============================================================================
+# ============================================================================
 #  KEY TAKEAWAY
-#     Word2Vec learns word meanings from CONTEXT — the company a word keeps.
-#     It plays fill-in-the-blank over a corpus; the embeddings are the by-product.
-#     Two flavours: skip-gram (guess the neighbours) and CBOW (guess the gap).
-#     WHEN WOULD YOU TRAIN YOUR OWN?
-#       When your field has its own private language a general model never saw:
-#       internal product codes, trading desk jargon, medical shorthand.
-#     WHEN WOULD YOU NOT?
-#       For ordinary English, start with a pre-trained model. You cannot
-#       out-read the internet.
-#     Word2Vec is the direct ancestor of the embeddings behind every RAG system
-#     we build from Day 5 onwards. Same idea, much bigger models.
-# ==============================================================================
+#     Word2Vec learns meaning from raw text with NO labels, because the text
+#     is its own answer key. That is why it scaled, and the same trick powers
+#     every model in this course.
+#     THE LIMIT: one fixed vector per word, so a river bank and a high-street
+#     bank must share a position. Fixing that is what attention does — Day 2.
+# ============================================================================
 
-# -> about 54,000 cleaned sentences train a 10,000-word model in a few seconds
-# -> "crude", "petroleum" and "gas" surface as the nearest words to "oil"
-# -> nobody told it they were related; it learned that from shared context
-# -> japan + dollar - america points at "tokyo" and "yen"
-# -> our model knows "fhlbb" and "offtake"; the general model knows "guitar"
+# -> the model learns a map of finance from raw news, with no labels at all
+# -> "oil" lands next to crude, gas and petroleum, inferred from context alone
+# -> japan + dollar - america points at tokyo and yen
+# -> ours knows fhlbb and offtake; the general model has never met either,
+#    and ours has never heard of a guitar

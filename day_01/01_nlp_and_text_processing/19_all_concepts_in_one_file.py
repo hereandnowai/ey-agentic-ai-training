@@ -31,34 +31,35 @@
 #     No API key needed. The first run downloads NLTK corpora and a tokenizer.
 # ==============================================================================
 
-import os                                            # lets us set options before the AI libraries load
-os.environ["HF_HUB_DISABLE_PROGRESS_BARS"] = "1"     # keep download bars out of a classroom terminal
-os.environ["TRANSFORMERS_VERBOSITY"] = "error"       # only show real errors, not chatty notices
+import os                              # set options before the libraries load
+os.environ["HF_HUB_DISABLE_PROGRESS_BARS"] = "1"
+os.environ["TRANSFORMERS_VERBOSITY"] = "error"
 
-import tempfile                                      # a scratch folder for the SentencePiece model
-import warnings                                      # lets us hide harmless library notices
-from collections import Counter, defaultdict         # for counting words and word pairs
+import tempfile                          # scratch folder for SentencePiece
+import warnings
+from collections import Counter, defaultdict   # for counting words and pairs
 
-warnings.filterwarnings("ignore")                    # keep the output clean for teaching
+warnings.filterwarnings("ignore")        # keep the output clean for teaching
 
-import nltk                                          # the classic toolkit for working with text
-import spacy                                         # the modern toolkit that understands grammar
-import tiktoken                                      # OpenAI's tokenizer — what your API bill is counted in
-import sentencepiece as spm                          # the tokenizer trainer used by Llama, T5 and Gemma
-from gensim.models import Word2Vec                   # trains word embeddings from raw text
-from nltk.corpus import reuters, stopwords          # financial news, and the list of common words
-from nltk.sentiment import SentimentIntensityAnalyzer  # the rule-based sentiment scorer
-from nltk.stem import PorterStemmer                  # the "chop the ending off" tool
-from nltk.tokenize import word_tokenize              # the proper word splitter
-from scipy.sparse import csr_matrix                  # the concrete sparse type our matrices really are
-from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer   # text -> numbers
-from sklearn.linear_model import LogisticRegression  # the simple classifier
-from transformers import AutoTokenizer               # loads any published tokenizer
+import nltk                              # the classic toolkit for text
+import sentencepiece as spm              # the trainer Llama and T5 use
+import spacy                             # the modern toolkit for grammar
+import tiktoken                          # what your API bill is counted in
+from gensim.models import Word2Vec       # trains embeddings from raw text
+from nltk.corpus import reuters, stopwords   # financial news, and glue words
+from nltk.sentiment import SentimentIntensityAnalyzer   # VADER
+from nltk.stem import PorterStemmer      # the ending-chopper
+from nltk.tokenize import word_tokenize  # the word splitter
+from scipy.sparse import csr_matrix      # the sparse type sklearn returns
+from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
+from sklearn.linear_model import LogisticRegression   # the simple classifier
+from transformers import AutoTokenizer   # loads any published tokenizer
 
-for corpus in ["punkt_tab", "stopwords", "wordnet", "reuters", "vader_lexicon", "omw-1.4"]:   # the data we need
-    nltk.download(corpus, quiet=True)                # download it once, silently
+DATA = ["punkt_tab", "stopwords", "wordnet", "reuters", "vader_lexicon"]
+for corpus in DATA:                      # the NLTK data these tools need
+    nltk.download(corpus, quiet=True)
 
-nlp = spacy.load("en_core_web_md")                   # the medium model — it has word vectors, sm does not
+nlp = spacy.load("en_core_web_md")       # the MEDIUM model — sm has no vectors
 
 
 # ------------------------------------------------------------------------------
@@ -66,17 +67,24 @@ nlp = spacy.load("en_core_web_md")                   # the medium model — it h
 # ------------------------------------------------------------------------------
 #  Defining these once keeps every concept below down to a few lines.
 # ------------------------------------------------------------------------------
-SENTENCE = "Priya didn't pay the EMI of Rs.45,000 on 3rd May; interest applies."   # our running example
-COMPLAINT = "I did not receive my refund and I am not happy with this service"     # a complaint, for stop words
-REUTERS_SENTS = [[w.lower() for w in s if w.isalpha() and len(w) > 1] for s in reuters.sents()]   # 54k news sentences
+# our running example
+SENTENCE = "Priya didn't pay the EMI of Rs.45,000 on 3rd May; interest applies."
+# a complaint, for stop words
+COMPLAINT = "I did not receive my refund and I am not happy with this service"
+#  54,000 financial news sentences, cleaned
+REUTERS_SENTS = [[w.lower() for w in s if w.isalpha() and len(w) > 1]
+                 for s in reuters.sents()]
 STOPS = set(stopwords.words("english"))              # the standard list of common words
 
 
-def show(number, name, what, why, breaks):           # print one concept in a fixed, readable shape
-    print(f"\n{number} {name}")                      # the file number and the concept name
+# print one concept in a fixed, readable shape
+def show(number, name, what, why, breaks):
+    # the file number and the concept name
+    print(f"\n{number} {name}")
     print(f"   WHAT   {what}")                        # what the code just produced
     print(f"   WHY    {why}")                         # the reason a bank cares
-    print(f"   BREAKS {breaks}")                      # how it fails — the line that matters
+    # how it fails — the line that matters
+    print(f"   BREAKS {breaks}")
 
 
 print("\n" + "=" * 78)                               # a divider line
@@ -88,22 +96,27 @@ print(f"\n  running example: {SENTENCE}")            # the sentence most concept
 # ------------------------------------------------------------------------------
 #  RUNG ONE — CLEANING (files 01 to 04)
 # ------------------------------------------------------------------------------
-tokens = word_tokenize(SENTENCE)                     # split into words the proper way, not on spaces
+# split into words the proper way, not on spaces
+tokens = word_tokenize(SENTENCE)
 show("01", "TOKENIZATION", tokens[:9],
      "you are billed per token, and every later step counts tokens",
      "splitting on spaces glues \"didn't\" together and hides the negation")
 
-stems = [PorterStemmer().stem(w) for w in ["business", "policies", "universe", "university"]]   # chop endings
+#  chop the endings off four words
+stems = [PorterStemmer().stem(w)
+         for w in ["business", "policies", "universe", "university"]]
 show("02", "STEMMING", stems,
      "collapses invested/investing/invests so a search finds all three",
      "universe and university both become 'univers' — two ideas silently merged")
 
-lemmas = [(t.text, t.lemma_) for t in nlp("policies was banking better")]   # look each word up in a dictionary
+# look each word up in a dictionary
+lemmas = [(t.text, t.lemma_) for t in nlp("policies was banking better")]
 show("03", "LEMMATIZATION", lemmas,
      "same job as stemming but always returns a real word",
      "needs the word's job: 'banking' is 'banking' as a noun, 'bank' as a verb")
 
-kept = [w for w in COMPLAINT.split() if w.lower() not in STOPS]   # drop the common glue words
+# drop the common glue words
+kept = [w for w in COMPLAINT.split() if w.lower() not in STOPS]
 show("04", "STOP WORD REMOVAL", " ".join(kept),
      f"{len(COMPLAINT.split())} words became {len(kept)} — a smaller, faster index",
      "'not' is on the standard list, so a complaint just became praise")
@@ -113,12 +126,14 @@ show("04", "STOP WORD REMOVAL", " ".join(kept),
 #  RUNG TWO — STRUCTURE (files 05 and 14)
 # ------------------------------------------------------------------------------
 doc = nlp("The bank rejected the customer")          # let spaCy read the grammar
-links = [(t.text, t.dep_, t.head.text) for t in doc if t.dep_ in ("nsubj", "dobj")]   # who did what to whom
+# who did what to whom
+links = [(t.text, t.dep_, t.head.text) for t in doc if t.dep_ in ("nsubj", "dobj")]
 show("05", "LINGUISTIC ANALYSIS", links,
      "'bank rejected customer' and 'customer rejected bank' go to different teams",
      "costs more than counting, and needs a model per language")
 
-tags = [(t.text, t.pos_) for t in nlp("The angry customer rejected our expensive loan")]   # label each word's job
+# label each word's job
+tags = [(t.text, t.pos_) for t in nlp("The angry customer rejected our expensive loan")]
 show("14", "POS TAGGING", tags,
      "nouns = what it is about, verbs = what happened, adjectives = what they think",
      "one wrong tag feeds a wrong lemma into everything downstream")
@@ -127,28 +142,37 @@ show("14", "POS TAGGING", tags,
 # ------------------------------------------------------------------------------
 #  THE WALL — why counting is not enough (file 06)
 # ------------------------------------------------------------------------------
-a, b, c = "I want to apply for a home loan", "I need to request a housing mortgage", "I want to close my savings account"
-def shared(x, y):                                    # what fraction of the meaningful words do two sentences share
-    X, Y = {*x.lower().split()} - STOPS, {*y.lower().split()} - STOPS   # drop stop words from BOTH sides first
+a = "I want to apply for a home loan"
+b = "I need to request a housing mortgage"
+c = "I want to close my savings account"
+# what fraction of the meaningful words do two sentences share
+def shared(x, y):
+    # drop stop words from BOTH sides first
+    X, Y = {*x.lower().split()} - STOPS, {*y.lower().split()} - STOPS
     return len(X & Y) / max(1, len(X | Y))           # shared words divided by all words
-show("06", "SEMANTIC SIMILARITY", {"same meaning A~B": round(shared(a, b), 2), "unrelated A~C": round(shared(a, c), 2)},
+show("06", "SEMANTIC SIMILARITY",
+     {"same A~B": round(shared(a, b), 2), "unrelated A~C": round(shared(a, c), 2)},
      "a customer never uses your help centre's vocabulary",
-     "word overlap scores the UNRELATED pair higher — matching spelling is not matching meaning")
+     "word overlap rates the UNRELATED pair higher — spelling is not meaning")
 
 
 # ------------------------------------------------------------------------------
 #  RUNG THREE — NUMBERS (files 07 and 10)
 # ------------------------------------------------------------------------------
-pair = ["the bank rejected the customer", "the customer rejected the bank"]   # two opposite sentences
-grid = csr_matrix(CountVectorizer().fit_transform(pair)).toarray()   # turn them into rows of word counts
+# two opposite sentences
+pair = ["the bank rejected the customer", "the customer rejected the bank"]
+# turn them into rows of word counts
+grid = csr_matrix(CountVectorizer().fit_transform(pair)).toarray()
 show("07", "VECTORIZATION", grid.tolist(),
      "text becomes a grid of numbers, so mathematics becomes possible",
      "the two rows are IDENTICAL — bag of words throws word order away")
 
 DOCS = ["the card was stolen", "the loan was approved", "the card was blocked",
         "fraud on the account", "the loan was repaid"]   # five tiny complaint documents
-rarity = TfidfVectorizer().fit(DOCS)                 # learn how rare each word is across the five documents
-idf = sorted(zip(rarity.get_feature_names_out(), rarity.idf_), key=lambda p: p[1])   # lowest score first
+# learn how rare each word is across the five documents
+rarity = TfidfVectorizer().fit(DOCS)
+# lowest score first
+idf = sorted(zip(rarity.get_feature_names_out(), rarity.idf_), key=lambda p: p[1])
 show("10", "TF-IDF", [(w, round(s, 2)) for w, s in idf[:2] + idf[-2:]],
      "rare words carry the signal; 'the' is in every document so it scores lowest",
      "still matches spelling — 'car loan' and 'vehicle finance' score zero together")
@@ -157,12 +181,16 @@ show("10", "TF-IDF", [(w, round(s, 2)) for w, s in idf[:2] + idf[-2:]],
 # ------------------------------------------------------------------------------
 #  RUNG FOUR — MEANING (files 08 and 09)
 # ------------------------------------------------------------------------------
-loan, mortgage, banana = nlp("loan"), nlp("mortgage"), nlp("banana")   # three words as positions on a map
-show("08", "EMBEDDINGS", {"loan~mortgage": round(loan.similarity(mortgage), 2), "loan~banana": round(loan.similarity(banana), 2)},
-     "meaning became distance, so 'my card got blocked' can find 'unblock your debit card'",
+# three words as positions on a map
+loan, mortgage, banana = nlp("loan"), nlp("mortgage"), nlp("banana")
+show("08", "EMBEDDINGS",
+     {"loan~mortgage": round(loan.similarity(mortgage), 2),
+      "loan~banana": round(loan.similarity(banana), 2)},
+     "meaning became distance: 'card got blocked' finds 'unblock your card'",
      "one fixed vector per word — a river bank and a high-street bank share it")
 
-w2v = Word2Vec(REUTERS_SENTS, vector_size=80, min_count=5, workers=4, epochs=6, seed=1)   # learn a map from raw text
+# learn a map from raw text
+w2v = Word2Vec(REUTERS_SENTS, vector_size=80, min_count=5, workers=4, epochs=6, seed=1)
 show("09", "WORD2VEC", [w for w, _ in w2v.wv.most_similar("oil", topn=4)],
      "nobody labelled anything — it learned from 1.7M words of financial news alone",
      "it has never heard of a guitar; trained narrow, it knows only its own field")
@@ -171,58 +199,77 @@ show("09", "WORD2VEC", [w for w, _ in w2v.wv.most_similar("oil", topn=4)],
 # ------------------------------------------------------------------------------
 #  THE JOBS THIS UNLOCKS (files 11, 12, 13, 15)
 # ------------------------------------------------------------------------------
-TRAIN = [("my card is blocked", "card"), ("atm ate my card", "card"), ("reset my pin", "card"),
-         ("I need a home loan", "loan"), ("what is the emi", "loan"), ("housing loan rate", "loan"),
-         ("someone stole my money", "fraud"), ("unauthorised transaction", "fraud"), ("a phishing email", "fraud")]
-vec = CountVectorizer().fit([t for t, _ in TRAIN])   # the counting tool, fitted on our training text
-clf = LogisticRegression(max_iter=1000).fit(vec.transform([t for t, _ in TRAIN]), [l for _, l in TRAIN])   # fit the classifier
-show("11", "CLASSIFICATION", clf.predict(vec.transform(["my card was declined at the shop", "I want a housing loan"])).tolist(),
+TRAIN = [("my card is blocked", "card"), ("atm ate my card", "card"),
+         ("reset my pin", "card"), ("I need a home loan", "loan"),
+         ("what is the emi", "loan"), ("housing loan rate", "loan"),
+         ("someone stole my money", "fraud"), ("a phishing email", "fraud"),
+         ("unauthorised transaction", "fraud")]
+# the counting tool, fitted on our training text
+vec = CountVectorizer().fit([t for t, _ in TRAIN])
+#  fit the classifier on those nine examples
+clf = LogisticRegression(max_iter=1000).fit(
+    vec.transform([t for t, _ in TRAIN]), [l for _, l in TRAIN])
+NEW_MSGS = ["my card was declined at the shop", "I want a housing loan"]
+show("11", "CLASSIFICATION", clf.predict(vec.transform(NEW_MSGS)).tolist(),
      "routes a message to the right team without anyone writing rules",
-     "it learned CLUES from 9 examples — new wording it has never seen defaults to one label")
+     "it learned CLUES from 9 examples; unseen wording defaults to one label")
 
 sia = SentimentIntensityAnalyzer()                   # the rule-based scorer
-scores = {t: sia.polarity_scores(t)["compound"] for t in ["the service is good", "the service is not good"]}   # score both
+#  score the same sentence with and without "not"
+scores = {t: sia.polarity_scores(t)["compound"]
+          for t in ["the service is good", "the service is not good"]}
 show("12", "SENTIMENT ANALYSIS", scores,
      "find the angriest customer first, before a human reads anything",
-     "'my money has vanished' scores -0.22 — milder than a 40-minute wait. It counts words, not situations")
+     "'my money has vanished' scores -0.22, below a 40-minute wait complaint")
 
-KYC = "Priya Sharma of HDFC Bank in Mumbai owes Rs.12,500 on 12th June 2026."   # a sentence full of facts
+# a sentence full of facts
+KYC = "Priya Sharma of HDFC Bank in Mumbai owes Rs.12,500 on 12th June 2026."
 show("13", "NAMED ENTITY RECOGNITION", [(e.text, e.label_) for e in nlp(KYC).ents],
      "turns prose into database rows — ten thousand agreements become a table",
-     "look at what is MISSING — Rs.12,500 was never tagged. It fails silently, which is how file 13's redaction leaked")
+     "look at what is MISSING: Rs.12,500 was never tagged. It fails silently")
 
-after = defaultdict(Counter)                         # remember what word follows each pair of words
+# remember what word follows each pair of words
+after = defaultdict(Counter)
 for s in REUTERS_SENTS[:20000]:                      # read twenty thousand sentences
-    for x, y, z in zip(s, s[1:], s[2:]):             # slide a three-word window along each one
+    # slide a three-word window along each one
+    for x, y, z in zip(s, s[1:], s[2:]):
         after[(x, y)][z] += 1                        # count what came third
 show("15", "TEXT GENERATION (N-GRAMS)", after[("the", "bank")].most_common(3),
      "predict the next word, repeat — the same objective as GPT and Claude",
-     "it can see only the previous TWO words, so long text drifts off topic. Attention fixed this")
+     "it sees only the previous TWO words, so long text drifts off topic")
 
 
 # ------------------------------------------------------------------------------
 #  THE TOKENIZERS REAL MODELS USE (files 16, 17, 18)
 # ------------------------------------------------------------------------------
-RARE = "unaffordable mortgage prepayment"            # deliberately awkward banking words
+# deliberately awkward banking words
+RARE = "unaffordable mortgage prepayment"
 
 bert = AutoTokenizer.from_pretrained("bert-base-uncased")   # BERT's WordPiece tokenizer
 show("16", "HUGGING FACE TOKENIZERS", bert.tokenize(RARE),
      "one line loads the exact tokenizer any published model was trained with",
      "'##' marks a continuation — use the wrong tokenizer and the model reads nonsense")
 
-enc = tiktoken.get_encoding("cl100k_base")           # the encoding used by GPT-4 class models
+# the encoding used by GPT-4 class models
+enc = tiktoken.get_encoding("cl100k_base")
 show("17", "TIKTOKEN", [enc.decode([i]) for i in enc.encode(RARE)],
      "count tokens BEFORE you call the API, so cost and context limits are predictable",
      "this is OpenAI's counter only — it is not valid for costing Claude or Llama")
 
-folder = tempfile.mkdtemp()                          # a scratch folder for the model we are about to train
-corpus_path = os.path.join(folder, "corpus.txt")     # where we will write the training text
-open(corpus_path, "w").write(" ".join(reuters.raw(f) for f in reuters.fileids()[:400]))   # 400 news articles
-spm.SentencePieceTrainer.train(input=corpus_path, model_prefix=os.path.join(folder, "m"),   # train our own tokenizer
-                               vocab_size=800, model_type="bpe", minloglevel=2)   # minloglevel keeps it silent
-show("18", "SENTENCEPIECE", spm.SentencePieceProcessor(model_file=os.path.join(folder, "m.model")).encode(RARE, out_type=str),
+# a scratch folder for the model we are about to train
+folder = tempfile.mkdtemp()
+# where we will write the training text
+corpus_path = os.path.join(folder, "corpus.txt")
+# 400 news articles
+open(corpus_path, "w").write(" ".join(reuters.raw(f) for f in reuters.fileids()[:400]))
+#  train our own tokenizer; minloglevel keeps the trainer silent
+spm.SentencePieceTrainer.train(input=corpus_path, vocab_size=800,
+                               model_prefix=os.path.join(folder, "m"),
+                               model_type="bpe", minloglevel=2)
+sp = spm.SentencePieceProcessor(model_file=os.path.join(folder, "m.model"))
+show("18", "SENTENCEPIECE", sp.encode(RARE, out_type=str),
      "trains a tokenizer on YOUR corpus — used by Llama, T5 and Gemma",
-     "'_' marks a word start. A small vocabulary shatters rare words into many pieces, which costs tokens")
+     "'_' marks a word start; a small vocabulary shatters rare words")
 
 
 # ------------------------------------------------------------------------------
@@ -232,24 +279,25 @@ print("\n" + "=" * 78)                               # a divider line
 print("  THE MAP")                                   # heading
 print("=" * 78)                                      # a divider line
 
-MAP = [                                              # every concept, its rung, and where the course uses it again
-    ("01 Tokenization",   "clean",   "Day 2 file 10 — sub-word tokenizers; every API bill"),
+# every concept, its rung, and where the course uses it again
+MAP = [
+    ("01 Tokenization",   "clean",   "Day 2 — sub-word tokenizers; every bill"),
     ("02 Stemming",       "clean",   "keyword search indexes"),
     ("03 Lemmatization",  "clean",   "anything a human will read"),
-    ("04 Stop words",     "clean",   "search indexing — and a permanent warning about 'not'"),
+    ("04 Stop words",     "clean",   "search indexing; the warning about 'not'"),
     ("05 Linguistic analysis", "structure", "Day 7 — extracting terms from agreements"),
-    ("14 POS tagging",    "structure", "feeding correct lemmas; aspect-based sentiment"),
+    ("14 POS tagging",    "structure", "correct lemmas; aspect sentiment"),
     ("06 Similarity",     "the wall", "Day 5 — the reason vector databases exist"),
     ("07 Vectorization",  "numbers", "Day 6 — the keyword half of hybrid search"),
     ("10 TF-IDF",         "numbers", "Day 6 — hybrid retrieval, alongside embeddings"),
     ("08 Embeddings",     "meaning", "Day 5 and 6 — this IS retrieval in RAG"),
-    ("09 Word2Vec",       "meaning", "Day 2 — the idea transformers rebuilt with attention"),
+    ("09 Word2Vec",       "meaning", "Day 2 — rebuilt with attention"),
     ("11 Classification", "task",    "Day 8 — routing inside an agent"),
     ("12 Sentiment",      "task",    "Day 8 — prioritising a queue"),
-    ("13 NER",            "task",    "Day 6 — the metadata filters that make retrieval accurate"),
+    ("13 NER",            "task",    "Day 6 — metadata filters for retrieval"),
     ("15 N-grams",        "task",    "Day 2 — replaced by attention, same objective"),
     ("16 HF tokenizers",  "tooling", "Day 2 onwards — every open-weight model"),
-    ("17 tiktoken",       "tooling", "Day 3 onwards — predicting cost before you spend it"),
+    ("17 tiktoken",       "tooling", "Day 3 — predicting cost before you spend"),
     ("18 SentencePiece",  "tooling", "Day 2 — how Llama, T5 and Gemma read text"),
 ]
 print(f"\n   {'CONCEPT':<24} {'RUNG':<11} where it comes back")   # column titles
@@ -257,13 +305,19 @@ print("   " + "-" * 74)                              # a divider line
 for concept, rung, later in MAP:                     # walk through every concept
     print(f"   {concept:<24} {rung:<11} {later}")    # print the row
 
-print("\n   >> Nothing on this list is historical trivia. Every single row")   # the closing argument
-print("      reappears between Day 2 and Day 10. TF-IDF and NER are still")    # two concrete examples
-print("      load-bearing inside a modern RAG system, which is why we spent")   # they are not replaced
-print("      a day on them before touching a language model.")   # and why Day 1 came first
+# the closing argument
+print("\n   >> Nothing on this list is historical trivia. Every single row")
+# two concrete examples
+print("      reappears between Day 2 and Day 10. TF-IDF and NER are still")
+# they are not replaced
+print("      load-bearing inside a modern RAG system, which is why we spent")
+# and why Day 1 came first
+print("      a day on them before touching a language model.")
 
-print("\n   >> If any BREAKS line above surprised you, open that numbered file.")   # what to do next
-print("      That is where the failure is demonstrated properly rather than")     # the long version
+# what to do next
+print("\n   >> If any BREAKS line above surprised you, open that numbered file.")
+# the long version
+print("      That is where the failure is demonstrated properly rather than")
 print("      summarised in one sentence.\n")         # the point of files 01-18
 
 

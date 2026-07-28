@@ -1,219 +1,163 @@
-# ==============================================================================
+# ============================================================================
 #  DAY 1 · NLP & TEXT PROCESSING · 12 — SENTIMENT ANALYSIS
-# ==============================================================================
+# ============================================================================
 #
-#  WHAT IS SENTIMENT ANALYSIS?
-#     Working out the FEELING behind a piece of text: is the writer happy, angry
-#     or neutral? A human reads "worst service ever" and instantly knows. This is
-#     about teaching a computer that same instinct.
+#  WHAT IS IT?
+#     Deciding whether text is positive, negative or neutral, and how
+#     strongly. We use VADER, which is RULE-BASED: a dictionary of words with
+#     scores attached, plus rules for "not", "very" and CAPITALS. No training,
+#     no labels, no model to fit.
 #
-#  WHY A BANK CARES
-#     Ten thousand feedback forms arrive every month. Nobody can read them all.
-#     Sentiment analysis lets you ask: are customers getting happier or angrier?
-#     Which branch generates the most complaints? Which angry message should we
-#     escalate right now, before this customer closes their account?
+#  WHY DOES A BANK CARE?
+#     Ten thousand pieces of feedback arrive a week. You cannot read them all,
+#     but you can put the angriest customer at the top of the queue before any
+#     human opens the inbox.
 #
-#  TWO WAYS TO DO IT
-#     1. RULE-BASED — use a dictionary where every word has a feeling score
-#        ("terrible" = very negative, "excellent" = very positive), then add the
-#        scores up with some clever adjustments. Needs NO training data at all.
-#        We use VADER, a well-known tool of this kind.
-#     2. MACHINE LEARNING — train a model on thousands of examples humans have
-#        already labelled. That is exactly the recipe from file 11.
-#     We do the rule-based way here because it works instantly and you can SEE
-#     why it produced each answer, which makes it far better for learning.
-#
-#  WHY SENTIMENT IS GENUINELY HARD
-#     Negation : "not good" contains the positive word "good"
-#     Sarcasm  : "brilliant, another failed payment" looks positive, is not
-#     Emphasis : "GOOD" and "good!!!" are stronger than "good"
-#     Mixed    : "staff were lovely but the app is broken" is both at once
-#     Watch how the tool handles each of these below.
+#  THE MOST IMPORTANT PART OF THIS FILE
+#     Part 5. The tool works AND it misranks the most urgent customer in the
+#     inbox. Both are true at once, and holding both is the professional skill.
 #
 #  ABOUT THIS FILE
-#     We score real-sounding customer feedback, learn to read VADER's four
-#     numbers, watch it deal with negation and emphasis, test it on genuinely
-#     tricky sentences to find where it breaks, and finish by ranking a feedback
-#     inbox so the angriest customer surfaces first.
-# ==============================================================================
+#     What the scores mean, real feedback, negation and emphasis, the hard
+#     cases it gets wrong, and triaging an inbox — including the misranking.
+# ============================================================================
 
-import nltk                                          # the classic Python toolkit for working with text
-from nltk.sentiment import SentimentIntensityAnalyzer   # VADER, the rule-based feeling scorer
+import nltk                               # the classic toolkit for text
+from nltk.sentiment import SentimentIntensityAnalyzer   # VADER
 
-nltk.download("vader_lexicon", quiet=True)           # download VADER's dictionary of scored words
-
-analyser = SentimentIntensityAnalyzer()              # create the scorer we will use throughout
+nltk.download("vader_lexicon", quiet=True)   # VADER's scored-word dictionary
+vader = SentimentIntensityAnalyzer()
 
 
-# ------------------------------------------------------------------------------
-#  PART 1 — Reading the four numbers VADER gives back
-# ------------------------------------------------------------------------------
-print("\n1) UNDERSTANDING THE SCORES")               # heading
-
-example = "The staff at the branch were extremely helpful and polite"   # a clearly positive comment
-scores = analyser.polarity_scores(example)           # score it; we get back a small dictionary of numbers
-
-print("   the sentence:", example)                   # show what we scored
-print("   the raw scores:", scores)                  # show the dictionary exactly as it comes back
-print("\n   WHAT EACH NUMBER MEANS:")                # explain each key in plain language
-print(f"     neg      = {scores['neg']:.2f}  how much of it is negative")   # proportion that is negative
-print(f"     neu      = {scores['neu']:.2f}  how much of it is neutral")    # proportion that is neutral
-print(f"     pos      = {scores['pos']:.2f}  how much of it is positive")   # proportion that is positive
-print(f"     compound = {scores['compound']:.2f}  the overall verdict")     # the single summary number
-print("\n   The first three always add up to 1.00 — they are proportions.")   # a useful sanity check
-print("   COMPOUND is the one you actually use. It runs from -1 to +1:")      # the number that matters
-print("     +0.05 or above  -> positive")            # the standard cut-off for positive
-print("     -0.05 to +0.05  -> neutral")             # the neutral middle band
-print("     -0.05 or below  -> negative")            # the standard cut-off for negative
+def verdict(compound):
+    #  the standard cut-offs: above +0.05 positive, below -0.05 negative
+    return ("POSITIVE" if compound >= 0.05
+            else "NEGATIVE" if compound <= -0.05 else "NEUTRAL")
 
 
-# ------------------------------------------------------------------------------
-#  PART 2 — Scoring real customer feedback
-# ------------------------------------------------------------------------------
-feedback = [                                         # a realistic mix of bank feedback comments
+# ----------------------------------------------------------------------------
+#  PART 1 — What the scores actually mean
+# ----------------------------------------------------------------------------
+EXAMPLE = "The staff at the branch were extremely helpful and polite"
+
+print("\n1) THE SCORES")
+print("   sentence:", EXAMPLE)
+print("   raw:", vader.polarity_scores(EXAMPLE))
+
+#  neg / neu / pos are proportions and always add up to 1.00.
+#  COMPOUND is the one you actually use. It runs from -1 to +1:
+#     +0.05 or above -> positive
+#     -0.05 to +0.05 -> neutral
+#     -0.05 or below -> negative
+
+
+# ----------------------------------------------------------------------------
+#  PART 2 — Real customer feedback
+# ----------------------------------------------------------------------------
+FEEDBACK = [
     "The staff at the branch were extremely helpful and polite",
     "Worst banking experience of my life, absolutely terrible service",
     "My account was opened on Tuesday",
     "The mobile app is fast and easy to use, I love it",
     "I waited two hours and nobody helped me, very disappointing",
     "The loan process was smooth but the paperwork was excessive",
-    "This is fine",
 ]
 
-
-def verdict(compound):                               # turn the compound number into a readable word
-    if compound >= 0.05:                             # above the positive cut-off
-        return "POSITIVE"                            # say so
-    if compound <= -0.05:                            # below the negative cut-off
-        return "NEGATIVE"                            # say so
-    return "NEUTRAL"                                 # anything in between is neutral
+print("\n2) SCORING REAL FEEDBACK")
+for text in FEEDBACK:
+    c = vader.polarity_scores(text)["compound"]
+    print(f"   {verdict(c):<9}{c:+.2f}  {('+' if c > 0 else '-') * int(abs(c) * 20)}")
+    print(f"      \"{text[:60]}\"")
 
 
-print("\n2) SCORING REAL CUSTOMER FEEDBACK")         # heading
-for text in feedback:                                # go through each comment
-    s = analyser.polarity_scores(text)               # score it
-    compound = s["compound"]                         # pull out the overall verdict number
-    bar_length = int(abs(compound) * 20)             # bar length reflects how strong the feeling is
-    bar = ("+" if compound > 0 else "-") * bar_length   # plus signs for positive, minus signs for negative
-    print(f"\n   \"{text[:60]}\"")                    # show the comment, trimmed to fit
-    print(f"      {verdict(compound):<9} {compound:+.2f}  {bar}")   # show the verdict, the score and the bar
+# ----------------------------------------------------------------------------
+#  PART 3 — Negation and emphasis
+# ----------------------------------------------------------------------------
+print("\n3) NEGATION AND EMPHASIS")
+print(f"   {'SENTENCE':<34}{'SCORE':<9}VERDICT")
+for text in ["The service is good", "The service is not good",
+             "The service is very good", "The service is VERY GOOD",
+             "The service is very good!!!", "The service is not very good"]:
+    c = vader.polarity_scores(text)["compound"]
+    print(f"   {text:<34}{c:+.2f}    {verdict(c)}")
+
+#  Adding "not" flips the score from positive to negative. "very" pushes it
+#  higher; CAPITALS and "!!!" push it higher still.
+#  THIS is why file 04 warned you never to delete "not" before running
+#  sentiment analysis — you would destroy the answer you were looking for.
 
 
-# ------------------------------------------------------------------------------
-#  PART 3 — How VADER handles negation and emphasis
-# ------------------------------------------------------------------------------
-#  Remember the warning in file 04 about deleting the word "not"? Here is exactly
-#  why that mattered. VADER is built to notice negation, and it also picks up on
-#  capital letters, exclamation marks and intensity words like "very".
-# ------------------------------------------------------------------------------
-print("\n3) NEGATION AND EMPHASIS")                  # heading
-
-variations = [                                       # the same core idea, expressed with small changes
-    "The service is good",
-    "The service is not good",
-    "The service is very good",
-    "The service is VERY GOOD",
-    "The service is very good!!!",
-    "The service is not very good",
+# ----------------------------------------------------------------------------
+#  PART 4 — The hard cases
+# ----------------------------------------------------------------------------
+HARD = [
+    ("Brilliant, another failed payment. Just what I needed.",
+     "sarcasm — really NEGATIVE"),
+    ("The staff were lovely but the app is completely broken",
+     "mixed — both at once"),
+    ("My EMI was debited twice this month",
+     "a real problem, but no emotional words"),
+    ("The charges were not unreasonable",
+     "double negative — actually mildly positive"),
 ]
 
-print(f"   {'SENTENCE':<38}{'SCORE':<9}{'VERDICT'}")   # column titles
-print("   " + "-" * 58)                              # a divider line
-for text in variations:                              # go through each variation
-    c = analyser.polarity_scores(text)["compound"]   # get its overall score
-    print(f"   {text:<38}{c:+.2f}    {verdict(c)}")  # print the sentence, score and verdict
+print("\n4) WHERE IT STRUGGLES")
+for text, truth in HARD:
+    c = vader.polarity_scores(text)["compound"]
+    print(f"   \"{text[:54]}\"")
+    print(f"      VADER: {verdict(c)} ({c:+.2f})   truth: {truth}")
 
-print("\n   >> Adding 'not' flips the score from positive to negative.")   # negation handled
-print("   >> 'very' pushes it higher; CAPITALS and '!!!' push it higher still.")   # emphasis handled
-print("   >> THIS is why file 04 warned you never to delete 'not' before")   # tying the lessons together
-print("      running sentiment analysis. You would destroy the answer.")     # the consequence
-
-
-# ------------------------------------------------------------------------------
-#  PART 4 — Where it breaks (every tool has limits)
-# ------------------------------------------------------------------------------
-print("\n4) THE HARD CASES — where rule-based scoring struggles")   # heading
-
-hard_cases = [                                       # sentences designed to trip the tool up
-    ("Brilliant, another failed payment. Just what I needed.", "sarcasm — really NEGATIVE"),
-    ("The staff were lovely but the app is completely broken", "mixed — both at once"),
-    ("My EMI was debited twice this month", "a real problem, but no emotional words"),
-    ("The charges were not unreasonable", "double negative — actually mildly positive"),
-]
-
-for text, note in hard_cases:                        # go through each hard case
-    c = analyser.polarity_scores(text)["compound"]   # score it
-    print(f"\n   \"{text}\"")                         # show the sentence
-    print(f"      VADER says : {verdict(c)} ({c:+.2f})")   # what the tool concluded
-    print(f"      truthfully : {note}")              # what a human would say
-
-print("\n   >> Sarcasm defeats it, because it only reads the words themselves.")   # limitation one
-print("   >> Mixed feedback gets averaged into one number, hiding the complaint.")  # limitation two
-print("   >> A factual complaint with no emotional words reads as neutral,")        # limitation three
-print("      even though it is clearly a problem needing action.")                  # why that is dangerous
-print("   >> KNOWING these limits is the professional skill. Every tool has them;")  # the meta-lesson
-print("      the mistake is trusting a number without understanding how it was made.")   # the real risk
+#  Sarcasm defeats it, because it only reads the words themselves. Mixed
+#  feedback averages into one number that hides the complaint. A factual
+#  problem with no emotional words reads as neutral, though it needs action.
+#  KNOWING these limits is the professional skill. Every tool has them; the
+#  mistake is trusting a number without understanding how it was made.
 
 
-# ------------------------------------------------------------------------------
-#  PART 5 — A practical use: triaging the feedback inbox
-# ------------------------------------------------------------------------------
-print("\n5) PRIORITISING AN INBOX BY UNHAPPINESS")   # heading
-
-inbox = [                                            # this morning's feedback, in the order it arrived
+# ----------------------------------------------------------------------------
+#  PART 5 — Triaging the inbox, and the misranking
+# ----------------------------------------------------------------------------
+INBOX = [
     "Thanks for the quick help with my card",
     "I am extremely angry, my money has vanished and nobody will help me",
     "Account statement received",
     "The new app update is quite nice",
-    "This is the third time my payment has failed, I am furious and want to close my account",
+    "This is the third time my payment has failed, I am furious",
     "Waited 40 minutes on the phone, quite frustrating",
 ]
+ESCALATE_BELOW = -0.5                     # at or below this, flag it urgently
 
-ESCALATE_BELOW = -0.5                                # anything at or below this score gets urgent attention
+print("\n5) THE QUEUE, ANGRIEST FIRST")
+ranked = sorted((vader.polarity_scores(t)["compound"], t) for t in INBOX)
+for rank, (score, text) in enumerate(ranked, 1):
+    flag = "  << ESCALATE" if score <= ESCALATE_BELOW else ""
+    print(f"   {rank}. [{score:+.2f}] {text[:50]}{flag}")
 
-scored = [(analyser.polarity_scores(t)["compound"], t) for t in inbox]   # score every message
-scored.sort()                                        # sort by score, so the most negative comes first
-
-print("   the queue, angriest customer first:")      # heading
-escalated = 0                                        # count how many need urgent attention
-for rank, (score, text) in enumerate(scored, start=1):   # go through the sorted list, numbering as we go
-    flag = ""                                        # most messages get no flag
-    if score <= ESCALATE_BELOW:                      # but a strongly negative one does
-        flag = "  << ESCALATE"                       # mark it for urgent attention
-        escalated += 1                               # and add it to our count
-    print(f"   {rank}. [{score:+.2f}] {text[:56]}{flag}")   # print the rank, score and message
-
-print(f"\n   >> {escalated} message(s) flagged for escalation before a human read a word.")   # the automation win
-print("   >> Negative messages have floated to the top and happy ones sunk.")   # the business result
-
-print("\n   BUT LOOK CLOSELY AT POSITION 3.")        # the honest catch
-print("   'I am extremely angry, my money has vanished and nobody will help me'")   # the message in question
-print("   scored only -0.22, ranking it BELOW a mild 40-minute wait complaint.")     # what went wrong
-print("   Why? VADER sees the positive words 'help' and 'money', which cancel out")  # the mechanism
-print("   much of the anger. It counts words; it does not understand situations.")   # the root cause
-print("\n   >> This is the single most valuable thing on this page. The tool")   # why this matters most
-print("      is useful AND it just misranked your most urgent customer.")        # both are true at once
-print("   >> In production you would combine sentiment with other signals:")     # the professional fix
-print("      keywords like 'vanished' or 'fraud', account value, and repeat")    # what to combine it with
-print("      contact count. Never let one number decide on its own.")            # the rule to remember
+#  Negative messages floated to the top and happy ones sank, with no human
+#  reading a word. That is a real win.
+#
+#  BUT LOOK AT POSITION 3. "I am extremely angry, my money has vanished and
+#  nobody will help me" scores only -0.22, ranking BELOW a mild 40-minute wait
+#  complaint. Why? VADER sees the positive words "help" and "money", which
+#  cancel out much of the anger. It counts words; it does not understand
+#  situations.
+#
+#  This is the single most valuable thing on this page: the tool is useful AND
+#  it just misranked your most urgent customer. In production you would
+#  combine sentiment with other signals — keywords like "vanished" or "fraud",
+#  account value, repeat-contact count. Never let one number decide alone.
 
 
-# ==============================================================================
+# ============================================================================
 #  KEY TAKEAWAY
-#     Sentiment analysis reads the FEELING in text, not just the topic.
-#     VADER is rule-based: no training data needed, instant, and explainable.
-#     Use the COMPOUND score (-1 to +1) with the ±0.05 cut-offs.
-#     It handles negation, capitals and punctuation well.
-#     It struggles with sarcasm, mixed opinions and unemotional complaints.
-#     WHEN TO USE WHAT
-#       rule-based (here)  : quick, explainable, no data needed, good enough often
-#       trained model (11) : better on your own data, needs labelled examples
-#       an LLM (Day 3)     : best at sarcasm and nuance, costs money per call
-#     Sentiment is usually one signal among several, not a decision on its own.
-# ==============================================================================
+#     VADER needs no training and handles negation and emphasis well, which
+#     makes it a genuinely useful first filter.
+#     It cannot handle sarcasm, mixed feedback, or a calm factual complaint —
+#     and it ranked the customer whose money vanished third.
+#     Use it to PRIORITISE a queue, never to decide anything on its own.
+# ============================================================================
 
-# -> the four scores are explained, with compound as the one that matters
-# -> adding "not" flips the verdict; CAPITALS and "!!!" strengthen it
-# -> sarcasm and mixed feedback are shown failing, honestly
-# -> the inbox is reordered by unhappiness, and one urgent message is misranked
-#    on purpose — proof that a single number should never decide alone
+# -> compound runs -1 to +1 and is the only number you need
+# -> "not" flips the score, so never strip stop words before this step
+# -> sarcasm reads as positive; a factual complaint reads as neutral
+# -> the furious customer ranked third, below a 40-minute wait complaint

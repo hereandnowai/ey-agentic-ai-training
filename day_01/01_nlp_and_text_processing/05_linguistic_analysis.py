@@ -1,131 +1,103 @@
-# ==============================================================================
+# ============================================================================
 #  DAY 1 · NLP & TEXT PROCESSING · 05 — LINGUISTIC ANALYSIS
-# ==============================================================================
+# ============================================================================
 #
-#  WHAT IS LINGUISTIC ANALYSIS?
-#     So far we have treated a sentence as a BAG of separate words. But a
-#     sentence is not a bag — it has structure. Compare these two:
-#         "The bank rejected the customer."
-#         "The customer rejected the bank."
-#     Exactly the same five words. Completely opposite meanings. The difference
-#     is not WHICH words are present, it is WHO IS DOING WHAT TO WHOM.
-#     Linguistic analysis is the job of uncovering that hidden structure.
-#
-#  WHAT DOES IT ACTUALLY GIVE US?
-#     For each word it tells us:
-#       - its JOB in the sentence (noun, verb, adjective...)
-#       - which other word it is ATTACHED to, and how (its "head")
-#       - its ROLE in the action (who acted, who was acted upon)
-#     Put together, this forms a tree showing how the sentence is wired up.
-#     This is called DEPENDENCY PARSING — because each word depends on another.
+#  WHAT IS IT?
+#     So far we have cut text into words and cleaned them. But a sentence is
+#     not a bag of words — it has structure. "The bank rejected the customer"
+#     and "The customer rejected the bank" contain identical words and mean
+#     opposite things. Linguistic analysis recovers that structure: which word
+#     is the doer, which is the action, and what hangs off what.
 #
 #  WHY DOES A BANK CARE?
-#     "The customer complained about the agent" and "The agent complained about
-#     the customer" need completely different handling. A bag of words cannot
-#     tell them apart. Structure can. It also lets us pull out clean facts, like
-#     every "thing" mentioned in a document (the noun chunks).
+#     Those two sentences go to completely different teams. One is a lending
+#     decision to review; the other is churn. Counting words cannot tell them
+#     apart. Grammar can, and it is one line of code.
 #
 #  ABOUT THIS FILE
-#     We take one banking sentence and open it right up: every word's job, what
-#     it is attached to, and its role. Then we pull out the noun chunks (the
-#     "things" being talked about), inspect fine grammar details like tense and
-#     number, and finish with the reversed-sentence proof that structure matters.
-# ==============================================================================
+#     Every word opened up, then "who did what to whom", then the things being
+#     talked about, then the reversed-sentence proof that structure matters.
+# ============================================================================
 
-import spacy                                         # the library that reads sentence structure
-from spacy.glossary import explain                   # a helper that turns short grammar codes into plain English
+import spacy                              # the library that reads structure
+from spacy.glossary import explain        # turns grammar codes into English
 
-nlp = spacy.load("en_core_web_sm")                   # load spaCy's small English model
+nlp = spacy.load("en_core_web_sm")        # spaCy's small English model
 
-sentence = "The senior manager approved a large housing loan for the new customer in Mumbai."   # one banking sentence
-doc = nlp(sentence)                                  # run it through spaCy; every word now carries its analysis
+TEXT = "The senior manager approved a large housing loan for the customer."
+doc = nlp(TEXT)                           # every word now carries its analysis
 
 
-# ------------------------------------------------------------------------------
-#  PART 1 — Open up every word in the sentence
-# ------------------------------------------------------------------------------
-print("\n1) EVERY WORD, FULLY EXPLAINED")            # heading
-print(f"   {'WORD':<11}{'JOB':<8}{'ATTACHED TO':<13}{'ITS ROLE IN THE SENTENCE'}")   # column titles
-print("   " + "-" * 62)                              # a divider line
-for token in doc:                                    # walk through the sentence one word at a time
-    if token.is_punct:                               # punctuation has no interesting structure
-        continue                                     # so skip it and move to the next word
-    role = explain(token.dep_) or token.dep_         # turn the short role code into readable English
-    print(f"   {token.text:<11}{token.pos_:<8}{token.head.text:<13}{role}")   # word, job, the word it hangs off, its role
-# Read the "ATTACHED TO" column: nearly everything points back to "approved".
-# That is because the verb is the centre of the sentence — everything hangs off it.
+# ----------------------------------------------------------------------------
+#  PART 1 — Open up every word
+# ----------------------------------------------------------------------------
+print("\n1) EVERY WORD, EXPLAINED")
+print(f"   {'WORD':<11}{'JOB':<8}{'ATTACHED TO':<12}ROLE")
+for t in doc:
+    if t.is_punct:                        # punctuation has no structure
+        continue
+    print(f"   {t.text:<11}{t.pos_:<8}{t.head.text:<12}"
+          f"{explain(t.dep_) or t.dep_}")
+
+#  Read the ATTACHED TO column: nearly everything points back to "approved".
+#  The verb is the centre of a sentence and everything else hangs off it.
 
 
-# ------------------------------------------------------------------------------
+# ----------------------------------------------------------------------------
 #  PART 2 — Who did what to whom?
-# ------------------------------------------------------------------------------
-print("\n2) WHO DID WHAT TO WHOM")                   # heading
-for token in doc:                                    # look through the words again
-    if token.dep_ == "nsubj":                        # "nsubj" marks the DOER of the action
-        print("   the DOER    :", token.text)        # print who performed the action
-    if token.dep_ == "dobj":                         # "dobj" marks the THING the action was done to
-        print("   the ACTION  :", token.head.text)   # the verb this thing hangs off is the action
-        print("   done TO     :", token.text)        # and this is what received the action
-# So the computer has now worked out: manager -> approved -> loan.
-# That single fact is the core meaning of the whole sentence.
+# ----------------------------------------------------------------------------
+print("\n2) WHO DID WHAT TO WHOM")
+for t in doc:
+    if t.dep_ == "nsubj":                 # nsubj marks the DOER
+        print("   doer  :", t.text)
+    if t.dep_ == "dobj":                  # dobj marks what it was done TO
+        print("   action:", t.head.text)
+        print("   to    :", t.text)
+
+#  The computer has worked out: manager -> approved -> loan. That single fact
+#  is the core meaning of the whole sentence, and it is now machine-readable.
 
 
-# ------------------------------------------------------------------------------
-#  PART 3 — The "things" being talked about (noun chunks)
-# ------------------------------------------------------------------------------
-print("\n3) THE THINGS MENTIONED (noun chunks)")     # heading
-for chunk in doc.noun_chunks:                        # a noun chunk is a noun plus the words describing it
-    print(f"   '{chunk.text}'  (the main word is '{chunk.root.text}')")   # show the whole phrase and its key word
-# Notice it grabbed "a large housing loan" as ONE thing, not four separate words.
-# This is extremely useful for pulling clean topics out of long documents.
+# ----------------------------------------------------------------------------
+#  PART 3 — The things being talked about
+# ----------------------------------------------------------------------------
+print("\n3) THE THINGS MENTIONED (noun chunks)")
+for chunk in doc.noun_chunks:             # a noun plus its describing words
+    print(f"   '{chunk.text}'  (main word: {chunk.root.text})")
+
+#  It grabbed "a large housing loan" as ONE thing, not four separate words.
+#  That is how you pull clean topics out of a long document.
 
 
-# ------------------------------------------------------------------------------
-#  PART 4 — The fine print: tense, number, and other details
-# ------------------------------------------------------------------------------
-print("\n4) FINE GRAMMAR DETAILS")                   # heading
-print(f"   {'WORD':<12}{'JOB':<8}{'DETAILED TAG':<14}{'EXTRA DETAIL'}")   # column titles
-print("   " + "-" * 60)                              # a divider line
-for token in doc:                                    # go through the words once more
-    if token.pos_ in ("NOUN", "VERB", "ADJ"):        # only look at the meaning-carrying words
-        detail = str(token.morph) or "-"             # morph holds details like tense and singular/plural
-        print(f"   {token.text:<12}{token.pos_:<8}{token.tag_:<14}{detail}")   # print all four facts
-# "approved" carries Tense=Past, so we know this already happened.
-# Nouns carry Number=Sing or Number=Plur, so we know how many.
+# ----------------------------------------------------------------------------
+#  PART 4 — PROOF that structure beats counting
+# ----------------------------------------------------------------------------
+print("\n4) SAME WORDS, OPPOSITE MEANING")
+for text in ["The bank rejected the customer.",
+             "The customer rejected the bank."]:
+    d = nlp(text)
+    doer = [t.text for t in d if t.dep_ == "nsubj"][0]
+    target = [t.text for t in d if t.dep_ == "dobj"][0]
+    print(f"   '{text}'")
+    print(f"      {doer} -> rejected -> {target}")
+
+#  Both sentences contain the SAME five words, so any method based on counting
+#  scores them as identical — we prove exactly that in file 07. Structure is
+#  the only thing on Day 1 that tells them apart.
 
 
-# ------------------------------------------------------------------------------
-#  PART 5 — PROOF that structure matters more than word counts
-# ------------------------------------------------------------------------------
-print("\n5) SAME WORDS, OPPOSITE MEANING")           # heading
-
-pair = [                                             # two sentences built from identical words
-    "The bank rejected the customer.",
-    "The customer rejected the bank.",
-]
-
-for text in pair:                                    # analyse each sentence in turn
-    d = nlp(text)                                    # run it through spaCy
-    doer = [t.text for t in d if t.dep_ == "nsubj"]  # find who is doing the action
-    target = [t.text for t in d if t.dep_ == "dobj"] # find who is receiving the action
-    print(f"   '{text}'")                            # show the sentence
-    print(f"      the doer is '{doer[0]}', and it was done to '{target[0]}'")   # show the structure spaCy found
-
-print("\n   Both sentences contain the SAME 5 words.")   # make the point explicit
-print("   A word-counting approach would call them identical.")   # what a bag of words would wrongly conclude
-print("   Structure is the only thing that tells them apart.")    # why this file exists
-
-
-# ==============================================================================
+# ============================================================================
 #  KEY TAKEAWAY
-#     Linguistic analysis reveals the wiring of a sentence, not just its words.
-#     It gives you: each word's job, what it attaches to, and who did what to whom.
-#     Noun chunks are a quick, practical win — clean "things" pulled from text.
-#     Remember: word counting is fast but blind to meaning; structure sees more.
-#     This is also the foundation for the NER work we do in file 13.
-# ==============================================================================
+#     A sentence carries meaning in its STRUCTURE, not only in its words.
+#     Each part of speech answers a different business question:
+#       nouns      -> what the message is about
+#       verbs      -> what happened
+#       adjectives -> what the customer thinks
+#     Structure is more expensive than counting and needs a model per
+#     language, so use it when direction matters — not on every document.
+# ============================================================================
 
-# -> nearly every word hangs off the verb "approved"
-# -> the computer extracts: manager -> approved -> loan
-# -> "a large housing loan" is correctly grabbed as one single thing
-# -> the two reversed sentences are correctly identified as opposites
+# -> nearly every word attaches to the verb, which is the sentence's centre
+# -> spaCy extracts manager -> approved -> loan without any rules from us
+# -> noun chunks capture "a large housing loan" as a single thing
+# -> the reversed pair proves word counting cannot see direction

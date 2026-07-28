@@ -1,215 +1,147 @@
-# ==============================================================================
+# ============================================================================
 #  DAY 1 · NLP & TEXT PROCESSING · 13 — NAMED ENTITY RECOGNITION (NER)
-# ==============================================================================
+# ============================================================================
 #
-#  WHAT IS A "NAMED ENTITY"?
-#     A named entity is a real thing in the world that has a NAME:
-#       a person      (Priya Sharma)
-#       a company     (HDFC Bank)
-#       a place       (Mumbai)
-#       a date        (12th June 2026)
-#       an amount     (Rs.45,00,000)
-#     They are the specific, factual details in a sentence — as opposed to the
-#     ordinary words holding it together.
+#  WHAT IS IT?
+#     Finding the FACTS inside a sentence and labelling them: which words are
+#     a person, a company, a place, an amount, a date. Prose goes in, database
+#     rows come out.
 #
-#  WHAT IS NER?
-#     Named Entity Recognition is the job of finding those things automatically
-#     AND labelling what each one is. Not just "Mumbai is a word" but "Mumbai is
-#     a PLACE". It is the difference between reading text and extracting FACTS.
+#  WHY DOES A BANK CARE?
+#     Ten thousand loan agreements become a table nobody had to read. And the
+#     same technique is used for privacy redaction before documents leave the
+#     building — which is where this file gets uncomfortable.
 #
-#  WHY IS THIS SO USEFUL IN BANKING?
-#     Most valuable bank information sits in unstructured text — loan agreements,
-#     KYC documents, emails, news articles. NER turns that text into rows of data
-#     you can put in a database.
-#       - Pull the borrower, amount and date out of 10,000 loan agreements
-#       - Spot every company mentioned in today's financial news
-#       - Find and redact personal details before sharing data (privacy)
-#       - Screen customer names against sanctions lists
-#
-#  HOW DOES IT KNOW?
-#     A model was trained on a large amount of text where humans had already
-#     marked the entities. It learned the patterns: capitalisation, surrounding
-#     words, sentence position. It is genuinely predicting, not looking up a list
-#     — which is why it can recognise a company name it has never seen before,
-#     and also why it sometimes gets things wrong.
+#  THE LESSON THAT MATTERS MOST
+#     Part 4. Our redaction code runs without a single error and produces text
+#     that LOOKS redacted while still containing the customer's city and the
+#     amount they owe. NER is a PREDICTION, not a lookup, and when it misses
+#     something it does so silently.
 #
 #  ABOUT THIS FILE
-#     We extract entities from a financial news sentence, learn what the labels
-#     mean, process a loan document into a structured record, build a simple
-#     privacy redaction tool, and finish by looking honestly at where NER fails.
-# ==============================================================================
+#     Finding entities, the labels worth knowing, extracting a structured
+#     record, the redaction failure, and where NER gets things wrong.
+# ============================================================================
 
-import spacy                                         # the library that finds named entities
-from spacy.glossary import explain                   # turns short entity codes into plain English
+import spacy                               # the library that finds entities
+from spacy.glossary import explain         # turns entity codes into English
 
-nlp = spacy.load("en_core_web_sm")                   # load spaCy's small English model
-
-
-# ------------------------------------------------------------------------------
-#  PART 1 — Finding entities in a financial news sentence
-# ------------------------------------------------------------------------------
-news = ("HDFC Bank approved a loan of Rs.45,00,000 to Priya Sharma in Mumbai "   # a realistic news sentence
-        "on 12th June 2026, according to Reuters.")                              # split across two lines for readability
-
-print("\n1) FINDING THE FACTS IN A SENTENCE")        # heading
-print("   the sentence:", news)                      # show what we are analysing
-
-doc = nlp(news)                                      # run it through spaCy; entities are now marked
-
-print(f"\n   {'WHAT IT FOUND':<22}{'LABEL':<12}{'WHAT THAT LABEL MEANS'}")   # column titles
-print("   " + "-" * 68)                              # a divider line
-for ent in doc.ents:                                 # go through every entity spaCy found
-    meaning = explain(ent.label_) or ent.label_      # turn the short code into readable English
-    print(f"   {ent.text:<22}{ent.label_:<12}{meaning}")   # print the text, its label, and what the label means
-
-print("\n   >> The sentence has been turned into a list of FACTS.")   # the key result
-print("   >> Notice it knew 'HDFC Bank' is one entity, not two words.")   # multi-word entities
-print("   >> It also knew 'Priya Sharma' is a person and 'Mumbai' is a place,")   # different types
-print("      purely from the patterns it learned during training.")   # how it managed that
+nlp = spacy.load("en_core_web_sm")         # spaCy's small English model
 
 
-# ------------------------------------------------------------------------------
-#  PART 2 — The labels worth knowing
-# ------------------------------------------------------------------------------
-print("\n2) THE MOST USEFUL ENTITY LABELS")          # heading
+# ----------------------------------------------------------------------------
+#  PART 1 — Finding the facts in a sentence
+# ----------------------------------------------------------------------------
+NEWS = ("HDFC Bank approved a loan of Rs.45,00,000 to Priya Sharma in Mumbai "
+        "on 12th June 2026, according to Reuters.")
 
-useful_labels = [                                    # the labels you will actually use in banking work
-    ("PERSON", "people's names"),
-    ("ORG", "companies, agencies, institutions"),
-    ("GPE", "countries, cities, states"),
-    ("MONEY", "amounts of money"),
-    ("DATE", "dates and periods"),
-    ("PERCENT", "percentages"),
-    ("CARDINAL", "plain numbers"),
-    ("LOC", "non-political locations, like rivers or regions"),
-]
+print("\n1) THE FACTS IN A SENTENCE")
+print("  ", NEWS)
+print(f"\n   {'FOUND':<20}{'LABEL':<10}MEANING")
+for ent in nlp(NEWS).ents:
+    print(f"   {ent.text:<20}{ent.label_:<10}{explain(ent.label_) or ''}")
 
-for label, description in useful_labels:             # go through each one
-    print(f"   {label:<10} {description}")           # print the code and what it covers
+#  The sentence is now a list of FACTS. Note it knew "HDFC Bank" is ONE entity
+#  rather than two words, and that "Priya Sharma" is a person while "Mumbai"
+#  is a place — purely from patterns learned during training.
+#
+#  THE LABELS WORTH KNOWING
+#    PERSON  people      ORG   companies    GPE   cities, countries
+#    MONEY   amounts     DATE  dates        PERCENT  percentages
+#  GPE is the odd one: "Geo-Political Entity", meaning a place with a
+#  government. It is the label people most often fail to look for.
 
-print("\n   TIP: GPE is the odd one. It stands for 'Geo-Political Entity',")   # the confusing label explained
-print("   which simply means a place with a government — a city or country.")   # in plain terms
 
-
-# ------------------------------------------------------------------------------
-#  PART 3 — Turning a loan document into a database record
-# ------------------------------------------------------------------------------
-print("\n3) EXTRACTING A STRUCTURED RECORD FROM A DOCUMENT")   # heading
-
-document = (                                         # a paragraph in the style of a real loan agreement
-    "This agreement is made between ICICI Bank and Rajesh Kumar, residing in Pune. "
-    "The bank sanctions a housing loan of Rs.85,00,000 at an interest rate of 8.5 percent "
-    "for a term of 20 years, effective from 1st August 2026."
+# ----------------------------------------------------------------------------
+#  PART 2 — Turning a document into a structured record
+# ----------------------------------------------------------------------------
+AGREEMENT = (
+    "This agreement is made between ICICI Bank and Rajesh Kumar, residing in "
+    "Pune. The bank sanctions a housing loan of Rs.85,00,000 at an interest "
+    "rate of 8.5 percent for 20 years, effective from 1st August 2026."
 )
 
-print("   the document:")                            # heading
-print("     ", document)                             # show the text we are processing
+record = {}
+for ent in nlp(AGREEMENT).ents:            # group every entity by its label
+    record.setdefault(ent.label_, []).append(ent.text)
 
-doc2 = nlp(document)                                 # run it through spaCy
+print("\n2) A STRUCTURED RECORD")
+for label, values in record.items():
+    print(f"   {label:<10}{values}")
 
-record = {}                                          # an empty record we will fill with the facts we find
-for ent in doc2.ents:                                # go through every entity found
-    record.setdefault(ent.label_, []).append(ent.text)   # group the entities by their label
-
-print("\n   the structured record it produced:")     # heading
-for label, values in record.items():                 # go through each group of facts
-    print(f"      {label:<10} {values}")             # print the label and everything found under it
-
-print("\n   >> A paragraph of prose has become structured data.")   # the transformation
-print("   >> Run this over 10,000 agreements and you have a database")   # the scale argument
-print("      that would otherwise take a team of people weeks to build.")   # the business value
+#  A paragraph of prose has become structured data. Run this over 10,000
+#  agreements and you have a database that would take a team weeks to build.
 
 
-# ------------------------------------------------------------------------------
-#  PART 4 — A privacy tool: hiding personal details automatically
-# ------------------------------------------------------------------------------
-#  Before sharing real customer data with a supplier, a testing team, or an
-#  outside AI service, you must remove the personal details. NER can do this
-#  automatically. This is a genuine, everyday use in regulated industries.
-# ------------------------------------------------------------------------------
-print("\n4) AUTOMATIC PRIVACY REDACTION")            # heading
+# ----------------------------------------------------------------------------
+#  PART 3 — AUTOMATIC REDACTION, AND ITS SILENT FAILURE
+# ----------------------------------------------------------------------------
+SENSITIVE = ("Please contact Anita Desai at the Chennai branch regarding "
+             "her overdue payment of Rs.12,500 due on 5th July 2026.")
+HIDE = {"PERSON", "GPE", "MONEY", "DATE"}   # what we consider sensitive
 
-sensitive = ("Please contact Anita Desai at the Chennai branch regarding "   # text containing personal details
-             "her overdue payment of Rs.12,500 due on 5th July 2026.")       # more details to hide
+doc = nlp(SENSITIVE)
+redacted = SENSITIVE
+#  Work BACKWARDS: replacing text shifts the positions of everything after it,
+#  so going forwards would corrupt the entities we have not handled yet.
+for ent in reversed(doc.ents):
+    if ent.label_ in HIDE:
+        redacted = (redacted[:ent.start_char] + f"[{ent.label_}]"
+                    + redacted[ent.end_char:])
 
-print("   the original text:")                       # heading
-print("     ", sensitive)                            # show it before redaction
+print("\n3) REDACTION")
+print("   before:", SENSITIVE)
+print("   after :", redacted)
 
-doc3 = nlp(sensitive)                                # find the entities
-hide_these = {"PERSON", "GPE", "MONEY", "DATE"}      # the kinds of detail we consider sensitive
+found = {ent.label_ for ent in doc.ents}
+print("\n   CHECKING OUR OWN WORK:")
+for label in sorted(HIDE):
+    print(f"      {label:<8}"
+          f"{'hidden' if label in found else 'NOT FOUND — still exposed!'}")
 
-redacted = sensitive                                 # start with a copy of the original text
-for ent in reversed(doc3.ents):                      # work through entities BACK to front
-    if ent.label_ in hide_these:                     # if this entity is one we want to hide
-        redacted = redacted[:ent.start_char] + f"[{ent.label_}]" + redacted[ent.end_char:]   # swap it for its label
-# We go backwards so that replacing text does not shift the positions of the
-# entities we have not handled yet. Going forwards would corrupt the result.
-
-print("\n   the redacted version:")                  # heading
-print("     ", redacted)                             # show it after redaction
-
-#  Now let us check our own work honestly, instead of assuming it worked.
-found_labels = {ent.label_ for ent in doc3.ents}     # the kinds of entity spaCy actually detected
-print("\n   CHECKING OUR OWN WORK:")                 # heading
-for label in sorted(hide_these):                     # go through everything we WANTED to hide
-    status = "hidden" if label in found_labels else "NOT FOUND — still exposed!"   # did we manage it?
-    print(f"      {label:<8} {status}")              # report honestly on each one
-
-print("\n   >> LOOK CAREFULLY AT THE REDACTED TEXT ABOVE.")   # draw attention to the failure
-print("   >> 'Chennai' is still there. 'Rs.12,500' is still there.")   # name exactly what leaked
-print("      We ASKED for GPE and MONEY to be hidden, but the model never")   # what we asked for
-print("      spotted them, so nothing was hidden. A silent, invisible failure.")   # why it is dangerous
-print("\n   >> THIS IS THE MOST IMPORTANT LESSON ON THE PAGE. The code ran")   # the meta-lesson
-print("      without a single error and produced text that LOOKS redacted.")   # the false reassurance
-print("      A quick glance would have shipped customer data to an outsider.")   # the real-world consequence
-print("   >> Never trust NER blindly for compliance. Use it as a first pass,")   # the safe usage rule
-print("      combined with pattern rules for amounts, and always human review.")   # what to add alongside it
+#  LOOK CAREFULLY AT THE REDACTED TEXT. "Chennai" is still there. "Rs.12,500"
+#  is still there. We ASKED for GPE and MONEY to be hidden, but the model
+#  never spotted them, so nothing was hidden.
+#
+#  THIS IS THE MOST IMPORTANT LESSON ON THE PAGE. The code ran without a
+#  single error and produced text that LOOKS redacted — it has square brackets
+#  in it, it passes a glance. A named branch plus an exact overdue amount is
+#  often enough to identify one customer, and this document was about to be
+#  sent to an outside supplier.
+#
+#  Never trust NER blindly for compliance. Use it as a first pass, combine it
+#  with pattern rules for amounts, and always keep a human review step.
 
 
-# ------------------------------------------------------------------------------
-#  PART 5 — Where NER gets it wrong
-# ------------------------------------------------------------------------------
-print("\n5) THE LIMITS — NER IS A PREDICTION, NOT A LOOKUP")   # heading
+# ----------------------------------------------------------------------------
+#  PART 4 — Where NER gets it wrong
+# ----------------------------------------------------------------------------
+print("\n4) NER IS A PREDICTION, NOT A LOOKUP")
+for text in ["Apple reported strong quarterly results",
+             "I ate an apple during the meeting",
+             "Mr Patel visited the Kotak branch in Jaipur last Tuesday",
+             "The customer paid 5 lakh rupees toward the loan"]:
+    ents = [(e.text, e.label_) for e in nlp(text).ents]
+    print(f"   \"{text[:52]}\"")
+    print(f"      {ents or 'nothing found'}")
 
-tricky = [                                           # sentences designed to be difficult
-    "Apple reported strong quarterly results",
-    "I ate an apple during the meeting",
-    "Mr Patel visited the Kotak branch in Jaipur last Tuesday",
-    "The customer paid 5 lakh rupees toward the loan",
-]
-
-for text in tricky:                                  # go through each tricky sentence
-    d = nlp(text)                                    # analyse it
-    found = [(e.text, e.label_) for e in d.ents]     # collect what it found
-    print(f"\n   \"{text}\"")                         # show the sentence
-    print(f"      found: {found if found else 'nothing'}")   # show the entities, or say nothing was found
-
-print("\n   >> 'Apple' is correctly read differently in the first two sentences,")   # a genuine success
-print("      because the model uses the surrounding words as context.")              # how it manages that
-print("   >> But Indian formats like 'lakh' are often missed, because the model")     # a genuine failure
-print("      was trained mostly on American and European text.")                     # the honest reason
-print("   >> LESSON: always test NER on YOUR OWN documents before trusting it.")     # the practical advice
-print("      For specialist domains you can train a custom model on your data.")      # the available fix
+#  The same word "apple" is a company in one sentence and a fruit in the
+#  other, and context is the only thing that decides. Indian formats like
+#  "5 lakh rupees" are often missed entirely, because the model was trained
+#  mostly on Western text. If your documents use local conventions, TEST
+#  before you trust.
 
 
-# ==============================================================================
+# ============================================================================
 #  KEY TAKEAWAY
-#     NER finds the real-world things in text and labels what they are.
-#     It turns unstructured prose into structured, queryable facts.
-#     COMMON BANKING USES
-#       document data extraction, KYC processing, privacy redaction,
-#       sanctions screening, and monitoring news for company mentions
-#     IT IS A PREDICTION, SO IT MAKES MISTAKES
-#       test it on your own documents; never rely on it alone for compliance
-#     WHERE THIS GOES NEXT
-#       On Day 5 and 6 we attach entities to document chunks as METADATA, which
-#       lets a RAG system filter by things like customer name or date before it
-#       searches. That filtering step is what makes retrieval accurate at scale.
-# ==============================================================================
+#     NER turns prose into database rows, which is genuinely transformative
+#     at scale. But it predicts rather than looks up, so it misses things —
+#     and it misses them SILENTLY, with no error and no warning.
+#     For anything compliance-related: first pass only, plus pattern rules,
+#     plus a human. Never on its own.
+# ============================================================================
 
-# -> a news sentence is broken into people, organisations, places and dates
-# -> a loan agreement paragraph becomes a structured record
-# -> the redaction demo LEAKS "Chennai" and "Rs.12,500" on purpose, proving that
-#    a clean-looking output can still be a silent compliance failure
-# -> "Apple" the company and "apple" the fruit are correctly told apart
-# -> Indian number formats like "5 lakh" are shown being missed, honestly
+# -> a sentence becomes a labelled list of facts, multi-word names included
+# -> a loan agreement becomes a structured record with no rules written
+# -> the redaction LOOKS successful but leaked Chennai and Rs.12,500
+# -> "apple" is a company or a fruit depending only on context
