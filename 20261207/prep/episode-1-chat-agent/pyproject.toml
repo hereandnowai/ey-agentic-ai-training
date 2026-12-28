@@ -1,0 +1,10 @@
+[project]
+name = "episode-1-chat-agent"
+version = "0.1.0"
+description = "Episode 1 chat agent for the EY agentic AI programme"
+requires-python = ">=3.12"
+dependencies = [
+    "langchain>=1.5",
+    "langchain-openrouter>=0.3.0",
+    "python-dotenv>=1.2.4",
+]

@@ -1,0 +1,9 @@
+# Secrets, so Git never uploads the key
+.env
+
+# Folders that tools create, which Git does not need
+__pycache__/
+.venv/
+node_modules/
+dist/
+.langgraph_api/

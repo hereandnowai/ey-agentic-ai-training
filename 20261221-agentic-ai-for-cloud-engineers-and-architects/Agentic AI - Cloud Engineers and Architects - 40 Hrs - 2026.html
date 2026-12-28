@@ -1,0 +1,1193 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A 40-hour, architecture-first Agentic AI programme for financial-services cloud engineers and architects.">
+  <title>Agentic AI for Cloud Engineers and Architects | 40 Hours</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f3f5f7;
+      --panel: #fff;
+      --ink: #17212b;
+      --muted: #536273;
+      --line: #d9e0e6;
+      --accent: #087c72;
+      --accent-soft: #e5f3f0;
+      --blue: #315d89;
+      --blue-soft: #edf3fa;
+      --gold: #8a5a08;
+      --gold-soft: #fff4dc;
+      --code: #f0f3f6;
+      font: 15px/1.55 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #111820;
+      --panel: #1a2530;
+      --ink: #edf2f6;
+      --muted: #aab8c5;
+      --line: #344452;
+      --accent: #50c2ae;
+      --accent-soft: #173a38;
+      --blue: #9dc5f2;
+      --blue-soft: #203348;
+      --gold: #f1c36d;
+      --gold-soft: #3b321e;
+      --code: #121b23;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--ink); }
+    a { color: var(--accent); }
+    button, input { font: inherit; }
+    button:focus-visible, a:focus-visible, input:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .skip {
+      position: absolute;
+      top: -50px;
+      left: 12px;
+      z-index: 20;
+      padding: 8px 12px;
+      background: var(--panel);
+    }
+    .skip:focus { top: 12px; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 290px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+    aside {
+      position: sticky;
+      top: 0;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      min-height: 480px;
+      padding: 22px 18px;
+      overflow: auto;
+      background: var(--panel);
+      border-right: 1px solid var(--line);
+    }
+    .brand {
+      margin: 0 0 3px;
+      font-size: 15px;
+      line-height: 1.35;
+    }
+    .brand-sub {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .tools {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .tools button, .tools input {
+      min-width: 0;
+      padding: 7px 9px;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 7px;
+    }
+    .tools input { flex: 1; }
+    .tools button { cursor: pointer; white-space: nowrap; }
+    nav { display: grid; gap: 3px; }
+    nav a {
+      padding: 7px 9px;
+      color: var(--ink);
+      font-size: 13px;
+      text-decoration: none;
+      border-radius: 7px;
+    }
+    nav a:hover, nav a[aria-current="location"] {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .side-note {
+      margin-top: auto;
+      padding-top: 16px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    main { min-width: 0; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      display: flex;
+      justify-content: flex-end;
+      padding: 10px 24px;
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(8px);
+    }
+    .topbar button {
+      padding: 7px 11px;
+      color: var(--ink);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .content {
+      width: min(1120px, 100%);
+      margin: 0 auto;
+      padding: 24px clamp(18px, 4vw, 52px) 60px;
+    }
+    .hero {
+      display: grid;
+      align-content: center;
+      min-height: 390px;
+      padding: 34px clamp(22px, 5vw, 60px);
+      color: #fff;
+      background: linear-gradient(125deg, #123f50, #087c72 68%, #2d8e86);
+      border-radius: 18px;
+    }
+    .eyebrow {
+      margin: 0 0 12px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    h1 {
+      max-width: 800px;
+      margin: 0;
+      font-size: clamp(32px, 5vw, 54px);
+      line-height: 1.08;
+    }
+    .hero .lead {
+      max-width: 780px;
+      margin: 18px 0 0;
+      font-size: 18px;
+    }
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 25px;
+    }
+    .hero-meta span {
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 650;
+      border: 1px solid #ffffff8c;
+      border-radius: 999px;
+    }
+
+    section { scroll-margin-top: 68px; }
+    .intro, .overview, .day, .appendix {
+      margin-top: 24px;
+      padding: clamp(18px, 3vw, 30px);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+    h2 {
+      margin: 0 0 9px;
+      font-size: clamp(23px, 3vw, 30px);
+      line-height: 1.2;
+    }
+    h3 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+    h4 { margin: 0 0 6px; font-size: 15px; }
+    p { margin: 7px 0; }
+    .muted { color: var(--muted); }
+    .kicker {
+      margin: 0 0 7px;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .grid2, .grid3, .schedule, .facts {
+      display: grid;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .grid2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .card, .hour, .fact {
+      min-width: 0;
+      padding: 14px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+    .fact strong {
+      display: block;
+      font-size: 20px;
+    }
+    .fact span { color: var(--muted); font-size: 12px; }
+    .callout {
+      margin-top: 15px;
+      padding: 13px 15px;
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 9px 9px 0;
+    }
+    .caution {
+      background: var(--gold-soft);
+      border-left-color: var(--gold);
+    }
+    ul, ol { margin: 7px 0 0; padding-left: 20px; }
+    li { margin: 4px 0; }
+    .table-wrap {
+      margin-top: 14px;
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 9px 11px;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid var(--line);
+    }
+    th {
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    tr:last-child td { border-bottom: 0; }
+    .day { margin-top: 20px; }
+    .day-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .day-number {
+      display: grid;
+      flex: 0 0 48px;
+      height: 48px;
+      place-items: center;
+      color: var(--accent);
+      font-size: 20px;
+      font-weight: 800;
+      background: var(--accent-soft);
+      border-radius: 12px;
+    }
+    .day-head p { margin: 4px 0 0; color: var(--muted); }
+    .schedule {
+      display: flex;
+      flex-flow: row wrap;
+      align-items: stretch;
+    }
+    .hour {
+      flex: 0 0 calc(50% - 6px);
+      border-top: 3px solid var(--blue);
+    }
+    .hour-label {
+      margin: 0 0 6px;
+      color: var(--blue);
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .hour p, .hour ul { font-size: 13px; }
+    .hour ul { padding-left: 17px; }
+    .day-summary {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .day-summary > div {
+      padding: 12px 14px;
+      background: var(--blue-soft);
+      border-radius: 9px;
+    }
+    .day-summary p { font-size: 13px; }
+    .tag {
+      display: inline-block;
+      margin: 4px 4px 0 0;
+      padding: 3px 8px;
+      color: var(--muted);
+      font-size: 11px;
+      background: var(--code);
+      border-radius: 999px;
+    }
+    .appendix { margin-bottom: 24px; }
+    footer {
+      padding: 12px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+    .hidden { display: none !important; }
+
+    @media (max-width: 850px) {
+      .layout { grid-template-columns: 1fr; }
+      aside {
+        position: relative;
+        height: auto;
+        min-height: 0;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+      nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .side-note { display: none; }
+      .content { padding-top: 16px; }
+      .topbar { position: static; }
+    }
+    @media (max-width: 580px) {
+      .grid2, .grid3, .facts, .schedule, .day-summary { grid-template-columns: 1fr; }
+      nav { grid-template-columns: 1fr; }
+      .hero { min-height: 340px; }
+      .day-head { gap: 10px; }
+    }
+    @page { size: A4; margin: 10mm 11mm 11mm; }
+    @media print {
+      :root {
+        color-scheme: light;
+        --bg: #fff;
+        --panel: #fff;
+        --ink: #17212b;
+        --muted: #475569;
+        --line: #d5dce2;
+        --accent: #087c72;
+        --accent-soft: #e8f4f1;
+        --blue: #315d89;
+        --blue-soft: #edf3fa;
+        --gold: #8a5a08;
+        --gold-soft: #fff4dc;
+        --code: #f0f3f6;
+      }
+      body { background: #fff; font-size: 10pt; }
+      .layout { display: block; min-height: 0; }
+      aside, .topbar, .skip { display: none !important; }
+      .content { width: auto; margin: 0; padding: 0; }
+      .hero {
+        min-height: 0;
+        padding: 32mm 16mm;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+      .intro, .overview, .day, .appendix {
+        margin: 0;
+        padding: 8mm;
+        border: 0;
+        border-radius: 0;
+        break-inside: avoid;
+      }
+      .intro, .overview, .appendix { break-before: page; }
+      .day { break-before: page; }
+      .hour, .card, .fact, .callout, .day-summary > div {
+        break-inside: avoid;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+      .schedule { gap: 7px; }
+      .hour { padding: 8px; }
+      .hour p, .hour ul { font-size: 8.5pt; line-height: 1.4; }
+      .hour li { margin: 2px 0; }
+      .day-head { padding-bottom: 6px; }
+      .day-head p { margin-top: 2px; }
+      .day-summary { gap: 7px; margin-top: 8px; }
+      .day-summary > div { padding: 8px 10px; }
+      .day-summary p { margin: 4px 0; font-size: 8.5pt; }
+      .callout { margin-top: 8px; padding: 8px 10px; }
+      .facts { gap: 7px; }
+      .fact { padding: 9px; }
+      .tag { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      a { color: inherit; text-decoration: none; }
+      footer { break-before: avoid; }
+    }
+    @media (max-width: 580px) {
+      .hour { flex-basis: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to programme</a>
+  <div class="layout">
+    <aside aria-label="Programme navigation">
+      <h2 class="brand">Agentic AI for Cloud Engineers and Architects</h2>
+      <p class="brand-sub">EY Financial Services | 40-hour programme</p>
+      <div class="tools">
+        <input id="filter" type="search" placeholder="Find a topic"
+          aria-label="Filter programme sections">
+        <button id="theme" type="button" aria-pressed="false">Dark</button>
+      </div>
+      <nav id="navigation" aria-label="Programme sections">
+        <a href="#overview">Programme overview</a>
+        <a href="#day-01">01 · Architecture first</a>
+        <a href="#day-02">02 · Models and economics</a>
+        <a href="#day-03">03 · Multimodal and embeddings</a>
+        <a href="#day-04">04 · LLM applications</a>
+        <a href="#day-05">05 · Production RAG</a>
+        <a href="#day-06">06 · Agents and tools</a>
+        <a href="#day-07">07 · LangGraph workflows</a>
+        <a href="#day-08">08 · Multi-agent systems</a>
+        <a href="#day-09">09 · Production and cloud</a>
+        <a href="#day-10">10 · Capstone review</a>
+        <a href="#assessment">Assessment and outputs</a>
+      </nav>
+      <p class="side-note">Use the topic filter, switch theme, or print to PDF.
+        The printed edition includes every section.</p>
+    </aside>
+
+    <main id="main">
+      <div class="topbar">
+        <button id="print" type="button">Print / save as PDF</button>
+      </div>
+      <div class="content" id="programme">
+        <header class="hero">
+          <p class="eyebrow">EY Financial Services · 2026-ready curriculum</p>
+          <h1>Agentic AI for Cloud Engineers and Architects</h1>
+          <p class="lead">Design the system before building the agent. Learn how
+            models, data, tools, workflows and cloud platforms fit together in
+            production financial-services environments.</p>
+          <div class="hero-meta" aria-label="Programme facts">
+            <span>10 days</span><span>4 hours per day</span><span>40 contact hours</span>
+            <span>Architecture-led</span><span>Deployment taught conceptually</span>
+          </div>
+        </header>
+
+        <section class="intro" id="overview">
+          <p class="kicker">At a glance</p>
+          <h2>A practical programme for people who design and operate platforms</h2>
+          <p>This programme is for cloud engineers and architects working on
+            banking, insurance and capital-markets solutions. Participants move
+            from model and token economics to grounded applications, controlled
+            agents, orchestrated workflows, and production deployment decisions.
+            The through-line is an anonymised financial-services servicing and
+            relationship-manager scenario inspired by the supplied architecture
+            reference.</p>
+          <div class="facts">
+            <div class="fact"><strong>10 × 4 h</strong><span>40 guided hours</span></div>
+            <div class="fact"><strong>Architecture</strong><span>Decisions before implementation</span></div>
+            <div class="fact"><strong>Financial services</strong><span>Banking, insurance, capital markets</span></div>
+            <div class="fact"><strong>No cloud deployment</strong><span>Deployment patterns and design reviews</span></div>
+          </div>
+          <div class="grid2">
+            <div class="card">
+              <h3>Recommended prerequisites</h3>
+              <ul>
+                <li>Basic Python: variables, functions, loops and error handling.</li>
+                <li>Comfort with REST APIs, JSON and common data formats.</li>
+                <li>Basic cloud concepts: identity, networking, containers and
+                  managed services.</li>
+                <li>No NLP, deep-learning or advanced mathematics background is
+                  required.</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>By the end, participants can</h3>
+              <ul>
+                <li>Explain token usage and make a defensible model choice.</li>
+                <li>Design retrieval and agent workflows with clear boundaries.</li>
+                <li>Compare API, batch, event-driven and asynchronous serving.</li>
+                <li>Present a cloud deployment architecture with trade-offs,
+                  controls and operational responsibilities.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="callout">
+            <strong>Scope:</strong> this is an architecture and engineering
+            programme, not a deep-learning course. It does not teach traditional
+            NLP pipelines such as stemming, lemmatisation, POS tagging or
+            training neural networks from scratch. Deployment is taught through
+            architecture, platform mapping and design exercises; no production
+            cloud deployment is promised.
+          </div>
+        </section>
+
+        <section class="overview" id="programme-design">
+          <p class="kicker">Programme design</p>
+          <h2>One connected learning path</h2>
+          <p>Every day produces an artefact for the final architecture review.
+            Labs use synthetic or approved non-sensitive financial-services data.
+            A prototype proves a narrow behaviour; architecture reviews address
+            the larger production system.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Day</th><th>Focus</th><th>Participant output</th></tr></thead>
+              <tbody>
+                <tr><td>01</td><td>AI system architecture and diagrams</td><td>Context, trust-boundary and option diagrams</td></tr>
+                <tr><td>02</td><td>Models, tokens and economics</td><td>Model-selection decision record</td></tr>
+                <tr><td>03</td><td>Multimodal models and embeddings</td><td>Modality and representation choice</td></tr>
+                <tr><td>04</td><td>LLM application engineering with LangChain</td><td>Small, typed application flow</td></tr>
+                <tr><td>05</td><td>Grounded retrieval and production RAG</td><td>Retrieval design and evaluation plan</td></tr>
+                <tr><td>06</td><td>Agents, tools, MCP and controls</td><td>Scoped tool contract and risk controls</td></tr>
+                <tr><td>07</td><td>Stateful orchestration with LangGraph</td><td>Checkpointed, approval-aware workflow</td></tr>
+                <tr><td>08</td><td>Multi-agent system design</td><td>Orchestration choice and agent contracts</td></tr>
+                <tr><td>09</td><td>Production operations and cloud deployment</td><td>Platform deployment and run design</td></tr>
+                <tr><td>10</td><td>Capstone architecture review</td><td>Defended solution architecture and evidence</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="grid2">
+            <div class="card">
+              <h3>Architecture method taught</h3>
+              <ol>
+                <li>Clarify user, business outcome, data classification and
+                  service-level needs.</li>
+                <li>Draw system context, trust boundaries and data flows.</li>
+                <li>Compare viable options with measurable criteria and owners.</li>
+                <li>Choose a thin vertical slice, then state failure and recovery
+                  behaviour.</li>
+                <li>Document unresolved assumptions and decision gates.</li>
+              </ol>
+            </div>
+            <div class="card">
+              <h3>Diagrams and coding-agent harnesses</h3>
+              <p>Participants create system-context, container, sequence and
+                deployment views, then turn one view into an interactive HTML
+                explainer with selectable options, comparison tables and
+                navigable diagrams. A coding-agent <strong>harness</strong> is
+                treated as the controlled environment around an agent: model,
+                tools, instructions, context, approvals and tests.</p>
+              <p>Harness-assisted diagram work uses synthetic data, reviewable
+                prompts and explicit human approval. Participants inspect the
+                generated code and validate the diagram against the architecture
+                decision record; generated output is not treated as evidence by
+                itself.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="day" id="day-01">
+          <div class="day-head">
+            <div class="day-number">01</div>
+            <div><p class="kicker">Architecture first</p><h2>Design the system before the agent</h2>
+              <p>Start from business capability, boundaries and operational needs;
+                use diagrams to make assumptions visible.</p></div>
+          </div>
+          <div class="schedule">
+            <article class="hour"><p class="hour-label">Hour 1 · Frame the problem</p>
+              <h4>AI system context in financial services</h4>
+              <ul><li>Map user journeys, business outcomes and human decision
+                points.</li><li>Classify data: customer records, policy or loan
+                documents, events and reference knowledge.</li><li>Separate
+                deterministic services from model-dependent behaviour.</li></ul>
+            </article>
+            <article class="hour"><p class="hour-label">Hour 2 · Establish boundaries</p>
+              <h4>Reference architecture building blocks</h4>
+              <ul><li>Client, API gateway, identity, agent service, data access,
+                model gateway and system of record.</li><li>Trust boundaries,
+                ownership, data residency and approved paths to data.</li><li>Map
+                synchronous request/response, asynchronous jobs and events.</li></ul>
+            </article>
+            <article class="hour"><p class="hour-label">Hour 3 · Draw and explain</p>
+              <h4>Architecture diagrams and harness workflow</h4>
+              <ul><li>Draw context, container, sequence and data-flow views.</li>
+                <li>Use an agent harness to draft a small interactive HTML
+                  architecture explainer.</li><li>Review assumptions, generated
+                  code, accessibility and diagram-to-design consistency.</li></ul>
+            </article>
+            <article class="hour"><p class="hour-label">Hour 4 · Compare options</p>
+              <h4>Architecture decision records</h4>
+              <ul><li>Compare live API, precomputed result, event-triggered
+                worker and asynchronous job patterns.</li><li>Discuss latency,
+                freshness, load, resilience, implementation effort and ownership.</li>
+                <li>Record a recommendation, fallback and open questions.</li></ul>
+            </article>
+          </div>
+          <div class="day-summary">
+            <div><h3>Financial-services exercise</h3><p>Sketch a relationship-manager
+              lead-prioritisation capability: the system of record remains
+              authoritative, a governed data path supplies the agent, and results
+              are served through an approved API.</p></div>
+            <div><h3>Output</h3><p>System context diagram, one sequence diagram,
+              an initial option matrix and a list of assumptions to validate.</p></div>
+          </div>
+          <div><span class="tag">Architecture</span><span class="tag">Trust boundaries</span><span class="tag">Interactive HTML</span><span class="tag">Harness</span></div>
+        </section>
+
+        <section class="day" id="day-02">
+          <div class="day-head">
+            <div class="day-number">02</div>
+            <div><p class="kicker">Model selection and economics</p><h2>Understand the model contract</h2>
+              <p>Learn enough about language models to select, integrate and budget
+                them without getting lost in neural-network theory.</p></div>
+          </div>
+          <div class="schedule">
+            <article class="hour"><p class="hour-label">Hour 1 · Tokens</p>
+              <h4>Input, output and context</h4>
+              <ul><li>Tokenisation is the model's text-to-token representation;
+                a token is not necessarily a word.</li><li>Measure prompt, retrieved
+                context, tool results and generated output separately.</li><li>Context
+                windows, truncation, cached-input billing and modality-specific
+                metering vary by provider.</li><li>Treat tokens as a metered
+                commodity: input, output and cached-input rates differ by model.</li></ul>
+            </article>
+            <article class="hour"><p class="hour-label">Hour 2 · Model families</p>
+              <h4>Match capability to workload</h4>
+              <ul><li>Frontier general-purpose models, smaller/faster models,
+                reasoning-oriented models and task-specific models.</li><li>Embedding,
+                reranking, vision, speech and image-generation models are distinct
+                choices.</li><li>Compare tool use, structured output, context,
+                throughput, latency, quality and regional availability.</li></ul>
+            </article>
+            <article class="hour"><p class="hour-label">Hour 3 · Hosting choices</p>
+              <h4>Frontier API versus open-weight models</h4>
+              <ul><li>Frontier API strengths: rapid access, managed scaling and
+                leading capabilities; assess provider, residency, retention and
+                outage dependence.</li><li>Open-weight strengths: hosting control,
+                customisation and potential unit economics at sustained volume;
+                account for GPU capacity, operations, licence and model updates.</li>
+                <li>Consider hybrid routing and a model gateway rather than a
+                single-model assumption.</li></ul>
+            </article>
+            <article class="hour"><p class="hour-label">Hour 4 · Decide with evidence</p>
+              <h4>Task-fit evaluation and total cost</h4>
+              <ul><li>Estimate input/output tokens per task, calls per user,
+                retries, caching, peak concurrency and monthly volume.</li><li>Include
+                infrastructure, support, egress, storage, security and engineering
+                effort in the comparison.</li><li>Build a small representative
+                evaluation set; compare quality and latency at the cost target.</li></ul>
+            </article>
+          </div>
+          <div class="day-summary">
+            <div><h3>Financial-services exercise</h3><p>Choose models for policy
+              clause extraction, a customer-service response and document-image
+              interpretation. Decide where an API model, an open-weight deployment
+              or a deterministic service is appropriate.</p></div>
+            <div><h3>Output</h3><p>Model decision record with evidence, token/cost
+              assumptions, security questions, fallback and reassessment triggers.</p></div>
+          </div>
+          <div class="callout caution"><strong>Keep the lesson current:</strong>
+            model names, prices, limits and provider capabilities change. Teach
+            selection criteria and a repeatable comparison process; verify current
+            provider terms before any real deployment.</div>
+          <div><span class="tag">Input tokens</span><span class="tag">Output tokens</span><span class="tag">Model gateway</span><span class="tag">Frontier vs open weights</span></div>
+        </section>
+
+        <section class="day" id="day-03">
+          <div class="day-head">
+            <div class="day-number">03</div>
+            <div><p class="kicker">Multimodal and embeddings</p><h2>Choose the right representation</h2>
+              <p>Understand when a workload needs text, image, audio, video or
+                vector representations, and the extra system pieces each choice adds.</p></div>
+          </div>
+          <div class="schedule">
+            <article class="hour"><p class="hour-label">Hour 1 · Modality map</p>
+              <h4>Text, vision, image and audio models</h4>
+              <ul><li>Distinguish image understanding from image generation.</li>
+                <li>Speech-to-text, text-to-speech and real-time audio
+                  interactions have different latency and privacy constraints.</li>
+                <li>Video often involves frame selection plus audio/transcript
+                  processing; validate what the chosen service actually accepts.</li></ul>
+            </article>
+            <article class="hour"><p class="hour-label">Hour 2 · Document intake</p>
+              <h4>Build a governed multimodal path</h4>
+              <ul><li>Illustrate file upload, malware scanning, object storage,
+                OCR/layout extraction, model call and human review.</li><li>Discuss
+                scanned forms, statements, claims evidence and policy documents.</li>
+                <li>Apply consent, redaction, retention and access controls before
+                model processing.</li></ul>
+            </article>
+            <article class="hour"><p class="hour-label">Hour 3 · Embedding models</p>
+              <h4>Vectors are not chat models</h4>
+              <ul><li>Embeddings map content into a representation for similarity
+                search; they do not generate answers.</li><li>Choose an embedding
+                model for language, domain, dimensions, latency, licence and
+                re-indexing impact.</li><li>Keep the embedding model and vector
+                index version aligned.</li></ul>
+            </article>
+            <article class="hour"><p class="hour-label">Hour 4 · Practical choice</p>
+              <h4>Compare modality pipeline alternatives</h4>
+              <ul><li>Contrast managed multimodal API with OCR plus text model
+                and specialised services.</li><li>Estimate file size, pages,
+                token/image processing cost, queue time and storage.</li><li>Define
+                confidence thresholds and a human exception path.</li></ul>
+            </article>
+          </div>
+          <div class="day-summary">
+            <div><h3>Financial-services exercise</h3><p>Design intake for an
+              insurance claim pack or loan application containing a scanned form,
+              supporting images and customer text.</p></div>
+            <div><h3>Output</h3><p>Modality decision map showing service
+              boundaries, data controls, cost drivers and human-review conditions.</p></div>
+          </div>
+          <div><span class="tag">Vision</span><span class="tag">Audio</span><span class="tag">Image</span><span class="tag">Embeddings</span><span class="tag">OCR</span></div>
+        </section>
+
+        <section class="day" id="day-04">
+          <div class="day-head">
+            <div class="day-number">04</div>
+            <div><p class="kicker">LLM application engineering</p><h2>Build a bounded model-backed service</h2>
+              <p>Use provider-neutral application patterns and LangChain components
+                without hiding contracts, errors or cost behind abstractions.</p></div>
+          </div>
+          <div class="schedule">
+            <article class="hour"><p class="hour-label">Hour 1 · Request lifecycle</p>
+              <h4>API to model and back</h4>
+              <ul><li>Separate API validation, identity, business logic, prompt
+                construction, model invocation and response validation.</li><li>Work
+                with environment-based configuration and managed secret storage;
+                never place keys in source or prompts.</li><li>Set timeouts, rate
+                limits, retries and clear error responses.</li></ul>
+            </article>
+            <article class="hour"><p class="hour-label">Hour 2 · Reliable outputs</p>
+              <h4>Prompts, tool calls and schemas</h4>
+              <ul><li>Use system instructions and task context deliberately.</li>
+                <li>Request structured outputs and validate them against an
+                  application schema.</li><li>Treat model output as untrusted
+                  input; handle refusal, missing fields and malformed responses.</li></ul>
+            </article>
+            <article class="hour"><p class="hour-label">Hour 3 · LangChain</p>
+              <h4>Composable application components</h4>
+              <ul><li>Model interface, prompt templates, output parsers, retrievers
+                and tools.</li><li>Inspect the request/response boundary rather
+                than teaching a chain as a black box.</li><li>Introduce traces as
+                a way to inspect inputs, model calls, tools and outputs.</li></ul>
+            </article>
+            <article class="hour"><p class="hour-label">Hour 4 · Budgets and resilience</p>
+              <h4>Control cost and failure behaviour</h4>
+              <ul><li>Bound prompt size, output length, tool calls and total
+                execution time.</li><li>Discuss retries with backoff, idempotency,
+                caching, circuit breakers and graceful fallback.</li><li>Do not
+                retry a non-idempotent action blindly or imply success after an
+                upstream failure.</li></ul>
+            </article>
+          </div>
+          <div class="day-summary">
+            <div><h3>Financial-services exercise</h3><p>Build a small, read-only
+              policy question endpoint using synthetic policy excerpts, a typed
+              request/response contract and a mocked model gateway.</p></div>
+            <div><h3>Output</h3><p>Runnable thin slice, input/output schema,
+              failure cases and a request-level token budget.</p></div>
+          </div>
+          <div><span class="tag">LangChain</span><span class="tag">Structured output</span><span class="tag">API contracts</span><span class="tag">Resilience</span></div>
+        </section>
+
+        <section class="day" id="day-05">
+          <div class="day-head">
+            <div class="day-number">05</div>
+            <div><p class="kicker">Production retrieval-augmented generation</p><h2>Ground answers in governed knowledge</h2>
+              <p>Design retrieval as a data and access-control pipeline, not merely
+                a vector database connected to a prompt.</p></div>
+          </div>
+          <div class="schedule">
+            <article class="hour"><p class="hour-label">Hour 1 · Ingestion</p>
+              <h4>From source document to index</h4>
+              <ul><li>Sources, ownership, permissions, versioning and refresh
+                strategy.</li><li>Parsing, layout-aware splitting, metadata,
+                chunking and embedding.</li><li>Index rebuild, deletion propagation
+                and provenance for every retrieved passage.</li></ul>
+            </article>
+            <article class="hour"><p class="hour-label">Hour 2 · Retrieval design</p>
+              <h4>Search for the right evidence</h4>
+              <ul><li>Vector similarity, keyword/BM25 and hybrid retrieval.</li>
+                <li>Metadata filters enforce tenant, product, role and document
+                status constraints.</li><li>Reranking, query rewriting and top-k
+                selection have quality, latency and token costs.</li></ul>
+            </article>
+            <article class="hour"><p class="hour-label">Hour 3 · Answer generation</p>
+              <h4>Grounding and safe response</h4>
+              <ul><li>Pass concise evidence with source identifiers and dates.</li>
+                <li>Require citations or an explicit insufficient-evidence
+                response.</li><li>Retrieved content is untrusted: defend against
+                malicious instructions embedded in documents.</li></ul>
+            </article>
+            <article class="hour"><p class="hour-label">Hour 4 · Measure and tune</p>
+              <h4>Quality, latency and cost together</h4>
+              <ul><li>Measure retrieval recall, answer relevance, groundedness,
+                citation correctness and task completion.</li><li>Break latency
+                down by parsing, embedding, retrieval, reranking and generation.</li>
+                <li>Compare chunking, hybrid search, caching and model choices on
+                a representative test set.</li></ul>
+            </article>
+          </div>
+          <div class="day-summary">
+            <div><h3>Financial-services exercise</h3><p>Design a claims or lending
+              policy assistant. Preserve document permissions and version dates;
+              test both answerable and unanswerable questions.</p></div>
+            <div><h3>Output</h3><p>RAG data-flow diagram, index refresh and
+              deletion plan, access-filter strategy and retrieval evaluation set.</p></div>
+          </div>
+          <div><span class="tag">RAG</span><span class="tag">Hybrid search</span><span class="tag">Reranking</span><span class="tag">Access filtering</span><span class="tag">Evaluation</span></div>
+        </section>
+
+        <section class="day" id="day-06">
+          <div class="day-head">
+            <div class="day-number">06</div>
+            <div><p class="kicker">Agents, tools and control boundaries</p><h2>Give autonomy only where it earns its place</h2>
+              <p>Distinguish an agent from a deterministic workflow and constrain
+                every capability it can invoke.</p></div>
+          </div>
+          <div class="schedule">
+            <article class="hour"><p class="hour-label">Hour 1 · Agent fundamentals</p>
+              <h4>Observe, decide, act and stop</h4>
+              <ul><li>Agent loop, task decomposition, tool selection and stopping
+                conditions.</li><li>Use a fixed workflow for repeatable steps;
+                reserve model choice for tasks needing interpretation.</li><li>Set
+                explicit limits on steps, time, cost and uncertainty.</li></ul>
+            </article>
+            <article class="hour"><p class="hour-label">Hour 2 · Tool contracts</p>
+              <h4>APIs, functions and MCP</h4>
+              <ul><li>Design narrow, typed tools with clear descriptions and
+                validated parameters.</li><li>Compare direct function/tool calling
+                with MCP as a protocol boundary for tools and resources.</li><li>Never
+                expose unrestricted SQL, broad credentials or arbitrary actions
+                to a model.</li></ul>
+            </article>
+            <article class="hour"><p class="hour-label">Hour 3 · Identity and approval</p>
+              <h4>Secure agent-to-system access</h4>
+              <ul><li>Route through approved APIs and gateways; propagate user
+                identity and enforce authorisation at the data boundary.</li><li>Separate
+                read from write tools; require human approval for consequential
+                actions.</li><li>Minimise returned fields, log decisions and
+                protect sensitive data.</li></ul>
+            </article>
+            <article class="hour"><p class="hour-label">Hour 4 · Failure controls</p>
+              <h4>Make unsafe and failed paths explicit</h4>
+              <ul><li>Prevent duplicate side effects with idempotency keys and
+                action records.</li><li>Handle tool timeout, denial, stale data,
+                model refusal and partial completion.</li><li>Use allow-lists,
+                rate limits, budgets and an operator stop path.</li></ul>
+            </article>
+          </div>
+          <div class="day-summary">
+            <div><h3>Financial-services exercise</h3><p>Design an agent that
+              reads an approved customer/policy view and drafts a service case.
+              A human must approve any write or customer communication.</p></div>
+            <div><h3>Output</h3><p>Tool catalogue with scopes, schemas,
+              authorisation owner, failure response and approval rules.</p></div>
+          </div>
+          <div><span class="tag">Agents</span><span class="tag">MCP</span><span class="tag">Identity</span><span class="tag">Human approval</span><span class="tag">Guardrails</span></div>
+        </section>
+
+        <section class="day" id="day-07">
+          <div class="day-head">
+            <div class="day-number">07</div>
+            <div><p class="kicker">Stateful orchestration with LangGraph</p><h2>Make the workflow observable and resumable</h2>
+              <p>Represent a task as explicit state and transitions, with
+                checkpoints, bounded retries and controlled human intervention.</p></div>
+          </div>
+          <div class="schedule">
+            <article class="hour"><p class="hour-label">Hour 1 · Graph concepts</p>
+              <h4>State, nodes, edges and routes</h4>
+              <ul><li>Model a workflow as typed state, small nodes, conditional
+                edges and explicit terminal states.</li><li>Keep business rules
+                in code; use model calls only at decision points that need them.</li>
+                <li>Compare a graph with a linear chain and an unconstrained
+                agent loop.</li></ul>
+            </article>
+            <article class="hour"><p class="hour-label">Hour 2 · Durable execution</p>
+              <h4>Checkpoints, recovery and replay</h4>
+              <ul><li>Persist state deliberately; distinguish transient context
+                from durable business records.</li><li>Resume after process or
+                service interruption without repeating completed side effects.</li>
+                <li>Define state retention, access and deletion requirements.</li></ul>
+            </article>
+            <article class="hour"><p class="hour-label">Hour 3 · Human-in-the-loop</p>
+              <h4>Interrupt and resume safely</h4>
+              <ul><li>Pause for review before a sensitive action or uncertain
+                result.</li><li>Capture the approver, decision, time and state
+                version.</li><li>Resume only after revalidating identity,
+                permissions and data freshness.</li></ul>
+            </article>
+            <article class="hour"><p class="hour-label">Hour 4 · Test the graph</p>
+              <h4>Branches, retries and invariants</h4>
+              <ul><li>Test expected path, tool error, timeout, retry ceiling,
+                human rejection and expired approval.</li><li>Assert that a
+                customer-impacting action cannot happen before approval.</li>
+                <li>Trace node transitions and state changes without logging
+                unnecessary sensitive content.</li></ul>
+            </article>
+          </div>
+          <div class="day-summary">
+            <div><h3>Financial-services exercise</h3><p>Orchestrate a claim
+              triage workflow: validate intake, retrieve policy evidence, request
+              missing documents, then pause before a human claims decision.</p></div>
+            <div><h3>Output</h3><p>LangGraph state diagram, checkpoint plan,
+              approval boundary and tests for interruption and recovery.</p></div>
+          </div>
+          <div><span class="tag">LangGraph</span><span class="tag">State</span><span class="tag">Checkpointing</span><span class="tag">Resumability</span><span class="tag">Human-in-the-loop</span></div>
+        </section>
+
+        <section class="day" id="day-08">
+          <div class="day-head">
+            <div class="day-number">08</div>
+            <div><p class="kicker">Multi-agent orchestration</p><h2>Coordinate roles without multiplying risk</h2>
+              <p>Use multiple agents only when independent roles or parallel work
+                improve measurable outcomes over a simpler workflow.</p></div>
+          </div>
+          <div class="schedule">
+            <article class="hour"><p class="hour-label">Hour 1 · Patterns</p>
+              <h4>Single agent, graph or team</h4>
+              <ul><li>Compare router, sequential specialists, manager-worker,
+                parallel fan-out and shared-task patterns.</li><li>Identify when
+                a deterministic graph is easier to govern than agent-to-agent
+                delegation.</li><li>Discuss coordination overhead, latency,
+                token use and failure amplification.</li></ul>
+            </article>
+            <article class="hour"><p class="hour-label">Hour 2 · Contracts</p>
+              <h4>Messages, state and ownership</h4>
+              <ul><li>Define each role's purpose, permitted tools, input/output
+                schema and stopping condition.</li><li>Pass only necessary context;
+                avoid shared mutable state and duplicate source-of-truth data.</li>
+                <li>Set timeout, retry, escalation and partial-result behaviour.</li></ul>
+            </article>
+            <article class="hour"><p class="hour-label">Hour 3 · Framework comparison</p>
+              <h4>LangGraph and other orchestration choices</h4>
+              <ul><li>Use LangGraph for explicit stateful control and recovery
+                where the graph fits.</li><li>Compare a multi-agent framework such
+                as CrewAI for role/team patterns; assess operational maturity,
+                integration and governance before selection.</li><li>Do not select
+                a framework by demo speed alone.</li></ul>
+            </article>
+            <article class="hour"><p class="hour-label">Hour 4 · Capstone design</p>
+              <h4>Allocate roles and prove necessity</h4>
+              <ul><li>Propose a financial-services workflow with a retrieval
+                role, analysis step, policy/risk checks and reviewer.</li><li>Compare
+                it with one agent and a deterministic service.</li><li>Set a
+                measurable reason for every extra agent.</li></ul>
+            </article>
+          </div>
+          <div class="day-summary">
+            <div><h3>Financial-services exercise</h3><p>Plan a loan-service
+              operations assistant that summarises case evidence, checks
+              completeness and escalates policy-sensitive decisions to staff.</p></div>
+            <div><h3>Output</h3><p>Agent-role map, message contracts, sequence
+              diagram and single-agent-versus-multi-agent comparison.</p></div>
+          </div>
+          <div class="callout"><strong>Design rule:</strong> begin with the
+            simplest acceptable architecture. Add another agent only when
+            evaluation shows a benefit that justifies its additional cost,
+            latency and operational surface.</div>
+          <div><span class="tag">Multi-agent</span><span class="tag">LangGraph</span><span class="tag">CrewAI comparison</span><span class="tag">Orchestration</span></div>
+        </section>
+
+        <section class="day" id="day-09">
+          <div class="day-head">
+            <div class="day-number">09</div>
+            <div><p class="kicker">Production operations and cloud deployment</p><h2>Design for the platform that will own it</h2>
+              <p>Deployment is taught theoretically through patterns, platform
+                mapping and architecture review; participants do not deploy to
+                production cloud accounts.</p></div>
+          </div>
+          <div class="schedule">
+            <article class="hour"><p class="hour-label">Hour 1 · Production shape</p>
+              <h4>Service, worker and data planes</h4>
+              <ul><li>Separate API service, background worker, queue, model
+                gateway, retrieval/data services and user interface.</li><li>Compare
+                live response, precomputed result serving, event-driven work and
+                asynchronous job status.</li><li>Discuss autoscaling, concurrency,
+                back-pressure, availability zones and regional recovery.</li></ul>
+            </article>
+            <article class="hour"><p class="hour-label">Hour 2 · Platform mapping</p>
+              <h4>OpenShift AI, Azure and AWS patterns</h4>
+              <ul><li>Map containers and model-serving workloads to OpenShift AI
+                and OpenShift platform capabilities.</li><li>Map managed model
+                APIs, identity, networking, data and observability to Azure
+                services.</li><li>Map managed model APIs, containers, queues,
+                storage and observability to AWS services.</li><li>Compare
+                enterprise control, regional availability, service ownership,
+                portability and operating-model fit.</li></ul>
+            </article>
+            <article class="hour"><p class="hour-label">Hour 3 · Security and governance</p>
+              <h4>Protect data, models and actions</h4>
+              <ul><li>Identity and least privilege, private connectivity, secrets,
+                encryption, data residency and retention.</li><li>Model and
+                prompt versioning, supply-chain review, approved model list and
+                change management.</li><li>Threat-model prompt injection,
+                unauthorised retrieval, data leakage and unsafe tool action;
+                define human escalation.</li></ul>
+            </article>
+            <article class="hour"><p class="hour-label">Hour 4 · Operate and release</p>
+              <h4>Reliability, evaluation and observability</h4>
+              <ul><li>Measure availability, p50/p95 latency, token and
+                infrastructure cost, task success, groundedness and fallback rate.</li>
+                <li>Trace model calls, retrieval, tool use and graph state with
+                privacy-conscious retention.</li><li>Use offline evaluations,
+                regression gates, canary release, rollback and incident runbooks.</li></ul>
+            </article>
+          </div>
+          <div class="day-summary">
+            <div><h3>Financial-services exercise</h3><p>Redraw the lead-prioritisation
+              and policy-support design for a selected platform: include an API
+              path, a background path and ownership for the system of record.</p></div>
+            <div><h3>Output</h3><p>Deployment view, platform comparison,
+              operational scorecard, security controls and explicit unresolved
+              platform assumptions.</p></div>
+          </div>
+          <div class="callout caution"><strong>Platform-neutral teaching:</strong>
+            product names and capabilities vary by region, subscription and
+            enterprise configuration. Confirm the organisation's approved
+            services, policies and ownership model before treating any mapping
+            as a deployment design.</div>
+          <div><span class="tag">OpenShift AI</span><span class="tag">Azure</span><span class="tag">AWS</span><span class="tag">Observability</span><span class="tag">Operations</span></div>
+        </section>
+
+        <section class="day" id="day-10">
+          <div class="day-head">
+            <div class="day-number">10</div>
+            <div><p class="kicker">Capstone architecture review</p><h2>Defend a complete financial-services design</h2>
+              <p>Bring together model choice, retrieval, orchestration, platform,
+                controls and operations in a reviewable proposal.</p></div>
+          </div>
+          <div class="schedule">
+            <article class="hour"><p class="hour-label">Hour 1 · Scope and context</p>
+              <h4>Agree the problem and constraints</h4>
+              <ul><li>Choose a servicing, claims, lending or relationship-manager
+                support scenario.</li><li>Define users, business outcome, data
+                classification, system-of-record boundary and non-goals.</li><li>State
+                assumptions, service levels, volume and human decision rights.</li></ul>
+            </article>
+            <article class="hour"><p class="hour-label">Hour 2 · Architecture and model</p>
+              <h4>Show the path end to end</h4>
+              <ul><li>Present context, container, sequence and deployment diagrams.</li>
+                <li>Explain model/API/open-weight choice, embedding/retrieval
+                design, token budget and fallback.</li><li>Show how the workflow
+                moves between API, workers, data services and approved gateways.</li></ul>
+            </article>
+            <article class="hour"><p class="hour-label">Hour 3 · Controls and operations</p>
+              <h4>Prove it can be governed</h4>
+              <ul><li>Walk through identity, data access, tool permissions,
+                approvals and audit trail.</li><li>Show test cases, evaluation
+                thresholds, latency/cost targets, observability and incident
+                response.</li><li>Compare alternatives and explain why the
+                selected option is proportionate.</li></ul>
+            </article>
+            <article class="hour"><p class="hour-label">Hour 4 · Review and iterate</p>
+              <h4>Architecture board simulation</h4>
+              <ul><li>Present the interactive HTML architecture explainer built
+                with a coding-agent harness.</li><li>Receive challenge questions
+                on ownership, stale data, model outage, scaling and compliance.</li>
+                <li>Update the decision record and identify the next proof point
+                before production.</li></ul>
+            </article>
+          </div>
+          <div class="day-summary">
+            <div><h3>Capstone scenario</h3><p>Design a bounded assistant for
+              financial-services operations. It retrieves approved policy or
+              product evidence, summarises a synthetic case, and prepares a
+              recommendation for a person; consequential decisions remain with
+              authorised staff.</p></div>
+            <div><h3>Capstone package</h3><p>Architecture diagrams, interactive
+              HTML explainer, model and platform decision records, tool/agent
+              contracts, evaluation set, risk controls and operational run notes.</p></div>
+          </div>
+          <div><span class="tag">Capstone</span><span class="tag">Architecture review</span><span class="tag">Trade-offs</span><span class="tag">Financial services</span></div>
+        </section>
+
+        <section class="appendix" id="assessment">
+          <p class="kicker">Assessment and teaching notes</p>
+          <h2>Evidence of readiness, not just a working demo</h2>
+          <div class="grid2">
+            <div class="card">
+              <h3>Capstone review rubric</h3>
+              <ul>
+                <li><strong>Business fit:</strong> clear user, outcome, scope and
+                  human decision boundary.</li>
+                <li><strong>Architecture:</strong> accurate data flow, trust
+                  boundaries, ownership and failure paths.</li>
+                <li><strong>Model choice:</strong> supported by representative
+                  evaluation, token/cost estimate and provider/hosting trade-offs.</li>
+                <li><strong>Agent design:</strong> minimum necessary autonomy,
+                  narrow tools, explicit state and approval gates.</li>
+                <li><strong>Production readiness:</strong> identity, observability,
+                  reliability, evaluation, operations and platform fit.</li>
+                <li><strong>Communication:</strong> diagrams are readable,
+                  options are compared and assumptions are labelled.</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>Learning approach</h3>
+              <ul>
+                <li>Short instructor explanations followed by architecture
+                  walkthroughs and guided labs.</li>
+                <li>Use synthetic banking, insurance and capital-markets
+                  scenarios; never place real customer data or secrets in a
+                  public model or coding-agent harness.</li>
+                <li>Keep named model leaderboards and cloud service details
+                  current through pre-course verification.</li>
+                <li>Evaluate the result, failure behaviour and diagram together;
+                  a successful API call alone does not demonstrate readiness.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="callout">
+            <strong>Design principle:</strong> production agents are software
+            systems with model components. They need explicit data contracts,
+            security boundaries, evaluation, observability, accountable owners
+            and a safe way to stop.
+          </div>
+        </section>
+        <footer>EY Financial Services training proposal · 40 hours · 2026-ready
+          edition · Platform and model details should be verified before delivery.</footer>
+      </div>
+    </main>
+  </div>
+  <script>
+    const filter = document.querySelector("#filter");
+    const navigation = document.querySelector("#navigation");
+    const sections = [...document.querySelectorAll("#programme > section")];
+    const links = [...navigation.querySelectorAll("a")];
+    const themeButton = document.querySelector("#theme");
+
+    filter.addEventListener("input", () => {
+      const query = filter.value.trim().toLowerCase().replace(/\s+/g, " ");
+      for (const section of sections) {
+        section.classList.toggle(
+          "hidden",
+          query !== "" &&
+            !section.textContent.toLowerCase().replace(/\s+/g, " ").includes(query)
+        );
+      }
+      for (const link of links) {
+        const target = document.querySelector(link.getAttribute("href"));
+        link.classList.toggle(
+          "hidden",
+          query !== "" &&
+            !target?.textContent.toLowerCase().replace(/\s+/g, " ").includes(query)
+        );
+      }
+    });
+
+    themeButton.addEventListener("click", () => {
+      const dark = document.documentElement.dataset.theme !== "dark";
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+      themeButton.setAttribute("aria-pressed", String(dark));
+      themeButton.textContent = dark ? "Light" : "Dark";
+    });
+
+    document.querySelector("#print").addEventListener("click", () => window.print());
+
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        for (const link of links) {
+          if (link.hash === `#${entry.target.id}`) {
+            link.setAttribute("aria-current", "location");
+          } else {
+            link.removeAttribute("aria-current");
+          }
+        }
+      }
+    }, { rootMargin: "-15% 0px -75% 0px" });
+    sections.forEach(section => observer.observe(section));
+  </script>
+</body>
+</html>

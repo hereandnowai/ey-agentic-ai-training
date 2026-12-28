@@ -34,7 +34,7 @@ client = OpenAI(
     api_key=os.environ["OPENROUTER_API_KEY"],
     base_url=os.environ["OPENROUTER_BASE_URL"],
 )
-MODEL = "anthropic/claude-sonnet-4.5"
+MODEL = "meta-llama/llama-3.1-8b-instruct"
 
 
 def ask(question, limit=120):
@@ -71,7 +71,7 @@ print(f"   answer: {answer}")
 # ----------------------------------------------------------------------------
 #  PART 2 — Read the bill
 # ----------------------------------------------------------------------------
-IN_PRICE, OUT_PRICE = 3.00, 15.00          # dollars per million pieces
+IN_PRICE, OUT_PRICE = 0.02, 0.04          # dollars per million pieces
 
 cost = sent / 1e6 * IN_PRICE + got / 1e6 * OUT_PRICE
 
